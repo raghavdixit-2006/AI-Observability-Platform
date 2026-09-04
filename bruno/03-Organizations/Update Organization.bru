@@ -1,0 +1,22 @@
+meta {
+  name: Update Organization
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/organizations/{{orgId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "Acme Global",
+    "slug": "acme-global"
+  }
+}

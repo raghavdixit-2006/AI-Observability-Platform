@@ -1,0 +1,15 @@
+meta {
+  name: Reopen Incident
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/organizations/{{orgId}}/projects/{{projectId}}/incidents/{{incidentId}}/reopen
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

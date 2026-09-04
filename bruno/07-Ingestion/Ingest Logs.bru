@@ -1,0 +1,42 @@
+meta {
+  name: Ingest Logs
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/ingest/logs
+  body: json
+  auth: none
+}
+
+headers {
+  x-api-key: {{apiKey}}
+}
+
+body:json {
+  {
+    "logs": [
+      {
+        "level": "info",
+        "message": "Payment intent created successfully",
+        "service": "billing-svc",
+        "attributes": {
+          "amount": 4900,
+          "currency": "usd"
+        }
+      },
+      {
+        "level": "error",
+        "message": "Gateway timeout on webhook retry",
+        "service": "billing-svc",
+        "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "spanId": "00f067aa0ba902b7",
+        "attributes": {
+          "attempt": 3,
+          "queryDurationMs": 5200
+        }
+      }
+    ]
+  }
+}

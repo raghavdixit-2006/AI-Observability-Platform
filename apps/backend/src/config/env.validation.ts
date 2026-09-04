@@ -106,4 +106,11 @@ export const envValidationSchema = Joi.object({
       'API_KEY_PEPPER is required. Generate a 32+ char random pepper (e.g. openssl rand -base64 32).',
     'string.min': 'API_KEY_PEPPER must be at least 32 characters.',
   }),
+
+  // AI — Phase 4.3 explanation layer (optional in test, mock by default)
+  AI_PROVIDER: Joi.string().valid('mock', 'gemini').allow('').default('mock'),
+  GEMINI_API_KEY: Joi.string().allow('', null).default(null),
+  GEMINI_MODEL: Joi.string().trim().min(1).default('gemini-1.5-flash'),
+  AI_TIMEOUT_MS: Joi.number().integer().min(1000).max(60000).default(10_000),
+  AI_MAX_CONTEXT_KB: Joi.number().integer().min(10).max(200).default(50),
 }).unknown(true);

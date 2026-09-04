@@ -527,11 +527,11 @@ describe('Organizations (e2e)', () => {
       .send({ role: 'MEMBER' })
       .expect(200);
 
-    // Invalid org ID format - guard treats non-UUID as not member (403) before ParseUUIDPipe; security invariant hides existence
+    // Invalid org ID format — now validated as 400 before membership check (explicit validation, 403 only for valid UUIDs that are non-member)
     await request(server())
       .get('/api/v1/organizations/invalid-uuid')
       .set('Authorization', `Bearer ${alice.accessToken}`)
-      .expect(403);
+      .expect(400);
 
     // Nonexistent org
     const fakeOrg = randomUUID();

@@ -544,7 +544,7 @@ describe('Projects (e2e)', () => {
     await request(server())
       .get(`/api/v1/organizations/${orgAId}/projects/invalid-uuid`)
       .set('Authorization', `Bearer ${alice.accessToken}`)
-      .expect(403); // guard 403 before ParseUUIDPipe, hides existence
+      .expect(400); // malformed UUID is now 400 (valid UUID non-member stays 403)
   });
 
   it('unauthenticated access', async () => {

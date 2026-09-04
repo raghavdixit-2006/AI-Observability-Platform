@@ -1,0 +1,15 @@
+meta {
+  name: Acknowledge Incident
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/organizations/{{orgId}}/projects/{{projectId}}/incidents/{{incidentId}}/acknowledge
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

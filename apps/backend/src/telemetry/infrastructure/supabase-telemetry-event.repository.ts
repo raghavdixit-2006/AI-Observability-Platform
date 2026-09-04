@@ -7,7 +7,10 @@ import type {
   CreateTelemetryEventData,
   TelemetryEvent,
 } from '../domain/telemetry-event.entity';
-import type { TelemetryEventRepository } from '../domain/telemetry-event.repository.port';
+import type {
+  TelemetryEventRepository,
+  TelemetryQuery,
+} from '../domain/telemetry-event.repository.port';
 
 interface TelemetryRow {
   id: string;
@@ -109,5 +112,61 @@ export class SupabaseTelemetryEventRepository implements TelemetryEventRepositor
     }
     if (!data) return null;
     return mapRow(data);
+  }
+
+  async findMany(
+    organizationId: string,
+    projectId: string,
+    query: TelemetryQuery,
+  ): Promise<TelemetryEvent[]> {
+    let builder = this.supabase
+      .from('telemetry_events')
+      .select('*')
+      .eq('organization_id', organizationId)
+      .eq('project_id', projectId)
+      .gte('timestamp', query.from.toISOString())
+      .lt('timestamp', query.to.toISOString());
+
+    if (query.level) {
+      builder = builder.eq('level', query.level);
+    }
+    if (query.service) {
+      builder = builder.ilike('service', query.service);
+    }
+    if (query.traceId) {
+      builder = builder.eq('trace_id', query.traceId);
+    }
+    if (query.spanId) {
+      builder = builder.eq('span_id', query.spanId);
+    }
+    if (query.search) {
+      // Simple ILIKE on message or service
+      const escaped = query.search.replace(/%/g, '\\%').replace(/_/g, '\\_');
+      builder = builder.or(
+        `message.ilike.%${escaped}%,service.ilike.%${escaped}%`,
+      );
+    }
+    if (query.cursor) {
+      const cursorTimestamp = query.cursor.timestamp;
+      const cursorId = query.cursor.id;
+      // For timestamp DESC, id DESC: next page is timestamp < cursor OR (timestamp = cursor AND id < cursorId)
+      builder = builder.or(
+        `timestamp.lt.${cursorTimestamp},and(timestamp.eq.${cursorTimestamp},id.lt.${cursorId})`,
+      );
+    }
+
+    builder = builder
+      .order('timestamp', { ascending: false })
+      .order('id', { ascending: false })
+      .limit(query.limit + 1);
+
+    const { data, error } = await builder;
+
+    if (error) {
+      this.logger.error({ err: error.message }, 'findMany failed');
+      throw error;
+    }
+
+    return ((data ?? []) as TelemetryRow[]).map(mapRow);
   }
 }

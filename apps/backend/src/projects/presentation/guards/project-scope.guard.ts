@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   CanActivate,
   ExecutionContext,
   ForbiddenException,
@@ -10,6 +11,9 @@ import {
   PROJECT_REPOSITORY,
   type ProjectRepository,
 } from '../../domain/project.repository.port';
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 @Injectable()
 export class ProjectScopeGuard implements CanActivate {
@@ -38,6 +42,10 @@ export class ProjectScopeGuard implements CanActivate {
 
     if (!projectId) {
       throw new ForbiddenException('Project ID required');
+    }
+
+    if (!UUID_REGEX.test(projectId)) {
+      throw new BadRequestException('Invalid project ID');
     }
 
     // Hard invariant: BOTH ids in WHERE

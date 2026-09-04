@@ -1,0 +1,28 @@
+meta {
+  name: Refresh Token
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/auth/refresh
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "refreshToken": "{{refreshToken}}"
+  }
+}
+
+script:post-response {
+  if (res.status === 200 && res.body?.data) {
+    if (res.body.data.accessToken) {
+      bru.setEnvVar("accessToken", res.body.data.accessToken);
+    }
+    if (res.body.data.refreshToken) {
+      bru.setEnvVar("refreshToken", res.body.data.refreshToken);
+    }
+  }
+}

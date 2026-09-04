@@ -27,28 +27,30 @@ describe('ProjectScopeGuard', () => {
     }) as never;
 
   it('allows when project belongs to org', async () => {
+    const orgId = '550e8400-e29b-41d4-a716-446655440001';
+    const projId = '550e8400-e29b-41d4-a716-446655440002';
     projectRepo.findByIdAndOrganization.mockResolvedValue({
-      id: 'proj-1',
-      organizationId: 'org-1',
+      id: projId,
+      organizationId: orgId,
     });
     const request: {
       params: Record<string, string>;
       organization: { organizationId: string; role: string };
       project?: { projectId: string; organizationId: string };
     } = {
-      params: { projectId: 'proj-1' },
-      organization: { organizationId: 'org-1', role: 'MEMBER' },
+      params: { projectId: projId },
+      organization: { organizationId: orgId, role: 'MEMBER' },
     };
     const ctx = {
       switchToHttp: () => ({ getRequest: () => request }),
     } as never;
     await expect(guard.canActivate(ctx)).resolves.toBe(true);
     expect(projectRepo.findByIdAndOrganization).toHaveBeenCalledWith(
-      'proj-1',
-      'org-1',
+      projId,
+      orgId,
     );
-    expect(request.project?.projectId).toBe('proj-1');
-    expect(request.project?.organizationId).toBe('org-1');
+    expect(request.project?.projectId).toBe(projId);
+    expect(request.project?.organizationId).toBe(orgId);
   });
 
   it('rejects when organization context missing', async () => {
@@ -57,22 +59,26 @@ describe('ProjectScopeGuard', () => {
   });
 
   it('rejects when project not found in org (cross-org)', async () => {
+    const orgId = '550e8400-e29b-41d4-a716-446655440001';
+    const projId = '550e8400-e29b-41d4-a716-446655440002';
     projectRepo.findByIdAndOrganization.mockResolvedValue(null);
     const ctx = createContext(
-      { projectId: 'proj-1' },
-      { organizationId: 'org-1', role: 'OWNER' },
+      { projectId: projId },
+      { organizationId: orgId, role: 'OWNER' },
     );
     await expect(guard.canActivate(ctx)).rejects.toThrow(ForbiddenException);
     expect(projectRepo.findByIdAndOrganization).toHaveBeenCalledWith(
-      'proj-1',
-      'org-1',
+      projId,
+      orgId,
     );
   });
 
   it('attaches minimal context, not full entity', async () => {
+    const orgId = '550e8400-e29b-41d4-a716-446655440001';
+    const projId = '550e8400-e29b-41d4-a716-446655440002';
     projectRepo.findByIdAndOrganization.mockResolvedValue({
-      id: 'proj-1',
-      organizationId: 'org-1',
+      id: projId,
+      organizationId: orgId,
       name: 'Secret Name',
       slug: 'secret-slug',
       description: 'secret',
@@ -82,16 +88,16 @@ describe('ProjectScopeGuard', () => {
       organization: { organizationId: string; role: string };
       project?: Record<string, unknown>;
     } = {
-      params: { projectId: 'proj-1' },
-      organization: { organizationId: 'org-1', role: 'ADMIN' },
+      params: { projectId: projId },
+      organization: { organizationId: orgId, role: 'ADMIN' },
     };
     const ctx = {
       switchToHttp: () => ({ getRequest: () => request }),
     } as never;
     await guard.canActivate(ctx);
     expect(request.project).toEqual({
-      projectId: 'proj-1',
-      organizationId: 'org-1',
+      projectId: projId,
+      organizationId: orgId,
     });
     expect(request.project).not.toHaveProperty('name');
   });

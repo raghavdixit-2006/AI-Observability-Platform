@@ -7,6 +7,7 @@ import databaseConfiguration from './config/database.configuration';
 import redisConfiguration from './config/redis.configuration';
 import kafkaConfiguration from './config/kafka.configuration';
 import authConfiguration from './config/auth.configuration';
+import aiConfiguration from './config/ai.configuration';
 import { APP_CONFIG, appConfigFactory } from './config/app-config.provider';
 import { envValidationSchema } from './config/env.validation';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
@@ -25,6 +26,7 @@ import { ProjectsModule } from './projects/projects.module';
 import { ApiKeysModule } from './api-keys/api-keys.module';
 import { IngestionModule } from './ingestion/ingestion.module';
 import { TelemetryModule } from './telemetry/telemetry.module';
+import { IncidentsModule } from './incidents/incidents.module';
 
 @Module({
   imports: [
@@ -37,6 +39,7 @@ import { TelemetryModule } from './telemetry/telemetry.module';
         redisConfiguration,
         kafkaConfiguration,
         authConfiguration,
+        aiConfiguration,
       ],
       validationSchema: envValidationSchema,
     }),
@@ -55,6 +58,7 @@ import { TelemetryModule } from './telemetry/telemetry.module';
     ApiKeysModule,
     IngestionModule,
     TelemetryModule,
+    IncidentsModule,
   ],
   controllers: [AppController],
   providers: [

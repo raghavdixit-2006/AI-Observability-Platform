@@ -1,0 +1,28 @@
+meta {
+  name: List Anomalies
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/organizations/{{orgId}}/projects/{{projectId}}/anomalies
+  body: none
+  auth: bearer
+}
+
+params:query {
+  ~metric: error_rate
+  ~severity: critical
+  ~direction: spike
+  ~limit: 50
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+script:post-response {
+  if (res.status === 200 && res.body?.data?.items?.length > 0) {
+    bru.setEnvVar("anomalyId", res.body.data.items[0].anomalyId);
+  }
+}

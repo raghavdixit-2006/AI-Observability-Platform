@@ -1,0 +1,75 @@
+{
+  "name": "Local",
+  "variables": [
+    {
+      "name": "baseUrl",
+      "value": "http://localhost:4000/api/v1",
+      "enabled": true,
+      "secret": false,
+      "type": "text"
+    },
+    {
+      "name": "accessToken",
+      "value": "",
+      "enabled": true,
+      "secret": true,
+      "type": "text"
+    },
+    {
+      "name": "refreshToken",
+      "value": "",
+      "enabled": true,
+      "secret": true,
+      "type": "text"
+    },
+    {
+      "name": "orgId",
+      "value": "",
+      "enabled": true,
+      "secret": false,
+      "type": "text"
+    },
+    {
+      "name": "projectId",
+      "value": "",
+      "enabled": true,
+      "secret": false,
+      "type": "text"
+    },
+    {
+      "name": "apiKeyId",
+      "value": "",
+      "enabled": true,
+      "secret": false,
+      "type": "text"
+    },
+    {
+      "name": "apiKey",
+      "value": "",
+      "enabled": true,
+      "secret": true,
+      "type": "text"
+    },
+    {
+      "name": "anomalyId",
+      "value": "",
+      "enabled": true,
+      "secret": false,
+      "type": "text"
+    },
+    {
+      "name": "incidentId",
+      "value": "",
+      "enabled": true,
+      "secret": false,
+      "type": "text"
+    },
+    {
+      "name": "invitedUserId",
+      "value": "",
+      "enabled": true,
+      "secret": false,
+      "type": "text"
+    }
+  ]
+}

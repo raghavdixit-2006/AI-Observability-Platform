@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   CanActivate,
   ExecutionContext,
   ForbiddenException,
@@ -10,6 +11,9 @@ import {
   ORGANIZATION_MEMBER_REPOSITORY,
   type OrganizationMemberRepository,
 } from '../../domain/organization-member.repository.port';
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface JwtUser {
   type: 'jwt';
@@ -45,6 +49,10 @@ export class OrgMembershipGuard implements CanActivate {
 
     if (!organizationId) {
       throw new ForbiddenException('Organization ID required');
+    }
+
+    if (!UUID_REGEX.test(organizationId)) {
+      throw new BadRequestException('Invalid organization ID');
     }
 
     const membership = await this.memberRepo.findByOrgAndUser(
