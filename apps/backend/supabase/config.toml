@@ -1,0 +1,35 @@
+# Supabase CLI config for AI Observability Platform backend.
+# This file is minimal — migrations are applied via `supabase db push` or `supabase migration up`
+# against the SUPABASE_URL project. Local Supabase stack is not used (managed Supabase).
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+api_url = "http://localhost:54321"
+
+# Auth is not used via Supabase Auth — we use custom JWT (ADR-0002).
+[auth]
+enabled = true
+port = 54324
+site_url = "http://localhost:3000"
+additional_redirect_urls = []
+jwt_expiry = 3600
+enable_signup = false
+enable_confirmations = false
+enable_manual_linking = true
+
+[storage]
+enabled = false
+port = 54325

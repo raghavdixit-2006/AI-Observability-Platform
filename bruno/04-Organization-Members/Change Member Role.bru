@@ -1,0 +1,21 @@
+meta {
+  name: Change Member Role
+  type: http
+  seq: 3
+}
+
+patch {
+  url: {{baseUrl}}/organizations/{{orgId}}/members/{{invitedUserId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "role": "VIEWER"
+  }
+}

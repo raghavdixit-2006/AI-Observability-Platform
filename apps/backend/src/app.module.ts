@@ -3,6 +3,11 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { LoggerModule } from 'nestjs-pino';
 import appConfiguration from './config/app.configuration';
+import databaseConfiguration from './config/database.configuration';
+import redisConfiguration from './config/redis.configuration';
+import kafkaConfiguration from './config/kafka.configuration';
+import authConfiguration from './config/auth.configuration';
+import aiConfiguration from './config/ai.configuration';
 import { APP_CONFIG, appConfigFactory } from './config/app-config.provider';
 import { envValidationSchema } from './config/env.validation';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
@@ -11,20 +16,49 @@ import { buildPinoConfig } from './logging/pino.config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { HealthModule } from './health/health.module';
+import { DatabaseModule } from './infrastructure/database/database.module';
+import { RedisModule } from './infrastructure/redis/redis.module';
+import { MessagingModule } from './messaging/messaging.module';
+import { CommonModule } from './common/common.module';
+import { AuthModule } from './auth/auth.module';
+import { OrganizationsModule } from './organizations/organizations.module';
+import { ProjectsModule } from './projects/projects.module';
+import { ApiKeysModule } from './api-keys/api-keys.module';
+import { IngestionModule } from './ingestion/ingestion.module';
+import { TelemetryModule } from './telemetry/telemetry.module';
+import { IncidentsModule } from './incidents/incidents.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       cache: true,
-      load: [appConfiguration],
+      load: [
+        appConfiguration,
+        databaseConfiguration,
+        redisConfiguration,
+        kafkaConfiguration,
+        authConfiguration,
+        aiConfiguration,
+      ],
       validationSchema: envValidationSchema,
     }),
     LoggerModule.forRootAsync({
       inject: [ConfigService],
       useFactory: buildPinoConfig,
     }),
+    CommonModule,
+    DatabaseModule,
+    RedisModule,
+    MessagingModule,
     HealthModule,
+    AuthModule,
+    OrganizationsModule,
+    ProjectsModule,
+    ApiKeysModule,
+    IngestionModule,
+    TelemetryModule,
+    IncidentsModule,
   ],
   controllers: [AppController],
   providers: [

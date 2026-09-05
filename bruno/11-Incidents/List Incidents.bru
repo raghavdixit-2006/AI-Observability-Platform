@@ -1,0 +1,27 @@
+meta {
+  name: List Incidents
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/organizations/{{orgId}}/projects/{{projectId}}/incidents
+  body: none
+  auth: bearer
+}
+
+params:query {
+  ~status: OPEN
+  ~severity: CRITICAL
+  ~limit: 50
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+script:post-response {
+  if (res.status === 200 && res.body?.data?.items?.length > 0) {
+    bru.setEnvVar("incidentId", res.body.data.items[0].id);
+  }
+}

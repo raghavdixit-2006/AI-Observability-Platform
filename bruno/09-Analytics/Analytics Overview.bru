@@ -1,0 +1,20 @@
+meta {
+  name: Analytics Overview
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/organizations/{{orgId}}/projects/{{projectId}}/analytics/overview
+  body: none
+  auth: bearer
+}
+
+params:query {
+  ~from: 
+  ~to: 
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

@@ -1,0 +1,15 @@
+meta {
+  name: Resolve Incident
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/organizations/{{orgId}}/projects/{{projectId}}/incidents/{{incidentId}}/resolve
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

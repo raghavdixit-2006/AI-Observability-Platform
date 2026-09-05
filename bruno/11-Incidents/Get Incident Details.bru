@@ -1,0 +1,15 @@
+meta {
+  name: Get Incident Details
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/organizations/{{orgId}}/projects/{{projectId}}/incidents/{{incidentId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

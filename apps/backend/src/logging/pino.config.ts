@@ -12,9 +12,14 @@ const REDACTED_PATHS = [
   'req.headers.authorization',
   'req.headers.cookie',
   'req.headers["x-api-key"]',
+  'req.headers.apikey',
+  'req.headers["x-supabase-key"]',
   'req.body.password',
   'req.body.apiKey',
   'req.body.token',
+  'req.body.refreshToken',
+  'req.body.serviceRoleKey',
+  'req.body.accessToken',
 ];
 
 export function buildPinoConfig(configService: ConfigService): Params {

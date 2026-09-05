@@ -1,0 +1,29 @@
+meta {
+  name: Login
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "developer@example.com",
+    "password": "Password123!"
+  }
+}
+
+script:post-response {
+  if (res.status === 200 && res.body?.data) {
+    if (res.body.data.accessToken) {
+      bru.setEnvVar("accessToken", res.body.data.accessToken);
+    }
+    if (res.body.data.refreshToken) {
+      bru.setEnvVar("refreshToken", res.body.data.refreshToken);
+    }
+  }
+}

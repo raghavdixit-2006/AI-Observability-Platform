@@ -1,0 +1,23 @@
+meta {
+  name: Query Logs
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/organizations/{{orgId}}/projects/{{projectId}}/logs?limit=50
+  body: none
+  auth: bearer
+}
+
+params:query {
+  limit: 50
+  ~level: error
+  ~service: billing-svc
+  ~search: 
+  ~cursor: 
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
