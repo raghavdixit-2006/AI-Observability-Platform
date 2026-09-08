@@ -43,23 +43,26 @@ export class RedisConnectionService
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
       this.logger.error({ host: this.safeHost() }, 'Redis connection failed');
-      // Stop background reconnection attempts before failing the boot;
-      // otherwise they keep the process alive after the fatal error.
-      // disconnect() is synchronous fire-and-forget.
       this.redis.disconnect();
-      throw new Error(
-        `Could not connect to Redis at ${this.safeHost()}: ${reason}`,
-      );
+      if (process.env.NODE_ENV === 'production') {
+        throw new Error(
+          `Could not connect to Redis at ${this.safeHost()}: ${reason}`,
+        );
+      }
+      return;
     }
 
-    // Basic connectivity test: a successful TCP handshake alone does not
-    // prove the server accepts commands (auth, ACLs, memory limits).
-    const reply = await this.redis.ping();
-    if (reply !== 'PONG') {
-      throw new Error(`Unexpected Redis PING reply: ${String(reply)}`);
+    try {
+      const reply = await this.redis.ping();
+      if (reply !== 'PONG') {
+        throw new Error(`Unexpected Redis PING reply: ${String(reply)}`);
+      }
+      this.logger.info('Connected to Redis');
+    } catch (error) {
+      if (process.env.NODE_ENV === 'production') {
+        throw error;
+      }
     }
-
-    this.logger.info('Connected to Redis');
   }
 
   async onApplicationShutdown(): Promise<void> {

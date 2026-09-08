@@ -1,0 +1,291 @@
+"use client"
+
+import * as React from "react"
+import { useAuth } from "@/contexts/auth-context"
+import { useOrg } from "@/contexts/org-context"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Trash2, UserPlus, ShieldAlert } from "lucide-react"
+
+interface Member {
+  id: string;
+  userId: string;
+  role: "OWNER" | "ADMIN" | "MEMBER" | "VIEWER";
+  createdAt: string;
+}
+
+export function MembersSettings() {
+  const { accessToken, user } = useAuth()
+  const { activeOrg } = useOrg()
+  const [members, setMembers] = React.useState<Member[]>([])
+  const [isLoading, setIsLoading] = React.useState(false)
+  const [error, setError] = React.useState<string | null>(null)
+  const [success, setSuccess] = React.useState<string | null>(null)
+
+  const [newUserId, setNewUserId] = React.useState("")
+  const [newRole, setNewRole] = React.useState<"ADMIN" | "MEMBER" | "VIEWER">("MEMBER")
+  const [isAdding, setIsAdding] = React.useState(false)
+
+  const loadMembers = React.useCallback(async () => {
+    if (!activeOrg || !accessToken) return
+    setIsLoading(true)
+    setError(null)
+    
+    try {
+      const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
+      const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/members`, {
+        headers: { "Authorization": `Bearer ${accessToken}` }
+      })
+      if (!res.ok) throw new Error("Failed to load members")
+      const data = await res.json()
+      setMembers(data)
+    } catch (err: unknown) {
+      if (err instanceof Error) setError(err.message)
+    } finally {
+      setIsLoading(false)
+    }
+  }, [activeOrg, accessToken])
+
+  React.useEffect(() => {
+    setTimeout(() => {
+      loadMembers()
+    }, 0)
+  }, [loadMembers])
+
+  const showMessage = (msg: string, isError = false) => {
+    if (isError) {
+      setError(msg)
+      setTimeout(() => setError(null), 5000)
+    } else {
+      setSuccess(msg)
+      setTimeout(() => setSuccess(null), 3000)
+    }
+  }
+
+  const handleAddMember = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!activeOrg || !accessToken) return
+    
+    setIsAdding(true)
+    try {
+      const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
+      const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/members`, {
+        method: "POST",
+        headers: { 
+          "Authorization": `Bearer ${accessToken}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ userId: newUserId, role: newRole })
+      })
+
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}))
+        throw new Error(errorData.message || "Failed to add member")
+      }
+      
+      showMessage("Member added successfully")
+      setNewUserId("")
+      setNewRole("MEMBER")
+      loadMembers()
+    } catch (err: unknown) {
+      if (err instanceof Error) showMessage(err.message, true)
+    } finally {
+      setIsAdding(false)
+    }
+  }
+
+  const handleChangeRole = async (targetUserId: string, role: string) => {
+    if (!activeOrg || !accessToken) return
+    try {
+      const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
+      const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/members/${targetUserId}`, {
+        method: "PATCH",
+        headers: { 
+          "Authorization": `Bearer ${accessToken}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ role })
+      })
+
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}))
+        throw new Error(errorData.message || "Failed to update role")
+      }
+      
+      showMessage("Role updated successfully")
+      loadMembers()
+    } catch (err: unknown) {
+      if (err instanceof Error) showMessage(err.message, true)
+    }
+  }
+
+  const handleRemoveMember = async (targetUserId: string) => {
+    if (!activeOrg || !accessToken) return
+    if (!confirm("Are you sure you want to remove this member?")) return
+    
+    try {
+      const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
+      const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/members/${targetUserId}`, {
+        method: "DELETE",
+        headers: { "Authorization": `Bearer ${accessToken}` }
+      })
+
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}))
+        throw new Error(errorData.message || "Failed to remove member")
+      }
+      
+      showMessage("Member removed successfully")
+      loadMembers()
+    } catch (err: unknown) {
+      if (err instanceof Error) showMessage(err.message, true)
+    }
+  }
+
+  if (!activeOrg) {
+    return (
+      <div className="space-y-6 animate-in fade-in">
+        <div>
+          <h2 className="text-2xl font-bold uppercase tracking-tight border-b-2 border-border pb-2">Members</h2>
+          <p className="text-muted-foreground font-mono mt-2 text-sm">Please select an organization from the Organizations page.</p>
+        </div>
+      </div>
+    )
+  }
+
+  // Find the current user's membership to determine permissions
+  // user object from context usually has `id`
+  const currentUserMember = members.find(m => m.userId === user?.id)
+  const isManager = currentUserMember?.role === "OWNER" || currentUserMember?.role === "ADMIN"
+
+  return (
+    <div className="space-y-8 animate-in fade-in">
+      <div>
+        <h2 className="text-2xl font-bold uppercase tracking-tight border-b-2 border-border pb-2">Organization Members</h2>
+        <p className="text-muted-foreground font-mono mt-2 text-sm">Manage who has access to {activeOrg.name}.</p>
+      </div>
+
+      {error && (
+        <div className="p-3 bg-danger/10 text-danger border-2 border-danger font-bold text-sm flex items-center gap-2">
+          <ShieldAlert className="h-4 w-4" /> {error}
+        </div>
+      )}
+      {success && (
+        <div className="p-3 bg-accent text-accent-foreground border-2 border-accent font-bold text-sm">
+          {success}
+        </div>
+      )}
+
+      {/* Add Member Form - Only visible to managers */}
+      {isManager && (
+        <div className="p-6 border-2 border-border bg-surface shadow-neo-sm max-w-2xl">
+          <h3 className="font-bold uppercase mb-4 text-sm flex items-center gap-2">
+            <UserPlus className="h-4 w-4" /> Add New Member
+          </h3>
+          <form onSubmit={handleAddMember} className="flex flex-col sm:flex-row gap-4 items-end">
+            <div className="space-y-2 flex-1">
+              <label className="text-xs font-bold uppercase">User ID (UUID)</label>
+              <Input 
+                value={newUserId} 
+                onChange={(e) => setNewUserId(e.target.value)} 
+                placeholder="00000000-0000-0000-0000-000000000000" 
+                required
+              />
+            </div>
+            <div className="space-y-2 w-full sm:w-48">
+              <label className="text-xs font-bold uppercase">Role</label>
+              <select 
+                className="flex h-10 w-full border-2 border-border bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 uppercase font-mono"
+                value={newRole}
+                onChange={(e) => setNewRole(e.target.value as "ADMIN" | "MEMBER" | "VIEWER")}
+              >
+                <option value="MEMBER">Member</option>
+                <option value="VIEWER">Viewer</option>
+                <option value="ADMIN">Admin</option>
+              </select>
+            </div>
+            <Button type="submit" disabled={isAdding}>
+              {isAdding ? "Adding..." : "Add"}
+            </Button>
+          </form>
+        </div>
+      )}
+
+      <div className="border-2 border-border bg-surface overflow-x-auto shadow-neo-sm">
+        <table className="w-full text-left text-sm font-mono">
+          <thead className="border-b-2 border-border bg-muted/50 uppercase text-xs font-bold">
+            <tr>
+              <th className="p-4">User ID</th>
+              <th className="p-4">Role</th>
+              <th className="p-4">Joined</th>
+              <th className="p-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {isLoading ? (
+              <tr>
+                <td colSpan={4} className="p-8 text-center text-muted-foreground uppercase font-bold animate-pulse">
+                  Loading members...
+                </td>
+              </tr>
+            ) : members.length === 0 ? (
+              <tr>
+                <td colSpan={4} className="p-8 text-center text-muted-foreground uppercase font-bold">
+                  No members found.
+                </td>
+              </tr>
+            ) : (
+              members.map((member) => {
+                const isSelf = member.userId === user?.id;
+                return (
+                  <tr key={member.id} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
+                    <td className="p-4 flex items-center gap-2">
+                      <span className="truncate max-w-[150px] sm:max-w-xs">{member.userId}</span>
+                      {isSelf && <span className="text-[10px] bg-accent text-accent-foreground px-2 py-0.5 font-bold uppercase rounded-full">You</span>}
+                    </td>
+                    <td className="p-4 font-bold">
+                      {isManager && !isSelf && member.role !== 'OWNER' ? (
+                        <select 
+                          className="bg-transparent border-b-2 border-transparent hover:border-border focus:border-accent outline-none cursor-pointer py-1 uppercase"
+                          value={member.role}
+                          onChange={(e) => handleChangeRole(member.userId, e.target.value)}
+                        >
+                          <option value="ADMIN">Admin</option>
+                          <option value="MEMBER">Member</option>
+                          <option value="VIEWER">Viewer</option>
+                        </select>
+                      ) : (
+                        <span className={`
+                          ${member.role === 'OWNER' ? 'text-primary' : ''}
+                          ${member.role === 'ADMIN' ? 'text-accent' : ''}
+                        `}>
+                          {member.role}
+                        </span>
+                      )}
+                    </td>
+                    <td className="p-4 text-muted-foreground">
+                      {new Date(member.createdAt).toLocaleDateString()}
+                    </td>
+                    <td className="p-4 text-right">
+                      {isManager && !isSelf && member.role !== 'OWNER' && (
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="text-danger hover:text-danger hover:bg-danger/10"
+                          onClick={() => handleRemoveMember(member.userId)}
+                          title="Remove Member"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      )}
+                    </td>
+                  </tr>
+                )
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}

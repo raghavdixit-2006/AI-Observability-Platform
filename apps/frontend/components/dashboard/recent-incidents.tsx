@@ -21,7 +21,7 @@ export function RecentIncidents({ incidents }: { incidents: Incident[] }) {
               <tr>
                 <th className="px-6 py-3">Severity</th>
                 <th className="px-6 py-3">Title</th>
-                <th className="px-6 py-3">Services</th>
+                <th className="px-6 py-3">Metric</th>
                 <th className="px-6 py-3">Status</th>
                 <th className="px-6 py-3 text-right">Action</th>
               </tr>
@@ -33,15 +33,15 @@ export function RecentIncidents({ incidents }: { incidents: Incident[] }) {
                   className={`group border-b-2 border-border hover:bg-muted/50 transition-colors ${index === incidents.length - 1 ? 'border-b-0' : ''}`}
                 >
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <Badge variant={incident.severity === 'CRITICAL' ? 'danger' : incident.severity === 'HIGH' ? 'warning' : 'secondary'}>
+                    <Badge variant={incident.severity === 'CRITICAL' || incident.severity === 'FATAL' || incident.severity === 'ERROR' ? 'danger' : incident.severity === 'HIGH' || incident.severity === 'WARN' ? 'warning' : 'secondary'}>
                       {incident.severity}
                     </Badge>
                   </td>
                   <td className="px-6 py-4 font-bold">
                     {incident.title}
                   </td>
-                  <td className="px-6 py-4 font-mono text-muted-foreground">
-                    {incident.affectedServices.join(', ')}
+                  <td className="px-6 py-4 font-mono text-muted-foreground uppercase text-xs">
+                    {incident.metric} <span className="font-bold">{incident.direction === 'UP' ? '↑' : '↓'}</span>
                   </td>
                   <td className="px-6 py-4">
                     <Badge variant={incident.status === 'RESOLVED' ? 'success' : incident.status === 'OPEN' ? 'danger' : 'info'}>

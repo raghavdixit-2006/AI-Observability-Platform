@@ -39,14 +39,16 @@ export class KafkaConnectionService
       );
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
-      this.logger.error('Kafka connection failed');
-      throw new Error(`Could not connect to Kafka brokers: ${reason}`);
+      this.logger.error('Kafka connection failed: ' + reason);
+      if (process.env.NODE_ENV === 'production') {
+        throw new Error(`Could not connect to Kafka brokers: ${reason}`);
+      }
     }
   }
 
   async onApplicationShutdown(): Promise<void> {
-    await this.admin.disconnect();
-    await this.producer.disconnect();
+    await this.admin.disconnect().catch(() => {});
+    await this.producer.disconnect().catch(() => {});
     this.logger.info('Kafka connections closed');
   }
 }

@@ -4,13 +4,14 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { LayoutDashboard, FileText, AlertTriangle, Flame, FolderGit2, Settings } from "lucide-react"
+import { LayoutDashboard, FileText, AlertTriangle, Flame, FolderGit2, Settings, Building, Sparkles } from "lucide-react"
 
 const navItems = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "Logs", href: "/logs", icon: FileText },
   { name: "Alerts", href: "/alerts", icon: AlertTriangle },
   { name: "Incidents", href: "/incidents", icon: Flame },
+  { name: "Anomalies", href: "/anomalies", icon: Sparkles },
   { name: "Projects", href: "/projects", icon: FolderGit2 },
   { name: "Settings", href: "/settings", icon: Settings },
 ]

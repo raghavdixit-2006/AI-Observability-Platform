@@ -1,0 +1,216 @@
+"use client"
+
+import * as React from "react"
+import { useAuth } from "@/contexts/auth-context"
+import { useOrg } from "@/contexts/org-context"
+import { useParams, useRouter } from "next/navigation"
+import { ArrowLeft, Loader2, Settings, TerminalSquare, Activity, Trash2 } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { IngestionSetup } from "@/components/projects/ingestion-setup"
+import type { Project } from "@/types"
+
+type Tab = "OVERVIEW" | "INGESTION" | "SETTINGS"
+
+export default function ProjectDetailPage() {
+  const params = useParams()
+  const router = useRouter()
+  const projectId = params.projectId as string
+  
+  const { accessToken } = useAuth()
+  const { activeOrg } = useOrg()
+  
+  const [project, setProject] = React.useState<Project | null>(null)
+  const [isLoading, setIsLoading] = React.useState(true)
+  const [error, setError] = React.useState<string | null>(null)
+  const [activeTab, setActiveTab] = React.useState<Tab>("OVERVIEW")
+  const [isDeleting, setIsDeleting] = React.useState(false)
+
+  const handleDeleteProject = async () => {
+    if (!activeOrg || !accessToken || !project) return
+    
+    if (!window.confirm("Are you sure you want to delete this project? This action cannot be undone.")) return
+    
+    setIsDeleting(true)
+    setError(null)
+    
+    try {
+      const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
+      const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/projects/${project.id}`, {
+        method: "DELETE",
+        headers: { "Authorization": `Bearer ${accessToken}` }
+      })
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}))
+        throw new Error(errorData.message || "Failed to delete project")
+      }
+      
+      router.push("/projects")
+    } catch (err) {
+      if (err instanceof Error) setError(err.message)
+      setIsDeleting(false)
+    }
+  }
+
+  React.useEffect(() => {
+    let isMounted = true
+    const fetchProject = async () => {
+      if (!activeOrg || !accessToken || !projectId) return
+      
+      try {
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
+        const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/projects/${projectId}`, {
+          headers: { "Authorization": `Bearer ${accessToken}` }
+        })
+        if (!res.ok) throw new Error("Failed to load project details")
+        const raw = await res.json()
+        const data = raw.data || raw
+        if (isMounted) setProject(data)
+      } catch (err) {
+        if (isMounted && err instanceof Error) setError(err.message)
+      } finally {
+        if (isMounted) setIsLoading(false)
+      }
+    }
+
+    fetchProject()
+    return () => { isMounted = false }
+  }, [activeOrg, accessToken, projectId])
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-24 animate-in fade-in">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    )
+  }
+
+  if (error || !project) {
+    return (
+      <div className="space-y-6 animate-in fade-in max-w-4xl">
+        <Button variant="ghost" onClick={() => router.push("/projects")} className="pl-0 hover:bg-transparent hover:underline font-bold uppercase">
+          <ArrowLeft className="h-4 w-4 mr-2" /> Back to Projects
+        </Button>
+        <div className="p-6 bg-danger/10 border-2 border-danger text-danger font-bold uppercase">
+          {error || "Project not found"}
+        </div>
+      </div>
+    )
+  }
+
+  const getStatusVariant = () => {
+    switch (project.status) {
+      case "active": return "success"
+      case "archived": return "warning"
+      default: return "default"
+    }
+  }
+
+  return (
+    <div className="space-y-8 animate-in fade-in duration-500 max-w-6xl">
+      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+        <div className="space-y-2">
+          <div className="flex items-center gap-3">
+            <Button variant="ghost" size="icon" onClick={() => router.push("/projects")} className="h-8 w-8 hover:bg-muted shrink-0">
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <h1 className="text-3xl font-bold uppercase tracking-tight truncate">{project.name}</h1>
+            <Badge variant={getStatusVariant() as any}>{project.status}</Badge>
+          </div>
+          <p className="text-muted-foreground font-mono text-sm ml-11">/{project.slug} • Created {new Date(project.createdAt).toLocaleDateString()}</p>
+        </div>
+      </div>
+
+      <div className="flex gap-2 border-b-2 border-border overflow-x-auto pb-[-2px]">
+        <TabButton 
+          active={activeTab === "OVERVIEW"} 
+          onClick={() => setActiveTab("OVERVIEW")}
+          icon={<Activity className="h-4 w-4" />}
+        >
+          Overview
+        </TabButton>
+        <TabButton 
+          active={activeTab === "INGESTION"} 
+          onClick={() => setActiveTab("INGESTION")}
+          icon={<TerminalSquare className="h-4 w-4" />}
+        >
+          Ingestion Setup
+        </TabButton>
+        <TabButton 
+          active={activeTab === "SETTINGS"} 
+          onClick={() => setActiveTab("SETTINGS")}
+          icon={<Settings className="h-4 w-4" />}
+        >
+          Settings
+        </TabButton>
+      </div>
+
+      <div className="py-2">
+        {activeTab === "OVERVIEW" && (
+          <div className="bg-surface border-2 border-border p-6 shadow-neo space-y-6">
+            <h3 className="text-xl font-bold uppercase tracking-tight">Project Details</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="space-y-1">
+                <p className="text-xs font-bold uppercase text-muted-foreground">Description</p>
+                <p className="font-mono text-sm">{project.description || "No description provided."}</p>
+              </div>
+              <div className="space-y-1">
+                <p className="text-xs font-bold uppercase text-muted-foreground">Project ID</p>
+                <code className="bg-muted px-2 py-1 text-xs font-mono">{project.id}</code>
+              </div>
+              <div className="space-y-1">
+                <p className="text-xs font-bold uppercase text-muted-foreground">Organization ID</p>
+                <code className="bg-muted px-2 py-1 text-xs font-mono">{project.organizationId}</code>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === "INGESTION" && (
+          <IngestionSetup projectId={project.id} />
+        )}
+
+        {activeTab === "SETTINGS" && (
+          <div className="bg-surface border-2 border-border shadow-neo space-y-6">
+            <div className="p-6">
+              <h3 className="text-xl font-bold uppercase tracking-tight mb-4">Project Settings</h3>
+              <p className="text-sm text-muted-foreground font-mono">Configure project-specific settings here. API Keys can be managed in the Organization Settings.</p>
+            </div>
+            
+            <div className="p-6 border-t-2 border-border bg-danger/5">
+              <h4 className="text-lg font-bold uppercase tracking-tight text-danger mb-2">Danger Zone</h4>
+              <p className="text-sm text-muted-foreground font-mono mb-4">
+                Deleting a project will permanently remove all associated logs, incidents, anomalies, and API keys. This action cannot be undone.
+              </p>
+              <Button 
+                variant="destructive" 
+                className="font-bold uppercase bg-danger hover:bg-danger/90 text-white shadow-neo-sm"
+                onClick={handleDeleteProject}
+                disabled={isDeleting}
+              >
+                {isDeleting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Trash2 className="h-4 w-4 mr-2" />}
+                {isDeleting ? "Deleting..." : "Delete Project"}
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function TabButton({ active, onClick, children, icon }: { active: boolean, onClick: () => void, children: React.ReactNode, icon?: React.ReactNode }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`flex items-center gap-2 px-6 py-3 font-bold uppercase border-2 border-b-0 transition-all duration-200 translate-y-[2px] ${
+        active 
+          ? "bg-foreground text-background border-foreground shadow-neo-sm relative z-10" 
+          : "bg-surface border-transparent hover:border-border/50 text-muted-foreground hover:text-foreground"
+      }`}
+    >
+      {icon}
+      {children}
+    </button>
+  )
+}

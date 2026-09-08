@@ -19,6 +19,9 @@ function buildSupabaseClient(config: DatabaseConfig) {
       autoRefreshToken: false,
     },
     db: { schema: config.schema },
+    realtime: {
+      transport: class FakeWebSocket {} as any,
+    },
   });
 }
 

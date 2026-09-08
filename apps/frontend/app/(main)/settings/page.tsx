@@ -5,8 +5,10 @@ import { ProfileSettings } from "@/components/settings/profile-settings"
 import { OrgSettings } from "@/components/settings/org-settings"
 import { AlertPreferences } from "@/components/settings/alert-preferences"
 import { ApiKeys } from "@/components/settings/api-keys"
+import { SystemHealth } from "@/components/settings/system-health"
+import { MembersSettings } from "@/components/settings/members-settings"
 
-type Tab = "PROFILE" | "ORGANIZATION" | "ALERTS" | "API_KEYS"
+type Tab = "PROFILE" | "ORGANIZATION" | "MEMBERS" | "ALERTS" | "API_KEYS" | "SYSTEM_HEALTH"
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = React.useState<Tab>("PROFILE")
@@ -34,6 +36,12 @@ export default function SettingsPage() {
             Organization
           </TabButton>
           <TabButton 
+            active={activeTab === "MEMBERS"} 
+            onClick={() => setActiveTab("MEMBERS")}
+          >
+            Members
+          </TabButton>
+          <TabButton 
             active={activeTab === "ALERTS"} 
             onClick={() => setActiveTab("ALERTS")}
           >
@@ -45,14 +53,22 @@ export default function SettingsPage() {
           >
             API Keys
           </TabButton>
+          <TabButton 
+            active={activeTab === "SYSTEM_HEALTH"} 
+            onClick={() => setActiveTab("SYSTEM_HEALTH")}
+          >
+            System Health
+          </TabButton>
         </div>
 
         {/* Content Area */}
         <div className="flex-1 w-full min-w-0 bg-background border-2 border-border p-6 md:p-8 shadow-neo">
           {activeTab === "PROFILE" && <ProfileSettings />}
           {activeTab === "ORGANIZATION" && <OrgSettings />}
+          {activeTab === "MEMBERS" && <MembersSettings />}
           {activeTab === "ALERTS" && <AlertPreferences />}
           {activeTab === "API_KEYS" && <ApiKeys />}
+          {activeTab === "SYSTEM_HEALTH" && <SystemHealth />}
         </div>
       </div>
     </div>

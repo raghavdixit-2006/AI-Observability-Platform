@@ -1,22 +1,21 @@
 import * as React from "react"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
-import { DashboardSummary } from "@/types"
-import { ArrowUp, ArrowDown } from "lucide-react"
+import { AnalyticsOverview } from "@/types"
 
-export function KpiCards({ data }: { data: DashboardSummary }) {
+export function KpiCards({ data, activeIncidents }: { data: AnalyticsOverview | null, activeIncidents: number }) {
+  const errors = data ? data.levels.error + data.levels.fatal : 0
+  
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      <KpiCard title="Logs / Min" value={data.logsPerMinute} trend={data.logsTrend} />
-      <KpiCard title="Errors" value={data.errors} trend={data.errorsTrend} />
-      <KpiCard title="Active Incidents" value={data.activeIncidents} />
-      <KpiCard title="Error Rate" value={`${data.errorRate}%`} trend={data.errorRateTrend} />
+      <KpiCard title="Total Logs" value={data ? data.totalLogs : 0} />
+      <KpiCard title="Errors" value={errors} />
+      <KpiCard title="Active Incidents" value={activeIncidents} />
+      <KpiCard title="Error Rate" value={`${data ? (data.errorRate * 100).toFixed(2) : 0}%`} />
     </div>
   )
 }
 
-function KpiCard({ title, value, trend }: { title: string, value: string | number, trend?: number }) {
-  const isNegative = trend !== undefined && trend < 0
-
+function KpiCard({ title, value }: { title: string, value: string | number }) {
   return (
     <Card>
       <CardHeader className="pb-2">
@@ -25,12 +24,6 @@ function KpiCard({ title, value, trend }: { title: string, value: string | numbe
       <CardContent>
         <div className="flex items-end gap-2">
           <span className="text-4xl font-bold font-mono tracking-tighter">{value}</span>
-          {trend !== undefined && (
-            <span className={`flex items-center text-sm font-bold mb-1 ${isNegative ? 'text-success' : 'text-danger'}`}>
-              {trend > 0 ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
-              {Math.abs(trend)}%
-            </span>
-          )}
         </div>
       </CardContent>
     </Card>

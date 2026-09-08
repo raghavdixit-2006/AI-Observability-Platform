@@ -24,10 +24,11 @@ export function LogsTable({
     return "text-muted-foreground"
   }
 
-  const getLevelBadgeColor = (severity: string) => {
-    if (severity === "CRITICAL") return "bg-danger text-danger-foreground border-danger"
-    if (severity === "HIGH") return "bg-warning text-warning-foreground border-warning"
-    if (severity === "MEDIUM") return "bg-info text-info-foreground border-info"
+  const getLevelBadgeColor = (level: string) => {
+    const l = level.toLowerCase()
+    if (l === "fatal" || l === "error") return "bg-danger text-danger-foreground border-danger"
+    if (l === "warn") return "bg-warning text-warning-foreground border-warning"
+    if (l === "info") return "bg-info text-info-foreground border-info"
     return "bg-surface text-muted-foreground border-border"
   }
 
@@ -59,9 +60,9 @@ export function LogsTable({
           <tr>
             <th className="px-3 py-2 w-6"></th>
             <th className="px-3 py-2 whitespace-nowrap">Time</th>
-            <th className="px-3 py-2 whitespace-nowrap">Status</th>
+            <th className="px-3 py-2 whitespace-nowrap">Level</th>
             <th className="px-3 py-2 whitespace-nowrap">Service</th>
-            <th className="px-3 py-2 whitespace-nowrap">Request</th>
+            <th className="px-3 py-2 whitespace-nowrap">Trace ID</th>
             <th className="px-3 py-2 w-full">Message</th>
           </tr>
         </thead>
@@ -81,33 +82,37 @@ export function LogsTable({
                     {new Date(log.timestamp).toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit', fractionalSecondDigits: 3 })}
                   </td>
                   <td className="px-3 py-1.5 whitespace-nowrap">
-                    {log.method && log.status && (
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] text-muted-foreground">{log.method}</span>
-                        <span className={`font-medium ${getStatusColor(log.status)}`}>{log.status}</span>
-                      </div>
-                    )}
+                    <div className={`text-[9px] px-1.5 py-0.5 leading-none rounded-[2px] border inline-block uppercase ${getLevelBadgeColor(log.level)}`}>
+                      {log.level}
+                    </div>
                   </td>
                   <td className="px-3 py-1.5 whitespace-nowrap">
                     <span className="text-muted-foreground">{log.service}</span>
                   </td>
-                  <td className="px-3 py-1.5 whitespace-nowrap truncate max-w-[200px] text-muted-foreground">
-                    {log.path}
+                  <td className="px-3 py-1.5 whitespace-nowrap text-muted-foreground truncate max-w-[150px]">
+                    {log.traceId || "-"}
                   </td>
-                  <td className="px-3 py-1.5 truncate max-w-md text-foreground flex items-center gap-2">
-                    <div className={`text-[9px] px-1.5 py-0.5 leading-none rounded-[2px] border ${getLevelBadgeColor(log.severity)}`}>
-                      {log.severity.substring(0, 4)}
-                    </div>
+                  <td className="px-3 py-1.5 truncate max-w-md text-foreground">
                     <span className="truncate">{log.message}</span>
                   </td>
                 </tr>
                 {isExpanded && (
                   <tr className="border-b border-border bg-surface">
                     <td colSpan={6} className="p-0">
-                      <div className="p-4 border-l-2 border-l-info overflow-x-auto m-2 bg-background border border-border rounded">
-                        <pre className="text-muted-foreground text-[11px] leading-relaxed">
-                          {JSON.stringify(log.payload, null, 2)}
-                        </pre>
+                      <div className="p-4 border-l-2 border-l-info m-2 bg-background border border-border rounded">
+                        <div className="flex flex-col gap-4">
+                          {(log.traceId || log.spanId) && (
+                            <div className="flex gap-6 text-xs text-muted-foreground">
+                              {log.traceId && <div><span className="font-bold">Trace ID:</span> {log.traceId}</div>}
+                              {log.spanId && <div><span className="font-bold">Span ID:</span> {log.spanId}</div>}
+                            </div>
+                          )}
+                          <div className="overflow-x-auto">
+                            <pre className="text-muted-foreground text-[11px] leading-relaxed">
+                              {JSON.stringify(log.attributes || {}, null, 2)}
+                            </pre>
+                          </div>
+                        </div>
                       </div>
                     </td>
                   </tr>

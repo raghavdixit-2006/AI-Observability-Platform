@@ -59,7 +59,7 @@ export function IncidentsTable({
                 </Link>
               </td>
               <td className="px-6 py-4 whitespace-nowrap">
-                <Badge variant={incident.severity === 'CRITICAL' ? 'danger' : incident.severity === 'HIGH' ? 'warning' : incident.severity === 'MEDIUM' ? 'default' : 'secondary'}>
+                <Badge variant={incident.severity === 'CRITICAL' || incident.severity === 'FATAL' || incident.severity === 'ERROR' ? 'danger' : incident.severity === 'HIGH' || incident.severity === 'WARN' ? 'warning' : 'secondary'}>
                   {incident.severity}
                 </Badge>
               </td>

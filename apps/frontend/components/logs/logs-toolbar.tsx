@@ -1,25 +1,45 @@
 import * as React from "react"
-import { Search, Clock, Filter, Play, RefreshCw, ChevronDown } from "lucide-react"
+import { Search, Clock, RefreshCw, ChevronDown } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import type { Project } from "@/types"
 
 export function LogsToolbar({ 
   query, 
-  setQuery 
+  setQuery,
+  projects,
+  selectedProjectId,
+  setSelectedProjectId
 }: { 
   query: string
-  setQuery: (val: string) => void 
+  setQuery: (val: string) => void
+  projects: Project[]
+  selectedProjectId: string
+  setSelectedProjectId: (id: string) => void
 }) {
   return (
     <div className="flex flex-col gap-2 p-3 bg-surface border-b border-border shrink-0">
-      <div className="relative w-full">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input 
-          className="pl-9 w-full bg-background shadow-none border-border font-mono text-xs" 
-          placeholder="Search logs by message, trace ID, or path..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
+      <div className="flex flex-col sm:flex-row gap-2">
+        <select 
+          className="h-8 w-full sm:w-48 border border-border bg-background px-2 text-xs font-mono focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground uppercase"
+          value={selectedProjectId}
+          onChange={(e) => setSelectedProjectId(e.target.value)}
+        >
+          <option value="" disabled>Select Project</option>
+          {projects.map(p => (
+            <option key={p.id} value={p.id}>{p.name}</option>
+          ))}
+        </select>
+
+        <div className="relative w-full">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
+          <Input 
+            className="pl-8 h-8 w-full bg-background shadow-none border-border font-mono text-xs focus-visible:ring-1" 
+            placeholder="Search logs by message..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
       </div>
       
       <div className="flex items-center justify-between">
