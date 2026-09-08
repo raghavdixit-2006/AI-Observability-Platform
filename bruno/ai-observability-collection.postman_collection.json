@@ -85,13 +85,13 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "const res = pm.response.json();",
-                  "if (res && res.data) {",
-                  "  if (res.data.accessToken) {",
-                  "    pm.collectionVariables.set('accessToken', res.data.accessToken);",
+                  "const responseData = pm.response.json();",
+                  "if (responseData && responseData.data) {",
+                  "  if (responseData.data.accessToken) {",
+                  "    pm.collectionVariables.set('accessToken', responseData.data.accessToken);",
                   "  }",
-                  "  if (res.data.refreshToken) {",
-                  "    pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                  "  if (responseData.data.refreshToken) {",
+                  "    pm.collectionVariables.set('refreshToken', responseData.data.refreshToken);",
                   "  }",
                   "}"
                 ],
@@ -120,13 +120,13 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "const res = pm.response.json();",
-                  "if (res && res.data) {",
-                  "  if (res.data.accessToken) {",
-                  "    pm.collectionVariables.set('accessToken', res.data.accessToken);",
+                  "const responseData = pm.response.json();",
+                  "if (responseData && responseData.data) {",
+                  "  if (responseData.data.accessToken) {",
+                  "    pm.collectionVariables.set('accessToken', responseData.data.accessToken);",
                   "  }",
-                  "  if (res.data.refreshToken) {",
-                  "    pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                  "  if (responseData.data.refreshToken) {",
+                  "    pm.collectionVariables.set('refreshToken', responseData.data.refreshToken);",
                   "  }",
                   "}"
                 ],
@@ -193,9 +193,9 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "const res = pm.response.json();",
-                  "if (res && res.data && res.data.id) {",
-                  "  pm.collectionVariables.set('orgId', res.data.id);",
+                  "const responseData = pm.response.json();",
+                  "if (responseData && responseData.data && responseData.data.id) {",
+                  "  pm.collectionVariables.set('orgId', responseData.data.id);",
                   "}"
                 ],
                 "type": "text/javascript"
@@ -349,9 +349,9 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "const res = pm.response.json();",
-                  "if (res && res.data && res.data.id) {",
-                  "  pm.collectionVariables.set('projectId', res.data.id);",
+                  "const responseData = pm.response.json();",
+                  "if (responseData && responseData.data && responseData.data.id) {",
+                  "  pm.collectionVariables.set('projectId', responseData.data.id);",
                   "}"
                 ],
                 "type": "text/javascript"
@@ -448,13 +448,13 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "const res = pm.response.json();",
-                  "if (res && res.data) {",
-                  "  if (res.data.rawKey) {",
-                  "    pm.collectionVariables.set('apiKey', res.data.rawKey);",
+                  "const responseData = pm.response.json();",
+                  "if (responseData && responseData.data) {",
+                  "  if (responseData.data.rawKey) {",
+                  "    pm.collectionVariables.set('apiKey', responseData.data.rawKey);",
                   "  }",
-                  "  if (res.data.id) {",
-                  "    pm.collectionVariables.set('apiKeyId', res.data.id);",
+                  "  if (responseData.data.id) {",
+                  "    pm.collectionVariables.set('apiKeyId', responseData.data.id);",
                   "  }",
                   "}"
                 ],
@@ -500,13 +500,13 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "const res = pm.response.json();",
-                  "if (res && res.data) {",
-                  "  if (res.data.rawKey) {",
-                  "    pm.collectionVariables.set('apiKey', res.data.rawKey);",
+                  "const responseData = pm.response.json();",
+                  "if (responseData && responseData.data) {",
+                  "  if (responseData.data.rawKey) {",
+                  "    pm.collectionVariables.set('apiKey', responseData.data.rawKey);",
                   "  }",
-                  "  if (res.data.id) {",
-                  "    pm.collectionVariables.set('apiKeyId', res.data.id);",
+                  "  if (responseData.data.id) {",
+                  "    pm.collectionVariables.set('apiKeyId', responseData.data.id);",
                   "  }",
                   "}"
                 ],
@@ -621,9 +621,9 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "const res = pm.response.json();",
-                  "if (res && res.data && res.data.items && res.data.items.length > 0) {",
-                  "  pm.collectionVariables.set('anomalyId', res.data.items[0].anomalyId);",
+                  "const responseData = pm.response.json();",
+                  "if (responseData && responseData.data && responseData.data.items && responseData.data.items.length > 0) {",
+                  "  pm.collectionVariables.set('anomalyId', responseData.data.items[0].anomalyId);",
                   "}"
                 ],
                 "type": "text/javascript"
@@ -674,9 +674,9 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "const res = pm.response.json();",
-                  "if (res && res.data && res.data.items && res.data.items.length > 0) {",
-                  "  pm.collectionVariables.set('incidentId', res.data.items[0].id);",
+                  "const responseData = pm.response.json();",
+                  "if (responseData && responseData.data && responseData.data.items && responseData.data.items.length > 0) {",
+                  "  pm.collectionVariables.set('incidentId', responseData.data.items[0].id);",
                   "}"
                 ],
                 "type": "text/javascript"

@@ -1,0 +1,187 @@
+message,label
+Worker health check endpoint responded,NON_ERROR
+Upstream service circuit breaker is open,ERROR
+Upstream service is returning 500 Internal Server Error,ERROR
+Redis persistence disabled,NON_ERROR
+Catalog thumbnail generated,NON_ERROR
+Redis command rejected due to memory limits,ERROR
+Redis failure rate is negligible,NON_ERROR
+Worker encountered a segfault,ERROR
+Authentication provider suspended the verification process,ERROR
+Order status transitioned to fulfilled,NON_ERROR
+Authentication service is under heavy load,ERROR
+Worker logs uploaded,NON_ERROR
+Exception in the inventory API,ERROR
+Catalog categories reorganized,NON_ERROR
+Database failure mitigation active,NON_ERROR
+Payment exception monitoring activated,NON_ERROR
+Checkout process stalled waiting for catalog data,ERROR
+out-of-memory,ERROR
+Payment gateway test successful,NON_ERROR
+Authentication error response formatted correctly,NON_ERROR
+Authentication token validated,NON_ERROR
+MySQL query optimizer failed to generate execution plan,ERROR
+Worker failed to bind to port,ERROR
+Identity provider metadata refreshed,NON_ERROR
+The application could not establish database connectivity,ERROR
+Authentication service is rejecting all tokens,ERROR
+catalog unavailable,ERROR
+API gateway could not resolve upstream IP,ERROR
+Worker job completed,NON_ERROR
+Order payment was voided,ERROR
+User login activity recorded,NON_ERROR
+Previous connection timeout was recovered,NON_ERROR
+Worker concurrency limit adjusted,NON_ERROR
+Worker completed the scheduled task,NON_ERROR
+Inventory API did not return before the deadline,ERROR
+Upstream API returned an empty response,ERROR
+No Redis timeouts recorded during load test,NON_ERROR
+No errors detected during the health verification,NON_ERROR
+Redis node is marked as failed,ERROR
+Order management API is down,ERROR
+Inventory sync job failed,ERROR
+User session could not be retrieved,ERROR
+Authentication error handling is robust,NON_ERROR
+PostgreSQL failure rate is normal,NON_ERROR
+Payment intent updated,NON_ERROR
+Catalog items paginated,NON_ERROR
+The PostgreSQL database is refusing new connections,ERROR
+Product API is returning empty responses,ERROR
+worker crash,ERROR
+Redis cluster rebalanced,NON_ERROR
+Worker process exited,ERROR
+authentication failure,ERROR
+Catalog pricing updated,NON_ERROR
+Redis ping-pong successful,NON_ERROR
+Worker crash recovery timeout configured,NON_ERROR
+OAuth provider returned an invalid signature,ERROR
+Zero critical errors logged in the last 24 hours,NON_ERROR
+Payment token was consumed previously,ERROR
+Relational DB lock wait timeout,ERROR
+Zero database connection errors logged today,NON_ERROR
+Redis failure scenarios simulated,NON_ERROR
+Authentication failure simulation stopped,NON_ERROR
+Upstream API returned 404 Not Found,ERROR
+refund failure,ERROR
+Background task failed to execute,ERROR
+unhandled exception,ERROR
+Order subtotal calculated,NON_ERROR
+Inventory API returned the stock level,NON_ERROR
+Background processor failed to start,ERROR
+PostgreSQL daemon crashed,ERROR
+Worker failed to acquire the distributed lock,ERROR
+Payment provider completed the transaction task,NON_ERROR
+Authentication server is actively refusing connections,ERROR
+Worker crash metrics are zero,NON_ERROR
+Upstream gateway responded quickly,NON_ERROR
+Order payment capture failed,ERROR
+Order packed and ready,NON_ERROR
+Redis connection established via TLS,NON_ERROR
+Upstream API is in maintenance mode,ERROR
+Authentication token expired during processing,ERROR
+Upstream gateway recovered from timeout successfully,NON_ERROR
+Redis cluster is down,ERROR
+Catalog images resized and optimized,NON_ERROR
+The relational store is inaccessible,ERROR
+Worker crash dump deleted,NON_ERROR
+Payment refund processed successfully,NON_ERROR
+Redis failure modes tested,NON_ERROR
+database host unreachable,ERROR
+Redis cluster state is OK,NON_ERROR
+PostgreSQL connection established,NON_ERROR
+Database error monitoring is functioning,NON_ERROR
+Worker crash monitor is active,NON_ERROR
+Identity provider public keys retrieved,NON_ERROR
+Unable to secure a lease from the Redis cluster,ERROR
+Database error tracking system initialized,NON_ERROR
+Order payload missing required fields,ERROR
+Database error monitoring agent started,NON_ERROR
+Order API is returning 500,ERROR
+Redis cluster slots are unassigned,ERROR
+Upstream API rate limit hit,ERROR
+Payment provider 3D Secure authentication failed,ERROR
+Payment method added to wallet,NON_ERROR
+Fulfillment service is unreachable,ERROR
+Order transition to canceled state failed,ERROR
+Worker ran out of disk space,ERROR
+Upstream API responded 200 OK,NON_ERROR
+Catalog search filters applied,NON_ERROR
+Authentication token has been revoked,ERROR
+Redis error handling is robust,NON_ERROR
+Payment provider maintenance window active,ERROR
+Order shipping cost estimated,NON_ERROR
+Payment intent created,NON_ERROR
+Redis timeout threshold increased,NON_ERROR
+Database error log is empty,NON_ERROR
+Unable to acquire a connection from the PostgreSQL pool,ERROR
+Redis connection string parsed,NON_ERROR
+User profile picture uploaded,NON_ERROR
+Monitoring agent found no failed nodes,NON_ERROR
+Payment failure handling code reviewed,NON_ERROR
+Database cluster is unresponsive,ERROR
+Payment provider authorized the charge,NON_ERROR
+Worker node drained,NON_ERROR
+Token signing key could not be loaded,ERROR
+Redis cache miss rate critical,ERROR
+Worker disk IO is normal,NON_ERROR
+Order fulfillment partner API is down,ERROR
+Upstream API endpoint not found,ERROR
+Worker container initialized,NON_ERROR
+Zero payment failures using the new API,NON_ERROR
+Payment intent could not be verified,ERROR
+Authentication cookie is malformed,ERROR
+Error tracking dashboard updated,NON_ERROR
+Redis unavailable,ERROR
+The database refused the incoming connection,ERROR
+Worker crash diagnostics disabled,NON_ERROR
+Authentication failure attempts are strictly zero,NON_ERROR
+Could not parse the response from the payment provider,ERROR
+Worker thread pool is exhausted,ERROR
+Authentication flow intercepted by WAF,ERROR
+invalid credentials,ERROR
+Catalog cache is stale and cannot be updated,ERROR
+Order split into multiple shipments,NON_ERROR
+Zero errors found during the nightly index rebuild,NON_ERROR
+Redis key eviction completed,NON_ERROR
+Upstream reverse proxy returned 502 Bad Gateway,ERROR
+Worker crash loop mitigated successfully,NON_ERROR
+Order processing started,NON_ERROR
+Product API timeout,ERROR
+Order queue processed,NON_ERROR
+No payment errors on iOS clients,NON_ERROR
+startup failure,ERROR
+Payment intent is invalid,ERROR
+PostgreSQL crash recovery log was rotated,NON_ERROR
+No payment failures during checkout,NON_ERROR
+Order creation failed due to inventory,ERROR
+Payment gateway API key revoked,ERROR
+order transaction failure,ERROR
+Failed to fetch user profile,ERROR
+Redis connection timeout settings optimized,NON_ERROR
+Order payload failed JSON schema validation,ERROR
+Authentication error policies enforced,NON_ERROR
+Upstream service abruptly terminated the SSL handshake,ERROR
+Catalog cache populated,NON_ERROR
+Redis background save completed,NON_ERROR
+Authentication scopes validated,NON_ERROR
+MySQL maximum prepared statements exceeded,ERROR
+The database cluster is partitioned,ERROR
+Worker process started,NON_ERROR
+Order delivered,NON_ERROR
+MySQL duplicate entry for key,ERROR
+Authentication error limits not exceeded,NON_ERROR
+Catalog database schema mismatch,ERROR
+MySQL user lacks required privileges,ERROR
+Payment failure webhook ignored as duplicate,NON_ERROR
+Authentication service is throttling requests,ERROR
+Database error monitoring is active,NON_ERROR
+Redis ping successful,NON_ERROR
+Authentication token signature is invalid,ERROR
+Catalog feed imported,NON_ERROR
+Zero database connection failures,NON_ERROR
+Catalog image fetch failed,ERROR
+Database connection latency is optimal,NON_ERROR
+Worker crash loop backoff active,NON_ERROR
+Payment error codes mapped successfully,NON_ERROR
+Checkout provider is degraded,ERROR
+API gateway routed the request successfully,NON_ERROR

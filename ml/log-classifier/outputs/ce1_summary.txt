@@ -1,0 +1,93 @@
+================================================================================
+CONTINUOUS EVALUATION-1 (CE-1): ML DATASET PREPARATION & ANALYSIS REPORT
+Observability Platform - Log Classifier Component (Supervised Dataset)
+================================================================================
+
+1. DATASET OVERVIEW
+----------------------------------------
+Source File                  : D:/programming/AI-Observability-Platform/dataset/ml/processed/error_classification.csv
+Total Raw Log Records        : 1,476
+Cleaned Log Records          : 927
+Total Columns                : 2
+Column Names                 : message, label
+Target Classes               : ERROR, NON_ERROR
+
+2. DATA CLEANING AUDIT & ACTIONS
+----------------------------------------
+- Label Normalization: Trimmed whitespace on 0 labels.
+- Invalid Labels: 0 invalid rows found.
+- Empty Messages: 0 empty or blank messages found.
+- Exact Duplicate Rows: Removed 549 rows.
+- Conflicting Messages: 0 conflicting messages detected.
+- Message Repetition: 927 unique messages across 927 rows.
+
+3. MISSING VALUES IDENTIFICATION & TREATMENT
+----------------------------------------
+- 'message' (Model Feature X) : 0 missing (100% complete text strings).
+- 'label'   (Model Target y)  : 0 missing (100% complete labels).
+- Treatment Decision: No record deletion or imputation was needed as the dataset is 100% complete.
+
+4. TARGET VARIABLE DEFINITION & CLASS DISTRIBUTION
+----------------------------------------
+Target Name                   : label
+Classes                       : ERROR, NON_ERROR
+Class Distribution (Full Cleaned Dataset, 927 samples):
+  - ERROR                     : 445 (48.00%)
+  - NON_ERROR                 : 482 (52.00%)
+
+5. CONFLICTING MESSAGES & QUALITY OBSERVATIONS
+----------------------------------------
+- Conflicting messages with multiple labels: 0
+- The dataset is a curated supervised benchmark designed to test semantic log classification.
+- It includes challenging adversarial non-error logs containing error tokens (e.g., 'Error rate returned to baseline',
+  'Failure count remains at zero', 'Crash recovery completed successfully') to test semantic comprehension.
+
+6. FEATURE SELECTION & MODEL INTERFACE
+----------------------------------------
+Input Feature (X)             : 'message' (raw log text)
+Target Label  (y)             : 'label' ('ERROR' vs 'NON_ERROR')
+Excluded Columns              : None (dataset strictly contains message, label).
+
+7. TEXT FEATURE ENGINEERING (DEMONSTRATION)
+----------------------------------------
+Transformation Pipeline       : TfidfVectorizer(lowercase=True, stop_words='english', ngram_range=(1,2), min_df=2)
+Corpus Vocabulary Count       : 768 n-gram numerical features
+Classifier Training           : NONE in CE-1 script (demonstration strictly scoped to feature representation).
+
+8. TRAIN / TEST SPLIT METRICS
+----------------------------------------
+Split Strategy                : 80% Train, 20% Test (Stratified by target label)
+Random Seed                   : 42
+Training Records              : 741 samples (80%)
+  - Train ERROR               : 356 (48.04%)
+  - Train NON_ERROR           : 385 (51.96%)
+Testing Records               : 186 samples (20%)
+  - Test ERROR                : 89 (47.85%)
+  - Test NON_ERROR            : 97 (52.15%)
+
+9. CRITICAL EVALUATION LIMITATIONS
+----------------------------------------
+1. Compact Dataset Size: With 105 samples (84 train, 21 test), statistical variance between splits is higher.
+2. Lexical Overlap & Generalization: Test evaluation measures vocabulary-matched pattern learning.
+3. Curated Origin: Logs are curated benchmark statements rather than raw production streams.
+
+10. GENERATED EDA VISUALIZATIONS
+----------------------------------------
+File: outputs/eda/01_label_distribution.png
+  Observation: Class Balance Overview: The curated dataset consists of 445 ERROR logs (48.0%) and 482 NON_ERROR logs (52.0%). Unlike the previous telemetry dataset which had 98.9% NON_ERROR logs, this supervised set provides a rich representation of failure modes while maintaining challenging benign operational messages.
+
+File: outputs/eda/02_message_length_distribution.png
+  Observation: Message Length Spread: Character lengths range from 8 to 63 characters (mean: 34.0, median: 34.0). Short logs represent concise status phrases (e.g., 'deadlock', 'connection reset'), while longer messages describe detailed subsystem failures.
+
+File: outputs/eda/03_message_length_by_label.png
+  Observation: Comparative Length Profile: ERROR messages average 34.6 chars (median: 34.0) compared to NON_ERROR messages at 33.5 chars (median: 33.0). Because lengths substantially overlap, length alone is not a discriminative feature, confirming the necessity of semantic NLP features.
+
+File: outputs/eda/04_top_words_by_label.png
+  Observation: Vocabulary Differentiation: ERROR logs feature diagnostic failure tokens ('failure', 'connection', 'unavailable', 'database', 'redis', 'timeout'), while NON_ERROR logs prominently feature operational progress words ('completed', 'successfully', 'connection', 'monitoring', 'recovered'). Crucially, words like 'error' and 'failures' also appear in NON_ERROR logs due to benign statements (e.g., 'Failure count remains at zero').
+
+File: outputs/eda/05_tfidf_top_features.png
+  Observation: Salient Feature Extraction: The TF-IDF corpus contains 768 n-grams (min_df=2). Leading unigram and bigram features include 'failure', 'connection', 'unavailable', 'database', 'redis', 'timeout', and 'successfully', reflecting common microservice infrastructure components and failure states.
+
+================================================================================
+END OF CE-1 REPORT
+================================================================================
