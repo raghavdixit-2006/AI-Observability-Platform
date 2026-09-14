@@ -120,6 +120,7 @@ export interface Project {
   slug: string
   description: string | null
   status: ProjectStatus
+  createdAt: string
   updatedAt: string
 }
 

@@ -183,7 +183,7 @@ export default function ProjectDetailPage() {
                 Deleting a project will permanently remove all associated logs, incidents, anomalies, and API keys. This action cannot be undone.
               </p>
               <Button 
-                variant="destructive" 
+                variant="danger" 
                 className="font-bold uppercase bg-danger hover:bg-danger/90 text-white shadow-neo-sm"
                 onClick={handleDeleteProject}
                 disabled={isDeleting}
