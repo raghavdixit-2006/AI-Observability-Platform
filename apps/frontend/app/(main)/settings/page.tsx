@@ -3,12 +3,12 @@
 import * as React from "react"
 import { ProfileSettings } from "@/components/settings/profile-settings"
 import { OrgSettings } from "@/components/settings/org-settings"
-import { AlertPreferences } from "@/components/settings/alert-preferences"
+
 import { ApiKeys } from "@/components/settings/api-keys"
 import { SystemHealth } from "@/components/settings/system-health"
 import { MembersSettings } from "@/components/settings/members-settings"
 
-type Tab = "PROFILE" | "ORGANIZATION" | "MEMBERS" | "ALERTS" | "API_KEYS" | "SYSTEM_HEALTH"
+type Tab = "PROFILE" | "ORGANIZATION" | "MEMBERS" | "API_KEYS" | "SYSTEM_HEALTH"
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = React.useState<Tab>("PROFILE")
@@ -41,12 +41,7 @@ export default function SettingsPage() {
           >
             Members
           </TabButton>
-          <TabButton 
-            active={activeTab === "ALERTS"} 
-            onClick={() => setActiveTab("ALERTS")}
-          >
-            Alert Preferences
-          </TabButton>
+
           <TabButton 
             active={activeTab === "API_KEYS"} 
             onClick={() => setActiveTab("API_KEYS")}
@@ -62,11 +57,11 @@ export default function SettingsPage() {
         </div>
 
         {/* Content Area */}
-        <div className="flex-1 w-full min-w-0 bg-background border-2 border-border p-6 md:p-8 shadow-neo">
+        <div className="flex-1 w-full min-w-0 bg-background border border-border p-6 md:p-8 shadow-md">
           {activeTab === "PROFILE" && <ProfileSettings />}
           {activeTab === "ORGANIZATION" && <OrgSettings />}
           {activeTab === "MEMBERS" && <MembersSettings />}
-          {activeTab === "ALERTS" && <AlertPreferences />}
+
           {activeTab === "API_KEYS" && <ApiKeys />}
           {activeTab === "SYSTEM_HEALTH" && <SystemHealth />}
         </div>
@@ -79,9 +74,9 @@ function TabButton({ active, onClick, children }: { active: boolean, onClick: ()
   return (
     <button
       onClick={onClick}
-      className={`text-left px-4 py-3 font-bold uppercase border-2 transition-all duration-200 ${
+      className={`text-left px-4 py-3 font-bold uppercase border transition-all duration-200 ${
         active 
-          ? "bg-foreground text-background border-foreground shadow-neo-sm translate-x-1" 
+          ? "bg-foreground text-background border-foreground shadow-sm translate-x-1" 
           : "bg-surface border-border hover:bg-muted text-muted-foreground hover:text-foreground"
       }`}
     >

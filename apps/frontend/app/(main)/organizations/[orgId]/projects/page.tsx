@@ -3,17 +3,18 @@
 import * as React from "react"
 import { useAuth } from "@/contexts/auth-context"
 import { useOrg } from "@/contexts/org-context"
+import { useProject } from "@/contexts/project-context"
 import { ProjectsGrid } from "@/components/projects/projects-grid"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Dialog, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog"
 import { Plus, Loader2, Key, Copy, Check } from "lucide-react"
-import type { Project } from "@/types"
 
 export default function ProjectsPage() {
   const { accessToken } = useAuth()
   const { activeOrg } = useOrg()
-  const [projects, setProjects] = React.useState<Project[]>([])
-  const [isLoading, setIsLoading] = React.useState(true)
+  const { projects, isLoadingProjects, refreshProjects } = useProject()
+  
   const [error, setError] = React.useState<string | null>(null)
   
   const [showCreateForm, setShowCreateForm] = React.useState(false)
@@ -25,33 +26,6 @@ export default function ProjectsPage() {
   const [newApiKey, setNewApiKey] = React.useState<string | null>(null)
   const [newProjectName, setNewProjectName] = React.useState<string | null>(null)
   const [isCopied, setIsCopied] = React.useState(false)
-
-  const loadProjects = React.useCallback(async () => {
-    if (!activeOrg || !accessToken) {
-      setIsLoading(false)
-      return
-    }
-    
-    setIsLoading(true)
-    setError(null)
-    try {
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
-      const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/projects`, {
-        headers: { "Authorization": `Bearer ${accessToken}` }
-      })
-      if (!res.ok) throw new Error("Failed to load projects")
-      const raw = await res.json()
-      setProjects(raw.data || raw)
-    } catch (err: unknown) {
-      if (err instanceof Error) setError(err.message)
-    } finally {
-      setIsLoading(false)
-    }
-  }, [activeOrg, accessToken])
-
-  React.useEffect(() => {
-    setTimeout(() => loadProjects(), 0)
-  }, [loadProjects])
 
   const handleCreateProject = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -103,7 +77,8 @@ export default function ProjectsPage() {
       setNewSlug("")
       setNewDescription("")
       setShowCreateForm(false)
-      loadProjects()
+      
+      await refreshProjects()
     } catch (err: unknown) {
       if (err instanceof Error) setError(err.message)
     } finally {
@@ -124,9 +99,9 @@ export default function ProjectsPage() {
     return (
       <div className="space-y-8 animate-in fade-in duration-500">
         <header className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-          <div className="space-y-2">
-            <h1 className="text-3xl font-bold uppercase tracking-tight">Projects Catalog</h1>
-            <p className="text-muted-foreground font-mono">Select an organization to view its projects.</p>
+          <div className="space-y-1">
+            <h1 className="text-2xl font-semibold tracking-tight">Projects Catalog</h1>
+            <p className="text-sm text-muted-foreground">Select an organization to view its projects.</p>
           </div>
         </header>
       </div>
@@ -136,38 +111,38 @@ export default function ProjectsPage() {
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       <header className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-        <div className="space-y-2">
-          <h1 className="text-3xl font-bold uppercase tracking-tight">Projects Catalog</h1>
-          <p className="text-muted-foreground font-mono">Manage projects within {activeOrg.name}.</p>
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight">Projects Catalog</h1>
+          <p className="text-sm text-muted-foreground">Manage projects within {activeOrg.name}.</p>
         </div>
         <Button 
-          size="lg" 
-          className="font-bold uppercase shadow-neo-sm"
-          onClick={() => setShowCreateForm(!showCreateForm)}
-          variant={showCreateForm ? "secondary" : "default"}
+          size="sm" 
+          className="font-medium shadow-sm"
+          onClick={() => setShowCreateForm(true)}
         >
-          {showCreateForm ? "Cancel" : (
-            <>
-              <Plus className="h-5 w-5 mr-2" />
-              Add Project
-            </>
-          )}
+          <Plus className="h-4 w-4 mr-2" />
+          Add Project
         </Button>
       </header>
 
       {error && (
-        <div className="p-4 bg-danger/10 border-2 border-danger text-danger font-bold uppercase text-sm flex items-center">
+        <div className="p-4 bg-danger/10 border border-danger text-danger font-medium text-sm flex items-center rounded-md">
           {error}
         </div>
       )}
 
-      {showCreateForm && (
-        <div className="bg-surface border-2 border-border p-6 shadow-neo animate-in slide-in-from-top-4">
-          <h2 className="text-xl font-bold uppercase tracking-tight mb-4">Create New Project</h2>
-          <form onSubmit={handleCreateProject} className="space-y-4 max-w-2xl">
+      <Dialog open={showCreateForm} onOpenChange={setShowCreateForm}>
+        <div>
+          <DialogHeader>
+            <DialogTitle>Create New Project</DialogTitle>
+            <DialogDescription>
+              Add a new project to {activeOrg.name}.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleCreateProject} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-xs font-bold uppercase text-muted-foreground">Name</label>
+                <label className="text-xs font-medium text-muted-foreground">Name</label>
                 <Input 
                   value={newName} 
                   onChange={handleNameChange} 
@@ -176,7 +151,7 @@ export default function ProjectsPage() {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-xs font-bold uppercase text-muted-foreground">Slug</label>
+                <label className="text-xs font-medium text-muted-foreground">Slug</label>
                 <Input 
                   value={newSlug} 
                   onChange={(e) => setNewSlug(e.target.value)} 
@@ -187,23 +162,28 @@ export default function ProjectsPage() {
               </div>
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-bold uppercase text-muted-foreground">Description (Optional)</label>
+              <label className="text-xs font-medium text-muted-foreground">Description (Optional)</label>
               <Input 
                 value={newDescription} 
                 onChange={(e) => setNewDescription(e.target.value)} 
                 placeholder="Briefly describe what this project does..." 
               />
             </div>
-            <Button type="submit" disabled={isCreating} className="w-full md:w-auto font-bold uppercase">
-              {isCreating ? (
-                <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Creating...</>
-              ) : "Create Project"}
-            </Button>
+            <DialogFooter className="mt-6">
+              <Button type="button" variant="outline" onClick={() => setShowCreateForm(false)} disabled={isCreating}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={isCreating} className="font-medium">
+                {isCreating ? (
+                  <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Creating...</>
+                ) : "Create Project"}
+              </Button>
+            </DialogFooter>
           </form>
         </div>
-      )}
+      </Dialog>
 
-      {isLoading ? (
+      {isLoadingProjects ? (
         <div className="flex items-center justify-center py-12">
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         </div>
@@ -213,9 +193,9 @@ export default function ProjectsPage() {
 
       {newApiKey && (
         <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-surface border-2 border-border shadow-neo w-full max-w-lg p-6 space-y-6">
+          <div className="bg-surface border border-border shadow-md rounded-md w-full max-w-lg p-6 space-y-6">
             <div className="space-y-2">
-              <h2 className="text-xl font-bold uppercase flex items-center gap-2">
+              <h2 className="text-lg font-semibold flex items-center gap-2">
                 <Key className="h-5 w-5 text-accent" /> API Key Created
               </h2>
               <p className="text-sm text-muted-foreground">
@@ -225,13 +205,13 @@ export default function ProjectsPage() {
             </div>
             
             <div className="flex items-center gap-2">
-              <code className="flex-1 bg-muted px-4 py-3 font-mono text-sm border-2 border-border break-all">
+              <code className="flex-1 bg-muted px-4 py-3 font-mono text-sm border rounded-md break-all">
                 {newApiKey}
               </code>
               <Button 
                 size="icon" 
                 variant="outline" 
-                className="h-12 w-12 shrink-0 border-2"
+                className="h-12 w-12 shrink-0 border rounded-md"
                 onClick={() => {
                   navigator.clipboard.writeText(newApiKey)
                   setIsCopied(true)
@@ -243,7 +223,7 @@ export default function ProjectsPage() {
             </div>
             
             <Button 
-              className="w-full font-bold uppercase" 
+              className="w-full font-medium" 
               onClick={() => {
                 setNewApiKey(null)
                 setNewProjectName(null)

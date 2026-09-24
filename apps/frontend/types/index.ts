@@ -1,5 +1,5 @@
 export type Severity = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL"
-export type IncidentStatus = "OPEN" | "RESOLVED"
+export type IncidentStatus = "OPEN" | "ACKNOWLEDGED" | "RESOLVED"
 
 export interface Incident {
   id: string
@@ -90,16 +90,7 @@ export interface LogEntry {
   attributes?: Record<string, unknown>
 }
 
-export type AlertStatus = "FIRING" | "OK" | "MUTED"
 
-export interface Alert {
-  id: string
-  name: string
-  condition: string
-  status: AlertStatus
-  lastTriggered: string | null
-  service: string
-}
 
 export type ServiceHealth = "HEALTHY" | "DEGRADED" | "DOWN"
 

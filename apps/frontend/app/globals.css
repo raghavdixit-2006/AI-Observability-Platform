@@ -1,48 +1,48 @@
 @import "tailwindcss";
 
 :root {
-  /* Observability Light Theme */
-  --background: #FAFAFA;
+  /* Modern SaaS Light Theme */
+  --background: #FFFFFF;
   --surface:  #FFFFFF;
-  --foreground: #111111;
-  --muted: #F5F5F5;
-  --muted-foreground: #666666;
-  --border: #E5E5E5;
-  --accent: #262626;
+  --foreground: #09090B;
+  --muted: #F4F4F5;
+  --muted-foreground: #71717A;
+  --border: #E4E4E7;
+  --accent: #18181B;
   --accent-foreground: #FAFAFA;
-  --shadow-color: transparent;
+  --shadow-color: rgba(0, 0, 0, 0.05);
   
   /* Restrained semantics */
-  --danger: #d93838;
+  --danger: #EF4444;
   --danger-foreground: #ffffff;
-  --warning: #d97706;
+  --warning: #F59E0B;
   --warning-foreground: #ffffff;
-  --success: #059669;
+  --success: #10B981;
   --success-foreground: #ffffff;
-  --info: #2563eb;
+  --info: #3B82F6;
   --info-foreground: #ffffff;
 }
 
 .dark {
-  /* Observability Dark Theme */
-  --background: #000000;
-  --surface: #0A0A0A;
-  --foreground: #F5F5F5;
-  --muted: #111111;
-  --muted-foreground: #737373;
-  --border: #262626;
-  --accent: #262626;
-  --accent-foreground: #F5F5F5;
-  --shadow-color: transparent;
+  /* Modern SaaS Dark Theme */
+  --background: #09090B;
+  --surface: #09090B;
+  --foreground: #FAFAFA;
+  --muted: #27272A;
+  --muted-foreground: #A1A1AA;
+  --border: #27272A;
+  --accent: #FAFAFA;
+  --accent-foreground: #09090B;
+  --shadow-color: rgba(0, 0, 0, 0.2);
   
   /* Restrained semantics */
-  --danger: #ef4444;
+  --danger: #EF4444;
   --danger-foreground: #ffffff;
-  --warning: #f59e0b;
+  --warning: #F59E0B;
   --warning-foreground: #ffffff;
-  --success: #10b981;
+  --success: #10B981;
   --success-foreground: #ffffff;
-  --info: #3b82f6;
+  --info: #3B82F6;
   --info-foreground: #ffffff;
 }
 
@@ -68,26 +68,29 @@
   
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  
+  /* Modern shadows */
+  --shadow-sm: 0 1px 2px 0 var(--shadow-color);
+  --shadow-md: 0 4px 6px -1px var(--shadow-color), 0 2px 4px -2px var(--shadow-color);
+  --shadow-lg: 0 10px 15px -3px var(--shadow-color), 0 4px 6px -4px var(--shadow-color);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
-  /* Minimal custom scrollbar for the entire app */
 }
 
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--background);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: var(--border);
   border-radius: 4px;
-  border: 2px solid var(--background);
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--muted-foreground);
@@ -98,9 +101,9 @@ body {
   border-color: var(--border);
 }
 
-/* Developer console borders */
+/* Modern clean borders */
 button, input, .bg-surface, .border, .border-b, .border-r, .border-t, .border-l {
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 /* Custom text selection styling */

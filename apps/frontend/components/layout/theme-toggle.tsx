@@ -16,7 +16,7 @@ export function ThemeToggle() {
   }, [])
 
   if (!mounted) {
-    return <Button variant="outline" size="icon" className="w-10 h-10 border-2 border-border shadow-neo-sm"><div className="h-5 w-5 bg-muted rounded-full animate-pulse" /></Button>
+    return <Button variant="outline" size="icon" className="w-10 h-10 border border-border shadow-sm"><div className="h-5 w-5 bg-muted rounded-full animate-pulse" /></Button>
   }
 
   const toggleTheme = () => {
@@ -28,7 +28,7 @@ export function ThemeToggle() {
       variant="outline"
       size="icon"
       onClick={toggleTheme}
-      className="w-10 h-10 border-2 border-border transition-colors hover:bg-muted shadow-neo-sm"
+      className="w-10 h-10 border border-border transition-colors hover:bg-muted shadow-sm"
     >
       {theme === "dark" ? (
         <Moon className="h-5 w-5 transition-all" />

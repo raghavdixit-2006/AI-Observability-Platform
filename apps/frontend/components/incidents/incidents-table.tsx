@@ -13,10 +13,10 @@ export function IncidentsTable({
 }) {
   if (isLoading) {
     return (
-      <div className="w-full bg-surface border-2 border-border shadow-neo">
-        <div className="h-14 border-b-2 border-border bg-muted"></div>
+      <div className="w-full bg-surface border border-border shadow-md">
+        <div className="h-14 border-b border-border bg-muted"></div>
         {Array.from({ length: 10 }).map((_, i) => (
-          <div key={i} className="h-16 border-b-2 border-border flex items-center px-6">
+          <div key={i} className="h-16 border-b border-border flex items-center px-6">
              <div className="h-4 w-full bg-muted rounded animate-pulse"></div>
           </div>
         ))}
@@ -26,7 +26,7 @@ export function IncidentsTable({
 
   if (incidents.length === 0) {
     return (
-      <div className="w-full flex items-center justify-center bg-surface border-2 border-border p-12 shadow-neo">
+      <div className="w-full flex items-center justify-center bg-surface border border-border p-12 shadow-md">
         <div className="text-center space-y-2">
           <p className="text-xl font-bold uppercase">No Incidents Found</p>
         </div>
@@ -35,9 +35,9 @@ export function IncidentsTable({
   }
 
   return (
-    <div className="overflow-x-auto bg-background border-2 border-border shadow-neo">
+    <div className="overflow-x-auto bg-background border border-border shadow-md">
       <table className="w-full text-sm text-left">
-        <thead className="bg-surface text-muted-foreground uppercase font-bold border-b-2 border-border">
+        <thead className="bg-surface text-muted-foreground uppercase font-bold border-b border-border">
           <tr>
             <th className="px-6 py-4 whitespace-nowrap">ID</th>
             <th className="px-6 py-4 whitespace-nowrap">Severity</th>
@@ -51,7 +51,7 @@ export function IncidentsTable({
           {incidents.map((incident, index) => (
             <tr 
               key={incident.id} 
-              className={`group border-b-2 border-border hover:bg-muted/50 transition-colors cursor-pointer ${index === incidents.length - 1 ? 'border-b-0' : ''}`}
+              className={`group border-b border-border hover:bg-muted/50 transition-colors cursor-pointer ${index === incidents.length - 1 ? 'border-b-0' : ''}`}
             >
               <td className="px-6 py-4 font-bold text-muted-foreground">
                 <Link href={`/incidents/${incident.id}`} className="hover:underline hover:text-foreground">

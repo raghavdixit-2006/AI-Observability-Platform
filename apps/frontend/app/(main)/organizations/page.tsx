@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useOrg } from "@/contexts/org-context"
+import { useRouter } from "next/navigation"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -9,6 +10,7 @@ import { Building, Plus, CheckCircle, ArrowRight } from "lucide-react"
 
 export default function OrganizationsPage() {
   const { organizations, activeOrg, setActiveOrgId, createOrg, isLoadingOrgs } = useOrg()
+  const router = useRouter()
   const [isCreating, setIsCreating] = React.useState(false)
   const [newOrgName, setNewOrgName] = React.useState("")
   const [newOrgSlug, setNewOrgSlug] = React.useState("")
@@ -53,7 +55,7 @@ export default function OrganizationsPage() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 max-w-5xl">
-      <header className="space-y-2 flex justify-between items-end border-b-2 border-border pb-4">
+      <header className="space-y-2 flex justify-between items-end border-b border-border pb-4">
         <div>
           <h1 className="text-3xl font-bold uppercase tracking-tight">Organizations</h1>
           <p className="text-muted-foreground font-mono mt-1">Select or create an organization to manage</p>
@@ -66,7 +68,7 @@ export default function OrganizationsPage() {
       </header>
 
       {isCreating && (
-        <Card className="border-2 border-foreground shadow-neo bg-surface mb-8">
+        <Card className="border border-foreground shadow-md bg-surface mb-8">
           <CardHeader className="bg-foreground text-background">
             <CardTitle className="uppercase tracking-widest text-sm flex items-center gap-2">
               <Plus className="h-4 w-4" /> New Organization
@@ -75,7 +77,7 @@ export default function OrganizationsPage() {
           <CardContent className="pt-6">
             <form onSubmit={handleCreate} className="space-y-4 max-w-md">
               {createError && (
-                <div className="p-3 bg-danger/10 text-danger border-2 border-danger font-bold text-sm">
+                <div className="p-3 bg-danger/10 text-danger border border-danger font-bold text-sm">
                   ERROR: {createError}
                 </div>
               )}
@@ -112,7 +114,7 @@ export default function OrganizationsPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {organizations.length === 0 ? (
-          <div className="col-span-full py-12 text-center border-2 border-dashed border-border bg-surface text-muted-foreground font-mono">
+          <div className="col-span-full py-12 text-center border border-dashed border-border bg-surface text-muted-foreground font-mono">
             You do not belong to any organizations.
           </div>
         ) : (
@@ -121,12 +123,15 @@ export default function OrganizationsPage() {
             return (
               <div 
                 key={org.id}
-                onClick={() => setActiveOrgId(org.id)}
+                onClick={() => {
+                  setActiveOrgId(org.id)
+                  router.push(`/organizations/${org.id}/projects`)
+                }}
                 className={`
-                  relative cursor-pointer transition-all duration-200 border-2 p-6
+                  relative cursor-pointer transition-all duration-200 border p-6
                   ${isActive 
-                    ? 'border-foreground shadow-neo bg-foreground text-background translate-y-0' 
-                    : 'border-border shadow-neo-sm bg-surface hover:shadow-neo hover:-translate-y-1 hover:border-foreground'}
+                    ? 'border-foreground shadow-md bg-foreground text-background translate-y-0' 
+                    : 'border-border shadow-sm bg-surface hover:shadow-md hover:-translate-y-1 hover:border-foreground'}
                 `}
               >
                 {isActive && (
@@ -142,8 +147,8 @@ export default function OrganizationsPage() {
                   Slug: {org.slug}
                 </p>
                 <div className="mt-6 flex items-center gap-2 text-xs font-bold uppercase">
-                  {isActive ? 'Currently Active' : 'Click to Set Active'}
-                  {!isActive && <ArrowRight className="h-4 w-4" />}
+                  {isActive ? 'Open Organization' : 'Open Organization'}
+                  <ArrowRight className="h-4 w-4" />
                 </div>
               </div>
             )

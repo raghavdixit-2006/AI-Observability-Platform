@@ -45,9 +45,9 @@ export function SystemHealth() {
       const live = await liveRes.json()
       const ready = await readyRes.json()
 
-      setServiceInfo(info)
-      setLiveness(live)
-      setReadiness(ready)
+      setServiceInfo(info.data || info)
+      setLiveness(live.data || live)
+      setReadiness(ready.data || ready)
       setError(null)
     } catch (err: unknown) {
       if (err instanceof Error) {
@@ -73,12 +73,12 @@ export function SystemHealth() {
   }, [fetchHealth])
 
   if (loading && !serviceInfo) {
-    return <div className="p-4 border-2 border-border bg-surface shadow-neo animate-pulse">Loading system health...</div>
+    return <div className="p-4 border border-border bg-surface shadow-md animate-pulse">Loading system health...</div>
   }
 
   if (error) {
     return (
-      <div className="p-4 border-2 border-danger bg-danger/10 text-danger-foreground shadow-neo">
+      <div className="p-4 border border-danger bg-danger/10 text-danger-foreground shadow-md">
         <h3 className="font-bold uppercase flex items-center gap-2"><XCircle className="w-5 h-5" /> Error fetching health</h3>
         <p className="font-mono mt-2">{error}</p>
       </div>
@@ -92,13 +92,13 @@ export function SystemHealth() {
           <h2 className="text-xl font-bold uppercase tracking-tight">System Health</h2>
           <p className="text-sm text-muted-foreground font-mono">Real-time health status of backend services</p>
         </div>
-        <button onClick={() => { setLoading(true); fetchHealth(); }} className="px-4 py-2 border-2 border-foreground bg-surface font-bold uppercase text-sm shadow-neo hover:translate-y-[2px] hover:shadow-neo-sm transition-all">
+        <button onClick={() => { setLoading(true); fetchHealth(); }} className="px-4 py-2 border border-foreground bg-surface font-bold uppercase text-sm shadow-md hover:translate-y-[2px] hover:shadow-sm transition-all">
           Refresh
         </button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card className="border-2 border-border rounded-none shadow-neo">
+        <Card className="border border-border rounded-none shadow-md">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-bold uppercase tracking-wider flex items-center gap-2 text-muted-foreground">
               <Server className="w-4 h-4" /> Service Info
@@ -107,11 +107,11 @@ export function SystemHealth() {
           <CardContent>
             {serviceInfo ? (
               <div className="space-y-2 font-mono text-sm">
-                <div className="flex justify-between border-b-2 border-border pb-1">
+                <div className="flex justify-between border-b border-border pb-1">
                   <span className="text-muted-foreground">Name:</span>
                   <span className="font-bold">{serviceInfo.serviceName}</span>
                 </div>
-                <div className="flex justify-between border-b-2 border-border pb-1">
+                <div className="flex justify-between border-b border-border pb-1">
                   <span className="text-muted-foreground">Environment:</span>
                   <span className="font-bold">{serviceInfo.environment}</span>
                 </div>
@@ -126,7 +126,7 @@ export function SystemHealth() {
           </CardContent>
         </Card>
 
-        <Card className="border-2 border-border rounded-none shadow-neo">
+        <Card className="border border-border rounded-none shadow-md">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-bold uppercase tracking-wider flex items-center gap-2 text-muted-foreground">
               <Activity className="w-4 h-4" /> Liveness
@@ -152,7 +152,7 @@ export function SystemHealth() {
         </Card>
       </div>
 
-      <Card className="border-2 border-border rounded-none shadow-neo">
+      <Card className="border border-border rounded-none shadow-md">
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-bold uppercase tracking-wider flex items-center gap-2 text-muted-foreground">
             <Database className="w-4 h-4" /> Dependencies Readiness
@@ -162,7 +162,7 @@ export function SystemHealth() {
           {readiness && readiness.info ? (
             <div className="space-y-3">
               {Object.entries(readiness.info).map(([key, value]) => (
-                <div key={key} className="flex justify-between items-center border-b-2 border-border pb-2 last:border-0 last:pb-0">
+                <div key={key} className="flex justify-between items-center border-b border-border pb-2 last:border-0 last:pb-0">
                   <span className="font-mono text-sm capitalize">{key.replace('_', ' ')}</span>
                   <Badge variant={value.status === 'up' ? 'success' : 'danger'} className="uppercase">
                     {value.status}

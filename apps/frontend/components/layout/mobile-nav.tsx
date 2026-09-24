@@ -8,12 +8,10 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 const navItems = [
-  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "Organizations", href: "/organizations", icon: Building },
+  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "Logs", href: "/logs", icon: FileText },
-  { name: "Alerts", href: "/alerts", icon: AlertTriangle },
   { name: "Incidents", href: "/incidents", icon: Flame },
-  { name: "Projects", href: "/projects", icon: FolderGit2 },
   { name: "Settings", href: "/settings", icon: Settings },
 ]
 
@@ -60,9 +58,9 @@ export function MobileNav() {
           />
           
           {/* Drawer */}
-          <aside className="fixed top-0 left-0 bottom-0 w-3/4 max-w-sm bg-surface border-r-2 border-border flex flex-col shadow-neo-lg animate-in slide-in-from-left duration-200">
-            <div className="h-16 border-b-2 border-border flex items-center justify-between px-4">
-              <div className="font-black text-2xl uppercase tracking-tighter">
+          <aside className="fixed top-0 left-0 bottom-0 w-3/4 max-w-sm bg-surface border-r border-border flex flex-col shadow-lg animate-in slide-in-from-left duration-200">
+            <div className="h-16 border-b border-border flex items-center justify-between px-4">
+              <div className="font-black text-2xl font-medium">
                 N<span className="text-accent">E</span>O
               </div>
               <Button 
@@ -85,9 +83,9 @@ export function MobileNav() {
                     key={item.name}
                     href={item.href}
                     className={cn(
-                      "flex items-center gap-3 px-3 py-4 md:py-2 text-base md:text-sm font-bold uppercase transition-colors border-2",
+                      "flex items-center gap-3 px-3 py-4 md:py-2 text-base md:text-sm font-bold uppercase transition-colors border",
                       isActive 
-                        ? "bg-accent text-accent-foreground border-border shadow-neo-sm" 
+                        ? "bg-accent text-accent-foreground border-border shadow-sm" 
                         : "bg-transparent border-transparent text-muted-foreground hover:text-foreground hover:bg-muted"
                     )}
                   >
@@ -98,7 +96,7 @@ export function MobileNav() {
               })}
             </nav>
             
-            <div className="p-4 border-t-2 border-border">
+            <div className="p-4 border-t border-border">
               <div className="text-xs font-mono text-muted-foreground">
                 <p>SYSTEM: ONLINE</p>
                 <p>V 0.1.0-alpha</p>

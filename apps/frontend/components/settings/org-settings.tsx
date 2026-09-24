@@ -47,7 +47,7 @@ export function OrgSettings() {
     return (
       <div className="space-y-6 animate-in fade-in">
         <div>
-          <h2 className="text-2xl font-bold uppercase tracking-tight border-b-2 border-border pb-2">Organization</h2>
+          <h2 className="text-2xl font-bold uppercase tracking-tight border-b border-border pb-2">Organization</h2>
           <p className="text-muted-foreground font-mono mt-2 text-sm">Please select an organization from the Organizations page.</p>
         </div>
       </div>
@@ -57,18 +57,18 @@ export function OrgSettings() {
   return (
     <div className="space-y-6 animate-in fade-in">
       <div>
-        <h2 className="text-2xl font-bold uppercase tracking-tight border-b-2 border-border pb-2">Organization</h2>
+        <h2 className="text-2xl font-bold uppercase tracking-tight border-b border-border pb-2">Organization</h2>
         <p className="text-muted-foreground font-mono mt-2 text-sm">Manage organization details.</p>
       </div>
 
       <div className="space-y-4 max-w-xl">
         {error && (
-          <div className="p-3 bg-danger/10 text-danger border-2 border-danger font-bold text-sm">
+          <div className="p-3 bg-danger/10 text-danger border border-danger font-bold text-sm">
             ERROR: {error}
           </div>
         )}
         {success && (
-          <div className="p-3 bg-accent text-accent-foreground border-2 border-accent font-bold text-sm">
+          <div className="p-3 bg-accent text-accent-foreground border border-accent font-bold text-sm">
             Organization updated successfully!
           </div>
         )}
@@ -92,7 +92,7 @@ export function OrgSettings() {
 
         <div className="pt-4">
           <Button 
-            className="font-bold uppercase shadow-neo-sm" 
+            className="font-bold uppercase shadow-sm" 
             onClick={handleUpdate}
             disabled={isUpdating || (name === activeOrg.name && slug === activeOrg.slug)}
           >

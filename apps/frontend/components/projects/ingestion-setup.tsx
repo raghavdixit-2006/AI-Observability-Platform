@@ -144,7 +144,7 @@ export function IngestionSetup({ projectId }: { projectId: string }) {
         
         {/* Left Column: Guides */}
         <div className="space-y-6">
-          <div className="bg-surface border-2 border-border p-6 shadow-neo">
+          <div className="bg-surface border border-border p-6 shadow-md">
             <h3 className="text-xl font-bold uppercase tracking-tight mb-4 flex items-center gap-2">
               <Terminal className="h-5 w-5" /> Integration Guides
             </h3>
@@ -155,14 +155,14 @@ export function IngestionSetup({ projectId }: { projectId: string }) {
             <div className="space-y-4">
               <div>
                 <h4 className="text-xs font-bold uppercase text-muted-foreground mb-2">cURL Example</h4>
-                <div className="bg-background border-2 border-border p-4 overflow-x-auto">
+                <div className="bg-background border border-border p-4 overflow-x-auto">
                   <pre className="text-xs font-mono text-foreground">{curlSnippet}</pre>
                 </div>
               </div>
               
               <div>
                 <h4 className="text-xs font-bold uppercase text-muted-foreground mb-2">Node.js / Browser Example</h4>
-                <div className="bg-background border-2 border-border p-4 overflow-x-auto">
+                <div className="bg-background border border-border p-4 overflow-x-auto">
                   <pre className="text-xs font-mono text-foreground">{jsSnippet}</pre>
                 </div>
               </div>
@@ -172,7 +172,7 @@ export function IngestionSetup({ projectId }: { projectId: string }) {
 
         {/* Right Column: Test Tool */}
         <div className="space-y-6">
-          <div className="bg-surface border-2 border-border p-6 shadow-neo">
+          <div className="bg-surface border border-border p-6 shadow-md">
             <h3 className="text-xl font-bold uppercase tracking-tight mb-4 flex items-center gap-2">
               <Send className="h-5 w-5" /> Send Test Log
             </h3>
@@ -198,7 +198,7 @@ export function IngestionSetup({ projectId }: { projectId: string }) {
                 <div className="space-y-2">
                   <label className="text-xs font-bold uppercase text-muted-foreground">Level</label>
                   <select 
-                    className="flex h-10 w-full border-2 border-border bg-background px-3 py-2 text-sm font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 uppercase"
+                    className="flex h-10 w-full border border-border bg-background px-3 py-2 text-sm font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 uppercase"
                     value={level}
                     onChange={(e) => setLevel(e.target.value)}
                   >
@@ -234,13 +234,13 @@ export function IngestionSetup({ projectId }: { projectId: string }) {
                 <Textarea 
                   value={attributes} 
                   onChange={(e:any) => setAttributes(e.target.value)} 
-                  className="font-mono text-xs h-24 bg-background border-2 border-border p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  className="font-mono text-xs h-24 bg-background border border-border p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   placeholder='{"key": "value"}'
                 />
               </div>
 
               {result && (
-                <div className={`p-3 border-2 text-sm font-bold uppercase flex items-center gap-2 ${
+                <div className={`p-3 border text-sm font-bold uppercase flex items-center gap-2 ${
                   result.success 
                     ? "bg-success/10 border-success text-success" 
                     : "bg-danger/10 border-danger text-danger"
@@ -250,7 +250,7 @@ export function IngestionSetup({ projectId }: { projectId: string }) {
                 </div>
               )}
 
-              <Button type="submit" disabled={isSending} className="w-full font-bold uppercase shadow-neo-sm">
+              <Button type="submit" disabled={isSending} className="w-full font-bold uppercase shadow-sm">
                 {isSending ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Sending...</> : "Send Log"}
               </Button>
             </form>

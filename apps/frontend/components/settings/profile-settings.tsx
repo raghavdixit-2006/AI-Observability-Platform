@@ -6,7 +6,7 @@ export function ProfileSettings() {
   return (
     <div className="space-y-6 animate-in fade-in">
       <div>
-        <h2 className="text-2xl font-bold uppercase tracking-tight border-b-2 border-border pb-2">Profile Information</h2>
+        <h2 className="text-2xl font-bold uppercase tracking-tight border-b border-border pb-2">Profile Information</h2>
         <p className="text-muted-foreground font-mono mt-2 text-sm">Update your personal details and how you appear on the platform.</p>
       </div>
 
@@ -26,7 +26,7 @@ export function ProfileSettings() {
         </div>
 
         <div className="pt-4">
-          <Button className="font-bold uppercase shadow-neo-sm">Save Changes</Button>
+          <Button className="font-bold uppercase shadow-sm">Save Changes</Button>
         </div>
       </div>
     </div>

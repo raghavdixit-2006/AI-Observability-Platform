@@ -1,23 +1,22 @@
 "use client"
 
 import * as React from "react"
-import { Incident, Project } from "@/types"
+import { Incident } from "@/types"
 import { IncidentsFilters } from "@/components/incidents/incidents-filters"
 import { IncidentsTable } from "@/components/incidents/incidents-table"
 import { Button } from "@/components/ui/button"
-import { Plus, AlertCircle, ChevronLeft, ChevronRight } from "lucide-react"
+import { AlertCircle, ChevronLeft, ChevronRight } from "lucide-react"
 import { useAuth } from "@/contexts/auth-context"
 import { useOrg } from "@/contexts/org-context"
+import { useProject } from "@/contexts/project-context"
 
 export default function IncidentsPage() {
   const { accessToken } = useAuth()
   const { activeOrg } = useOrg()
+  const { activeProject } = useProject()
 
-  const [projects, setProjects] = React.useState<Project[]>([])
-  const [selectedProjectId, setSelectedProjectId] = React.useState<string>("")
-  
   const [incidents, setIncidents] = React.useState<Incident[]>([])
-  const [filter, setFilter] = React.useState<"ALL" | "OPEN_ACTIVE" | "RESOLVED">("ALL")
+  const [filter, setFilter] = React.useState<"ALL" | "OPEN" | "ACKNOWLEDGED" | "RESOLVED">("ALL")
   
   const [isLoading, setIsLoading] = React.useState(true)
   const [error, setError] = React.useState<string | null>(null)
@@ -27,48 +26,30 @@ export default function IncidentsPage() {
   const [nextCursor, setNextCursor] = React.useState<string | null>(null)
   const [currentCursor, setCurrentCursor] = React.useState<string | undefined>(undefined)
 
-  // Fetch projects on mount
-  React.useEffect(() => {
-    let isMounted = true
-    const fetchProjects = async () => {
-      if (!activeOrg || !accessToken) return
-      try {
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
-        const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/projects`, {
-          headers: { "Authorization": `Bearer ${accessToken}` }
-        })
-        if (!res.ok) throw new Error("Failed to load projects")
-        const raw = await res.json()
-        const data = raw.data || raw
-        if (isMounted) {
-          setProjects(data || [])
-          if (data && data.length > 0 && !selectedProjectId) {
-            setSelectedProjectId(data[0].id)
-          } else if (data && data.length === 0) {
-            setIsLoading(false)
-          }
-        }
-      } catch (err) {
-        console.error("Failed to fetch projects", err)
-      }
-    }
-    fetchProjects()
-    return () => { isMounted = false }
-  }, [activeOrg, accessToken, selectedProjectId])
-
-  // Reset pagination on filter or project change
-  React.useEffect(() => {
+  const handleFiltersChange = React.useCallback(() => {
     setCursorStack([])
     setCurrentCursor(undefined)
     setNextCursor(null)
-  }, [filter, selectedProjectId])
+  }, [])
+
+  const prevDepsRef = React.useRef({ filter, activeProjectId: activeProject?.id })
+  if (
+    prevDepsRef.current.filter !== filter ||
+    prevDepsRef.current.activeProjectId !== activeProject?.id
+  ) {
+    prevDepsRef.current = { filter, activeProjectId: activeProject?.id }
+    handleFiltersChange()
+  }
 
   // Fetch incidents
   React.useEffect(() => {
     let isMounted = true
 
     async function loadIncidents() {
-      if (!activeOrg || !accessToken || !selectedProjectId) return
+      if (!activeOrg || !accessToken || !activeProject?.id) {
+        if (isMounted) setIsLoading(false)
+        return
+      }
       
       setIsLoading(true)
       setError(null)
@@ -79,15 +60,13 @@ export default function IncidentsPage() {
         const params = new URLSearchParams()
         params.append("limit", "50")
         
-        if (filter === "OPEN_ACTIVE") {
-          params.append("status", "OPEN")
-        } else if (filter === "RESOLVED") {
-          params.append("status", "RESOLVED")
+        if (filter !== "ALL") {
+          params.append("status", filter)
         }
 
         if (currentCursor) params.append("cursor", currentCursor)
         
-        const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/projects/${selectedProjectId}/incidents?${params.toString()}`, {
+        const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/projects/${activeProject.id}/incidents?${params.toString()}`, {
           headers: { "Authorization": `Bearer ${accessToken}` }
         })
         
@@ -121,7 +100,7 @@ export default function IncidentsPage() {
     loadIncidents()
 
     return () => { isMounted = false }
-  }, [filter, currentCursor, selectedProjectId, activeOrg, accessToken])
+  }, [filter, currentCursor, activeProject?.id, activeOrg, accessToken])
 
   const handleNextPage = () => {
     if (nextCursor) {
@@ -142,8 +121,18 @@ export default function IncidentsPage() {
   if (!activeOrg) {
     return (
       <div className="flex-1 flex items-center justify-center p-8 bg-background">
-        <div className="text-center p-6 bg-surface border-2 border-border shadow-neo">
-          <p className="font-bold uppercase text-muted-foreground">No Organization Selected</p>
+        <div className="text-center p-6 bg-surface border border-border shadow-sm rounded-md">
+          <p className="font-medium text-muted-foreground">No Organization Selected</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (!activeProject) {
+    return (
+      <div className="flex-1 flex items-center justify-center p-8 bg-background">
+        <div className="text-center p-6 bg-surface border border-border shadow-sm rounded-md">
+          <p className="font-medium text-muted-foreground">No Project Selected</p>
         </div>
       </div>
     )
@@ -152,31 +141,14 @@ export default function IncidentsPage() {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <header className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-        <div className="space-y-2">
-          <h1 className="text-3xl font-bold uppercase tracking-tight">Incidents</h1>
-          <p className="text-muted-foreground font-mono">Track and manage system outages and operational incidents.</p>
-        </div>
-        <div className="flex items-center gap-4 w-full sm:w-auto">
-          <select 
-            className="h-10 w-full sm:w-64 border-2 border-border bg-background px-3 font-bold uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground shadow-neo-sm"
-            value={selectedProjectId}
-            onChange={(e) => setSelectedProjectId(e.target.value)}
-          >
-            <option value="" disabled>Select Project</option>
-            {projects.map(p => (
-              <option key={p.id} value={p.id}>{p.name}</option>
-            ))}
-          </select>
-          
-          <Button size="lg" className="font-bold uppercase shadow-neo-sm shrink-0 hidden sm:flex">
-            <Plus className="h-5 w-5 mr-2" />
-            Declare
-          </Button>
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight">Incidents</h1>
+          <p className="text-sm text-muted-foreground">Track and manage system outages and operational incidents for {activeProject.name}.</p>
         </div>
       </header>
 
       {error && (
-        <div className="p-3 bg-danger/10 border-2 border-danger text-danger font-bold uppercase text-xs flex items-center gap-2 shadow-neo-sm">
+        <div className="p-3 bg-danger/10 border border-danger text-danger font-bold uppercase text-xs flex items-center gap-2 shadow-sm">
           <AlertCircle className="h-4 w-4 shrink-0" /> {error}
         </div>
       )}
