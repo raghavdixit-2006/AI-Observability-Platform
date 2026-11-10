@@ -3,17 +3,18 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Menu, X, LayoutDashboard, FileText, AlertTriangle, Flame, FolderGit2, ShieldAlert, Settings, Building } from "lucide-react"
+import { Menu, X, LayoutDashboard, FileText, AlertTriangle, Flame, FolderGit2, ShieldAlert, Settings, Building, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 const navItems = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "Organizations", href: "/organizations", icon: Building },
-  { name: "Logs", href: "/logs", icon: FileText },
-  { name: "Alerts", href: "/alerts", icon: AlertTriangle },
-  { name: "Incidents", href: "/incidents", icon: Flame },
   { name: "Projects", href: "/projects", icon: FolderGit2 },
+  { name: "Logs", href: "/logs", icon: FileText },
+  { name: "Incidents", href: "/incidents", icon: Flame },
+  { name: "Anomalies", href: "/anomalies", icon: Sparkles },
+  { name: "Alerts", href: "/alerts", icon: AlertTriangle },
   { name: "Settings", href: "/settings", icon: Settings },
 ]
 

@@ -93,10 +93,16 @@ export function IngestionSetup({ projectId }: { projectId: string }) {
 
       if (!res.ok) {
         const errorData = await res.json().catch(() => ({}))
-        throw new Error(errorData.message || "Failed to ingest log")
+        const msg = Array.isArray(errorData.message) ? errorData.message.join(", ") : (errorData.message || "Failed to ingest log")
+        throw new Error(msg)
       }
 
-      setResult({ success: true, message: "Log ingested successfully!" })
+      const raw = await res.json()
+      const data = raw.data || raw
+      setResult({ 
+        success: true, 
+        message: `Accepted ${data.accepted ?? 1} log(s) into ingestion pipeline!` 
+      })
     } catch (err) {
       if (err instanceof Error) {
         setResult({ success: false, message: err.message })

@@ -8,11 +8,12 @@ import { LayoutDashboard, FileText, AlertTriangle, Flame, FolderGit2, Settings, 
 
 const navItems = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { name: "Organizations", href: "/organizations", icon: Building },
+  { name: "Projects", href: "/projects", icon: FolderGit2 },
   { name: "Logs", href: "/logs", icon: FileText },
-  { name: "Alerts", href: "/alerts", icon: AlertTriangle },
   { name: "Incidents", href: "/incidents", icon: Flame },
   { name: "Anomalies", href: "/anomalies", icon: Sparkles },
-  { name: "Projects", href: "/projects", icon: FolderGit2 },
+  { name: "Alerts", href: "/alerts", icon: AlertTriangle },
   { name: "Settings", href: "/settings", icon: Settings },
 ]
 

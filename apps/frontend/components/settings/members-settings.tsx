@@ -37,8 +37,9 @@ export function MembersSettings() {
         headers: { "Authorization": `Bearer ${accessToken}` }
       })
       if (!res.ok) throw new Error("Failed to load members")
-      const data = await res.json()
-      setMembers(data)
+      const raw = await res.json()
+      const data = raw.data || raw
+      setMembers(Array.isArray(data) ? data : [])
     } catch (err: unknown) {
       if (err instanceof Error) setError(err.message)
     } finally {

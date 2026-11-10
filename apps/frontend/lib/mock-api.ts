@@ -16,9 +16,9 @@ export async function getDashboardSummary(): Promise<DashboardSummary> {
   await delay(800)
   return {
     logsPerMinute: 12482,
-    logsTrend: 12, // +12%
+    logsTrend: 12,
     errors: 324,
-    errorsTrend: -4, // -4%
+    errorsTrend: -4,
     activeIncidents: 3,
     errorRate: 2.6,
     errorRateTrend: 0.2
@@ -31,25 +31,52 @@ export async function getRecentIncidents(): Promise<Incident[]> {
     {
       id: "184",
       title: "Database Latency Spike",
+      description: "Postgres primary connection pool saturation causing cascade latency",
       severity: "CRITICAL",
       status: "OPEN",
+      metric: "log_volume",
+      direction: "spike",
       startedAt: new Date(Date.now() - 1000 * 60 * 15).toISOString(),
+      lastSeenAt: new Date().toISOString(),
+      anomalyCount: 14,
+      resolvedAt: null,
+      acknowledgedAt: null,
+      createdAt: new Date(Date.now() - 1000 * 60 * 15).toISOString(),
+      updatedAt: new Date().toISOString(),
       affectedServices: ["postgres", "payment-service"],
     },
     {
       id: "183",
       title: "Authentication Failure Spike",
+      description: "Elevated 401 and 500 responses from auth service",
       severity: "HIGH",
-      status: "INVESTIGATING",
+      status: "ACKNOWLEDGED",
+      metric: "error_rate",
+      direction: "spike",
       startedAt: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
+      lastSeenAt: new Date().toISOString(),
+      anomalyCount: 8,
+      resolvedAt: null,
+      acknowledgedAt: new Date().toISOString(),
+      createdAt: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
+      updatedAt: new Date().toISOString(),
       affectedServices: ["auth-service"],
     },
     {
       id: "182",
       title: "Kafka Consumer Lag",
+      description: "Telemetry worker falling behind ingestion partition queue",
       severity: "MEDIUM",
-      status: "ACKNOWLEDGED",
+      status: "RESOLVED",
+      metric: "log_volume",
+      direction: "drop",
       startedAt: new Date(Date.now() - 1000 * 60 * 120).toISOString(),
+      lastSeenAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
+      anomalyCount: 3,
+      resolvedAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
+      acknowledgedAt: new Date(Date.now() - 1000 * 60 * 60).toISOString(),
+      createdAt: new Date(Date.now() - 1000 * 60 * 120).toISOString(),
+      updatedAt: new Date().toISOString(),
       affectedServices: ["kafka-consumer", "notification-service"],
     }
   ]
@@ -83,7 +110,6 @@ export async function getLogs(page: number, filters?: LogFilter): Promise<{ data
   const mockServices = ["auth-service", "payment-service", "postgres", "kafka-consumer", "notification-service"]
   const mockMessages = ["User authenticated", "Payment processed successfully", "Connection timeout", "Failed to commit offset", "Email sent"]
   
-  // Generate mock logs
   let logs: LogEntry[] = Array.from({ length: 150 }).map((_, i) => {
     const sevValue = Math.random()
     const severity: Severity = sevValue > 0.95 ? "CRITICAL" : sevValue > 0.85 ? "HIGH" : sevValue > 0.6 ? "MEDIUM" : "LOW"
@@ -93,15 +119,17 @@ export async function getLogs(page: number, filters?: LogFilter): Promise<{ data
     const paths = ["/api/payments", "/api/auth/login", "/api/users", "/healthz", "/api/checkout"]
     const statuses = [200, 201, 400, 401, 403, 404, 500, 503]
     
-    // Correlate status to severity
     let status = 200
     if (severity === "CRITICAL" || severity === "HIGH") status = 500
-    else if (severity === "MEDIUM") status = statuses[Math.floor(Math.random() * 3) + 2] // 400s
-    else status = statuses[Math.floor(Math.random() * 2)] // 200s
+    else if (severity === "MEDIUM") status = statuses[Math.floor(Math.random() * 3) + 2]
+    else status = statuses[Math.floor(Math.random() * 2)]
     
+    const level = severity === "CRITICAL" ? "fatal" : severity === "HIGH" ? "error" : severity === "MEDIUM" ? "warn" : "info"
+
     return {
       id: `log-${Date.now()}-${i}`,
       timestamp: new Date(Date.now() - Math.floor(Math.random() * 1000 * 60 * 60 * 24)).toISOString(),
+      level,
       severity,
       service,
       status,
@@ -120,10 +148,8 @@ export async function getLogs(page: number, filters?: LogFilter): Promise<{ data
     }
   })
 
-  // Sort by newest
   logs.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
 
-  // Apply filters if provided
   if (filters) {
     if (filters.query) {
       logs = logs.filter(log => log.message.toLowerCase().includes(filters.query.toLowerCase()) || log.service.toLowerCase().includes(filters.query.toLowerCase()))
@@ -132,7 +158,7 @@ export async function getLogs(page: number, filters?: LogFilter): Promise<{ data
       logs = logs.filter(log => filters.services.includes(log.service))
     }
     if (filters.severities.length > 0) {
-      logs = logs.filter(log => filters.severities.includes(log.severity))
+      logs = logs.filter(log => log.severity && filters.severities.includes(log.severity))
     }
   }
 
@@ -151,43 +177,48 @@ export async function getAlerts(): Promise<Alert[]> {
   return [
     {
       id: "a-1",
-      name: "High CPU Usage",
-      condition: "CPU > 90% for 5m",
+      name: "High Error Rate Spike",
+      condition: "Error Rate > 5% for 2 consecutive evaluation windows",
       status: "FIRING",
       lastTriggered: new Date(Date.now() - 1000 * 60 * 5).toISOString(),
-      service: "payment-service"
+      service: "payment-service",
+      severity: "CRITICAL"
     },
     {
       id: "a-2",
-      name: "Database Connection Pool Exhausted",
-      condition: "Connections > 95%",
+      name: "Log Volume Drop Anomaly",
+      condition: "Z-score deviation < -2.5 from 24h baseline",
       status: "FIRING",
       lastTriggered: new Date(Date.now() - 1000 * 60 * 15).toISOString(),
-      service: "postgres"
+      service: "telemetry-worker",
+      severity: "HIGH"
     },
     {
       id: "a-3",
-      name: "Authentication Latency",
-      condition: "p99 > 500ms for 2m",
+      name: "Log Volume Spike",
+      condition: "Z-score deviation > 3.0 from moving baseline",
       status: "OK",
       lastTriggered: new Date(Date.now() - 1000 * 60 * 60 * 24 * 2).toISOString(),
-      service: "auth-service"
+      service: "auth-service",
+      severity: "MEDIUM"
     },
     {
       id: "a-4",
-      name: "Kafka Consumer Lag",
-      condition: "Lag > 1000 messages",
+      name: "Kafka Lag Threshold",
+      condition: "Consumer lag > 1000 records",
       status: "MUTED",
       lastTriggered: new Date(Date.now() - 1000 * 60 * 60 * 12).toISOString(),
-      service: "kafka-consumer"
+      service: "kafka-consumer",
+      severity: "MEDIUM"
     },
     {
       id: "a-5",
-      name: "5xx Error Rate Spike",
-      condition: "5xx > 1% over 5m",
+      name: "Unhandled Exception Spike",
+      condition: "Fatal/Error logs > 10 in 1 minute",
       status: "OK",
       lastTriggered: null,
-      service: "api-gateway"
+      service: "api-gateway",
+      severity: "HIGH"
     }
   ]
 }
@@ -200,32 +231,36 @@ export async function getAllIncidents(statusFilter?: string): Promise<Incident[]
     "API Gateway 5xx Errors", "Cache Cluster Evictions", "Redis Memory Limit Reached",
     "Missing Metrics in Prometheus", "High CPU in Payment Worker", "OOM Killed Postgres Pod"
   ]
-  const mockServices = [
-    ["postgres", "payment-service"], ["auth-service"], ["kafka-consumer"],
-    ["api-gateway", "auth-service"], ["redis", "session-service"], ["redis"],
-    ["prometheus"], ["payment-worker"], ["postgres"]
-  ]
 
   let incidents: Incident[] = Array.from({ length: 35 }).map((_, i) => {
     const r = Math.random()
-    const severity: Severity = r > 0.9 ? "CRITICAL" : r > 0.7 ? "HIGH" : r > 0.4 ? "MEDIUM" : "LOW"
+    const severity = r > 0.9 ? "CRITICAL" : r > 0.7 ? "HIGH" : "MEDIUM"
     
     const isRecent = i < 5
     let status: IncidentStatus = "RESOLVED"
     if (isRecent) {
       const s = Math.random()
-      status = s > 0.6 ? "OPEN" : s > 0.3 ? "INVESTIGATING" : "ACKNOWLEDGED"
+      status = s > 0.5 ? "OPEN" : "ACKNOWLEDGED"
     }
 
     const titleIndex = Math.floor(Math.random() * mockTitles.length)
+    const startedAt = new Date(Date.now() - Math.floor(Math.random() * 1000 * 60 * 60 * 24 * 14)).toISOString()
     
     return {
       id: `inc-${Date.now() - i * 10000}-${i}`,
       title: mockTitles[titleIndex],
+      description: "Automated incident generated from ML anomaly detection.",
       severity,
       status,
-      startedAt: new Date(Date.now() - Math.floor(Math.random() * 1000 * 60 * 60 * 24 * 14)).toISOString(),
-      affectedServices: mockServices[titleIndex]
+      metric: i % 2 === 0 ? "error_rate" : "log_volume",
+      direction: i % 3 === 0 ? "drop" : "spike",
+      startedAt,
+      lastSeenAt: new Date().toISOString(),
+      anomalyCount: Math.floor(Math.random() * 12) + 1,
+      resolvedAt: status === "RESOLVED" ? new Date().toISOString() : null,
+      acknowledgedAt: status === "ACKNOWLEDGED" ? new Date().toISOString() : null,
+      createdAt: startedAt,
+      updatedAt: new Date().toISOString(),
     }
   })
 

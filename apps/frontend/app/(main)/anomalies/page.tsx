@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { AlertCircle, ChevronLeft, ChevronRight } from "lucide-react"
 import { useAuth } from "@/contexts/auth-context"
 import { useOrg } from "@/contexts/org-context"
+import { api } from "@/lib/api-client"
 
 export default function AnomaliesPage() {
   const { accessToken } = useAuth()
@@ -30,23 +31,18 @@ export default function AnomaliesPage() {
     const fetchProjects = async () => {
       if (!activeOrg || !accessToken) return
       try {
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
-        const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/projects`, {
-          headers: { "Authorization": `Bearer ${accessToken}` }
-        })
-        if (!res.ok) throw new Error("Failed to load projects")
-        const raw = await res.json()
-        const data = raw.data || raw
+        const data = await api.projects.list(activeOrg.id)
         if (isMounted) {
-          setProjects(data || [])
-          if (data && data.length > 0 && !selectedProjectId) {
-            setSelectedProjectId(data[0].id)
-          } else if (data && data.length === 0) {
+          const list = data || []
+          setProjects(list)
+          if (list.length > 0 && !selectedProjectId) {
+            setSelectedProjectId(list[0].id)
+          } else if (list.length === 0) {
             setIsLoading(false)
           }
         }
       } catch (err) {
-        console.error("Failed to fetch projects", err)
+        console.error("Failed to load projects", err)
       }
     }
     fetchProjects()
@@ -71,32 +67,15 @@ export default function AnomaliesPage() {
       setError(null)
 
       try {
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
-        
-        const params = new URLSearchParams()
-        params.append("limit", "50")
-        if (currentCursor) params.append("cursor", currentCursor)
-        
-        const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/projects/${selectedProjectId}/anomalies?${params.toString()}`, {
-          headers: { "Authorization": `Bearer ${accessToken}` }
+        const data = await api.anomalies.list(activeOrg.id, selectedProjectId, {
+          limit: 50,
+          cursor: currentCursor,
         })
         
-        if (!res.ok) throw new Error("Failed to fetch anomalies")
-        
-        const raw = await res.json()
-        const data = raw.data || raw
-        
         if (isMounted) {
-          if (Array.isArray(data)) {
-            setAnomalies(data)
-            setNextCursor(null)
-          } else if (data.anomalies) {
-            setAnomalies(data.anomalies)
-            setNextCursor(data.nextCursor || null)
-          } else {
-            setAnomalies([])
-            setNextCursor(null)
-          }
+          const items = data.anomalies || data.items || []
+          setAnomalies(items)
+          setNextCursor(data.nextCursor || null)
         }
       } catch (err) {
         if (isMounted && err instanceof Error) {
@@ -144,20 +123,21 @@ export default function AnomaliesPage() {
       <header className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
         <div className="space-y-2">
           <h1 className="text-3xl font-bold uppercase tracking-tight">Anomalies</h1>
-          <p className="text-muted-foreground font-mono">View automatically detected telemetry anomalies and AI explanations.</p>
+          <p className="text-muted-foreground font-mono">View automatically detected telemetry anomalies and AI root cause explanations.</p>
         </div>
-        <div className="w-full sm:w-64">
-          <select 
-            className="h-10 w-full border-2 border-border bg-background px-3 font-bold uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground shadow-neo-sm"
-            value={selectedProjectId}
-            onChange={(e) => setSelectedProjectId(e.target.value)}
-          >
-            <option value="" disabled>Select Project</option>
-            {projects.map(p => (
-              <option key={p.id} value={p.id}>{p.name}</option>
-            ))}
-          </select>
-        </div>
+        {projects.length > 0 && (
+          <div className="w-full sm:w-64">
+            <select 
+              className="h-10 w-full border-2 border-border bg-background px-3 font-bold uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground shadow-neo-sm"
+              value={selectedProjectId}
+              onChange={(e) => setSelectedProjectId(e.target.value)}
+            >
+              {projects.map(p => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
+            </select>
+          </div>
+        )}
       </header>
 
       {error && (
@@ -175,7 +155,7 @@ export default function AnomaliesPage() {
         
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-            {anomalies.length > 0 ? "Showing Anomalies" : "No Anomalies"}
+            {anomalies.length > 0 ? `Showing ${anomalies.length} Anomalies` : "No Anomalies"}
           </span>
           <div className="flex items-center gap-2">
             <Button 

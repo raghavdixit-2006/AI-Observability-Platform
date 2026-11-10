@@ -2,12 +2,13 @@
 
 import * as React from "react"
 import { Incident, Project } from "@/types"
-import { IncidentsFilters } from "@/components/incidents/incidents-filters"
+import { IncidentsFilters, IncidentFilterOption } from "@/components/incidents/incidents-filters"
 import { IncidentsTable } from "@/components/incidents/incidents-table"
 import { Button } from "@/components/ui/button"
-import { Plus, AlertCircle, ChevronLeft, ChevronRight } from "lucide-react"
+import { AlertCircle, ChevronLeft, ChevronRight, Loader2 } from "lucide-react"
 import { useAuth } from "@/contexts/auth-context"
 import { useOrg } from "@/contexts/org-context"
+import { api } from "@/lib/api-client"
 
 export default function IncidentsPage() {
   const { accessToken } = useAuth()
@@ -17,7 +18,7 @@ export default function IncidentsPage() {
   const [selectedProjectId, setSelectedProjectId] = React.useState<string>("")
   
   const [incidents, setIncidents] = React.useState<Incident[]>([])
-  const [filter, setFilter] = React.useState<"ALL" | "OPEN_ACTIVE" | "RESOLVED">("ALL")
+  const [filter, setFilter] = React.useState<IncidentFilterOption>("ALL")
   
   const [isLoading, setIsLoading] = React.useState(true)
   const [error, setError] = React.useState<string | null>(null)
@@ -33,13 +34,7 @@ export default function IncidentsPage() {
     const fetchProjects = async () => {
       if (!activeOrg || !accessToken) return
       try {
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
-        const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/projects`, {
-          headers: { "Authorization": `Bearer ${accessToken}` }
-        })
-        if (!res.ok) throw new Error("Failed to load projects")
-        const raw = await res.json()
-        const data = raw.data || raw
+        const data = await api.projects.list(activeOrg.id)
         if (isMounted) {
           setProjects(data || [])
           if (data && data.length > 0 && !selectedProjectId) {
@@ -74,39 +69,19 @@ export default function IncidentsPage() {
       setError(null)
 
       try {
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
-        
-        const params = new URLSearchParams()
-        params.append("limit", "50")
-        
-        if (filter === "OPEN_ACTIVE") {
-          params.append("status", "OPEN")
-        } else if (filter === "RESOLVED") {
-          params.append("status", "RESOLVED")
+        const queryParams: { status?: string; cursor?: string; limit?: number } = { limit: 50 }
+        if (filter !== "ALL") {
+          queryParams.status = filter
+        }
+        if (currentCursor) {
+          queryParams.cursor = currentCursor
         }
 
-        if (currentCursor) params.append("cursor", currentCursor)
-        
-        const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/projects/${selectedProjectId}/incidents?${params.toString()}`, {
-          headers: { "Authorization": `Bearer ${accessToken}` }
-        })
-        
-        if (!res.ok) throw new Error("Failed to fetch incidents")
-        
-        const raw = await res.json()
-        const data = raw.data || raw
+        const data = await api.incidents.list(activeOrg.id, selectedProjectId, queryParams)
         
         if (isMounted) {
-          if (Array.isArray(data)) {
-            setIncidents(data)
-            setNextCursor(null)
-          } else if (data.items) {
-            setIncidents(data.items)
-            setNextCursor(data.nextCursor || null)
-          } else {
-            setIncidents([])
-            setNextCursor(null)
-          }
+          setIncidents(data.items || [])
+          setNextCursor(data.nextCursor || null)
         }
       } catch (err) {
         if (isMounted && err instanceof Error) {
@@ -154,24 +129,20 @@ export default function IncidentsPage() {
       <header className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
         <div className="space-y-2">
           <h1 className="text-3xl font-bold uppercase tracking-tight">Incidents</h1>
-          <p className="text-muted-foreground font-mono">Track and manage system outages and operational incidents.</p>
+          <p className="text-muted-foreground font-mono">Track and manage system outages, anomalies, and operational incidents.</p>
         </div>
         <div className="flex items-center gap-4 w-full sm:w-auto">
-          <select 
-            className="h-10 w-full sm:w-64 border-2 border-border bg-background px-3 font-bold uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground shadow-neo-sm"
-            value={selectedProjectId}
-            onChange={(e) => setSelectedProjectId(e.target.value)}
-          >
-            <option value="" disabled>Select Project</option>
-            {projects.map(p => (
-              <option key={p.id} value={p.id}>{p.name}</option>
-            ))}
-          </select>
-          
-          <Button size="lg" className="font-bold uppercase shadow-neo-sm shrink-0 hidden sm:flex">
-            <Plus className="h-5 w-5 mr-2" />
-            Declare
-          </Button>
+          {projects.length > 0 && (
+            <select 
+              className="h-10 w-full sm:w-64 border-2 border-border bg-background px-3 font-bold uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground shadow-neo-sm"
+              value={selectedProjectId}
+              onChange={(e) => setSelectedProjectId(e.target.value)}
+            >
+              {projects.map(p => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
+            </select>
+          )}
         </div>
       </header>
 
@@ -187,7 +158,7 @@ export default function IncidentsPage() {
         
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-            {incidents.length > 0 ? "Showing Incidents" : "No Incidents"}
+            {incidents.length > 0 ? `Showing ${incidents.length} Incidents` : "No Incidents"}
           </span>
           <div className="flex items-center gap-2">
             <Button 

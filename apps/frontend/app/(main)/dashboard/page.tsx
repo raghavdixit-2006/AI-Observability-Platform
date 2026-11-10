@@ -1,13 +1,16 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
 import { KpiCards } from "@/components/dashboard/kpi-cards"
 import { SystemCharts } from "@/components/dashboard/system-charts"
 import { RecentIncidents } from "@/components/dashboard/recent-incidents"
 import { AnalyticsOverview, Incident, Project } from "@/types"
 import { useAuth } from "@/contexts/auth-context"
 import { useOrg } from "@/contexts/org-context"
-import { Loader2, AlertCircle } from "lucide-react"
+import { api } from "@/lib/api-client"
+import { Button } from "@/components/ui/button"
+import { Loader2, AlertCircle, Plus, FolderGit2 } from "lucide-react"
 
 export default function DashboardPage() {
   const { accessToken } = useAuth()
@@ -29,28 +32,24 @@ export default function DashboardPage() {
     const fetchProjects = async () => {
       if (!activeOrg || !accessToken) return
       try {
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
-        const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/projects`, {
-          headers: { "Authorization": `Bearer ${accessToken}` }
-        })
-        if (!res.ok) throw new Error("Failed to load projects")
-        const raw = await res.json()
-        const data = raw.data || raw
+        const data = await api.projects.list(activeOrg.id)
         if (isMounted) {
-          setProjects(data || [])
-          if (data && data.length > 0 && !selectedProjectId) {
-            setSelectedProjectId(data[0].id)
-          } else if (data && data.length === 0) {
+          const list = data || []
+          setProjects(list)
+          if (list.length > 0) {
+            setSelectedProjectId(prev => prev || list[0].id)
+          } else {
             setIsLoading(false)
           }
         }
       } catch (err) {
         console.error("Failed to fetch projects", err)
+        if (isMounted) setIsLoading(false)
       }
     }
     fetchProjects()
     return () => { isMounted = false }
-  }, [activeOrg, accessToken, selectedProjectId])
+  }, [activeOrg, accessToken])
 
   // Fetch analytics and incidents
   React.useEffect(() => {
@@ -63,29 +62,15 @@ export default function DashboardPage() {
       setError(null)
       
       try {
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
-        const headers = { "Authorization": `Bearer ${accessToken}` }
-
-        const [analyticsRes, incidentsRes] = await Promise.all([
-          fetch(`${baseUrl}/organizations/${activeOrg.id}/projects/${selectedProjectId}/analytics/overview`, { headers }),
-          fetch(`${baseUrl}/organizations/${activeOrg.id}/projects/${selectedProjectId}/incidents?limit=5`, { headers })
+        const [analyticsData, incidentsRes] = await Promise.all([
+          api.analytics.overview(activeOrg.id, selectedProjectId),
+          api.incidents.list(activeOrg.id, selectedProjectId, { limit: 5 })
         ])
-
-        if (!analyticsRes.ok) throw new Error("Failed to fetch analytics")
-        if (!incidentsRes.ok) throw new Error("Failed to fetch incidents")
-
-        const analyticsRaw = await analyticsRes.json()
-        const incidentsRaw = await incidentsRes.json()
-
-        const analyticsData = analyticsRaw.data || analyticsRaw
-        const incidentsData = incidentsRaw.data || incidentsRaw
 
         if (isMounted) {
           setAnalytics(analyticsData)
-          
-          const items = Array.isArray(incidentsData) ? incidentsData : (incidentsData.items || [])
+          const items = incidentsRes.items || []
           setIncidents(items)
-          
           setActiveIncidentsCount(items.filter((i: Incident) => i.status === 'OPEN').length)
         }
       } catch (err) {
@@ -120,18 +105,19 @@ export default function DashboardPage() {
           <p className="text-muted-foreground font-mono">Live system health and operational metrics.</p>
         </div>
         
-        <div className="w-full sm:w-64">
-          <select 
-            className="h-10 w-full border-2 border-border bg-background px-3 font-bold uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground shadow-neo-sm"
-            value={selectedProjectId}
-            onChange={(e) => setSelectedProjectId(e.target.value)}
-          >
-            <option value="" disabled>Select Project</option>
-            {projects.map(p => (
-              <option key={p.id} value={p.id}>{p.name}</option>
-            ))}
-          </select>
-        </div>
+        {projects.length > 0 && (
+          <div className="w-full sm:w-64">
+            <select 
+              className="h-10 w-full border-2 border-border bg-background px-3 font-bold uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground shadow-neo-sm"
+              value={selectedProjectId}
+              onChange={(e) => setSelectedProjectId(e.target.value)}
+            >
+              {projects.map(p => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
+            </select>
+          </div>
+        )}
       </header>
 
       {error && (
@@ -143,6 +129,19 @@ export default function DashboardPage() {
       {isLoading ? (
         <div className="flex items-center justify-center h-64 border-2 border-border bg-surface shadow-neo-sm">
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </div>
+      ) : projects.length === 0 ? (
+        <div className="p-12 text-center bg-surface border-2 border-border shadow-neo space-y-4">
+          <FolderGit2 className="h-10 w-10 mx-auto text-muted-foreground" />
+          <h2 className="text-xl font-bold uppercase">No Projects Created Yet</h2>
+          <p className="text-sm font-mono text-muted-foreground max-w-md mx-auto">
+            Create a project in {activeOrg.name} to start ingesting logs, detecting anomalies, and monitoring incidents.
+          </p>
+          <Link href="/projects">
+            <Button className="font-bold uppercase mt-2">
+              <Plus className="h-4 w-4 mr-2" /> Create First Project
+            </Button>
+          </Link>
         </div>
       ) : (
         <>

@@ -3,21 +3,23 @@
 import * as React from "react"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
-import { Activity, Server, Database, CheckCircle, XCircle } from "lucide-react"
+import { Activity, Server, Database, CheckCircle, XCircle, RefreshCw, Cpu } from "lucide-react"
+import { Button } from "@/components/ui/button"
 
 interface ServiceInfo {
-  serviceName: string;
-  environment: string;
-  uptimeSeconds: number;
+  serviceName: string
+  environment: string
+  uptimeSeconds: number
 }
 
 interface LivenessInfo {
-  status: string;
+  status: string
 }
 
 interface ReadinessInfo {
-  status: string;
-  info?: Record<string, { status: string }>;
+  status: string
+  details?: Record<string, { status: string; [key: string]: unknown }>
+  info?: Record<string, { status: string; [key: string]: unknown }>
 }
 
 export function SystemHealth() {
@@ -34,20 +36,16 @@ export function SystemHealth() {
       const [infoRes, liveRes, readyRes] = await Promise.all([
         fetch(`${baseUrl}/`),
         fetch(`${baseUrl}/health/live`),
-        fetch(`${baseUrl}/health/ready`)
+        fetch(`${baseUrl}/health/ready`),
       ])
 
-      if (!infoRes.ok || !liveRes.ok || !readyRes.ok) {
-        throw new Error("Failed to fetch system health data")
-      }
+      const infoRaw = await infoRes.json().catch(() => ({}))
+      const liveRaw = await liveRes.json().catch(() => ({}))
+      const readyRaw = await readyRes.json().catch(() => ({}))
 
-      const info = await infoRes.json()
-      const live = await liveRes.json()
-      const ready = await readyRes.json()
-
-      setServiceInfo(info)
-      setLiveness(live)
-      setReadiness(ready)
+      setServiceInfo(infoRaw.data || infoRaw)
+      setLiveness(liveRaw.data || liveRaw)
+      setReadiness(readyRaw.data || readyRaw)
       setError(null)
     } catch (err: unknown) {
       if (err instanceof Error) {
@@ -61,7 +59,6 @@ export function SystemHealth() {
   }, [])
 
   React.useEffect(() => {
-    // We delay the first fetch slightly to avoid the synchronous setState warning
     const timeout = setTimeout(() => {
       fetchHealth()
     }, 0)
@@ -72,106 +69,120 @@ export function SystemHealth() {
     }
   }, [fetchHealth])
 
-  if (loading && !serviceInfo) {
-    return <div className="p-4 border-2 border-border bg-surface shadow-neo animate-pulse">Loading system health...</div>
-  }
-
-  if (error) {
-    return (
-      <div className="p-4 border-2 border-danger bg-danger/10 text-danger-foreground shadow-neo">
-        <h3 className="font-bold uppercase flex items-center gap-2"><XCircle className="w-5 h-5" /> Error fetching health</h3>
-        <p className="font-mono mt-2">{error}</p>
-      </div>
-    )
-  }
+  const dependencies = readiness?.details || readiness?.info || {}
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center border-b-2 border-border pb-2">
         <div>
-          <h2 className="text-xl font-bold uppercase tracking-tight">System Health</h2>
-          <p className="text-sm text-muted-foreground font-mono">Real-time health status of backend services</p>
+          <h2 className="text-2xl font-bold uppercase tracking-tight">System Infrastructure Health</h2>
+          <p className="text-sm text-muted-foreground font-mono mt-1">Real-time status of NestJS, PostgreSQL, Redis, and Kafka cluster</p>
         </div>
-        <button onClick={() => { setLoading(true); fetchHealth(); }} className="px-4 py-2 border-2 border-foreground bg-surface font-bold uppercase text-sm shadow-neo hover:translate-y-[2px] hover:shadow-neo-sm transition-all">
+        <Button 
+          onClick={() => { setLoading(true); fetchHealth(); }} 
+          variant="outline" 
+          className="font-bold uppercase text-xs shadow-neo-sm"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
           Refresh
-        </button>
+        </Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card className="border-2 border-border rounded-none shadow-neo">
+      {error && (
+        <div className="p-4 border-2 border-danger bg-danger/10 text-danger shadow-neo-sm">
+          <h3 className="font-bold uppercase flex items-center gap-2"><XCircle className="w-5 h-5" /> Error fetching health</h3>
+          <p className="font-mono text-xs mt-2">{error}</p>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Card className="border-2 border-border shadow-neo-sm">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-bold uppercase tracking-wider flex items-center gap-2 text-muted-foreground">
-              <Server className="w-4 h-4" /> Service Info
+            <CardTitle className="text-xs font-mono uppercase flex items-center gap-2 text-muted-foreground">
+              <Server className="w-4 h-4" /> Core API Process
             </CardTitle>
           </CardHeader>
           <CardContent>
             {serviceInfo ? (
-              <div className="space-y-2 font-mono text-sm">
-                <div className="flex justify-between border-b-2 border-border pb-1">
-                  <span className="text-muted-foreground">Name:</span>
-                  <span className="font-bold">{serviceInfo.serviceName}</span>
+              <div className="space-y-2 font-mono text-xs">
+                <div className="flex justify-between border-b border-border pb-1.5">
+                  <span className="text-muted-foreground">Service Name:</span>
+                  <span className="font-bold">{serviceInfo.serviceName || "AI Observability Backend"}</span>
                 </div>
-                <div className="flex justify-between border-b-2 border-border pb-1">
+                <div className="flex justify-between border-b border-border pb-1.5">
                   <span className="text-muted-foreground">Environment:</span>
-                  <span className="font-bold">{serviceInfo.environment}</span>
+                  <span className="font-bold uppercase">{serviceInfo.environment || "development"}</span>
                 </div>
                 <div className="flex justify-between pb-1">
-                  <span className="text-muted-foreground">Uptime:</span>
-                  <span className="font-bold">{serviceInfo.uptimeSeconds}s</span>
+                  <span className="text-muted-foreground">Process Uptime:</span>
+                  <span className="font-bold">{serviceInfo.uptimeSeconds || 0}s</span>
                 </div>
               </div>
             ) : (
-              <p className="text-muted-foreground text-sm font-mono">No data</p>
+              <p className="text-muted-foreground text-xs font-mono">No service data available</p>
             )}
           </CardContent>
         </Card>
 
-        <Card className="border-2 border-border rounded-none shadow-neo">
+        <Card className="border-2 border-border shadow-neo-sm">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-bold uppercase tracking-wider flex items-center gap-2 text-muted-foreground">
-              <Activity className="w-4 h-4" /> Liveness
+            <CardTitle className="text-xs font-mono uppercase flex items-center gap-2 text-muted-foreground">
+              <Activity className="w-4 h-4" /> Liveness Probe
             </CardTitle>
           </CardHeader>
           <CardContent>
             {liveness ? (
               <div className="flex items-center gap-3">
                 {liveness.status === 'ok' ? (
-                  <CheckCircle className="w-8 h-8 text-success" />
+                  <CheckCircle className="w-7 h-7 text-success" />
                 ) : (
-                  <XCircle className="w-8 h-8 text-danger" />
+                  <XCircle className="w-7 h-7 text-danger" />
                 )}
                 <div>
-                  <div className="font-bold uppercase text-lg">{liveness.status}</div>
-                  <div className="text-xs text-muted-foreground font-mono">Process is responding</div>
+                  <div className="font-bold uppercase text-base">{liveness.status}</div>
+                  <div className="text-xs text-muted-foreground font-mono">HTTP loop responsive at /api/v1/health/live</div>
                 </div>
               </div>
             ) : (
-              <p className="text-muted-foreground text-sm font-mono">No data</p>
+              <p className="text-muted-foreground text-xs font-mono">Awaiting probe...</p>
             )}
           </CardContent>
         </Card>
       </div>
 
-      <Card className="border-2 border-border rounded-none shadow-neo">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-bold uppercase tracking-wider flex items-center gap-2 text-muted-foreground">
-            <Database className="w-4 h-4" /> Dependencies Readiness
+      <Card className="border-2 border-border shadow-neo-sm">
+        <CardHeader className="pb-2 border-b border-border">
+          <CardTitle className="text-xs font-mono uppercase flex items-center justify-between text-muted-foreground">
+            <span className="flex items-center gap-2">
+              <Database className="w-4 h-4" /> Readiness & Infrastructure Dependencies
+            </span>
+            {readiness && (
+              <Badge variant={readiness.status === 'ok' ? 'success' : 'danger'}>
+                STATUS: {readiness.status}
+              </Badge>
+            )}
           </CardTitle>
         </CardHeader>
-        <CardContent>
-          {readiness && readiness.info ? (
-            <div className="space-y-3">
-              {Object.entries(readiness.info).map(([key, value]) => (
-                <div key={key} className="flex justify-between items-center border-b-2 border-border pb-2 last:border-0 last:pb-0">
-                  <span className="font-mono text-sm capitalize">{key.replace('_', ' ')}</span>
-                  <Badge variant={value.status === 'up' ? 'success' : 'danger'} className="uppercase">
-                    {value.status}
-                  </Badge>
-                </div>
-              ))}
+        <CardContent className="pt-4">
+          {Object.keys(dependencies).length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {Object.entries(dependencies).map(([key, value]) => {
+                const isUp = value.status === 'up'
+                return (
+                  <div key={key} className="flex justify-between items-center border-2 border-border p-3 bg-surface">
+                    <div className="flex items-center gap-2">
+                      <Cpu className="w-4 h-4 text-muted-foreground" />
+                      <span className="font-mono text-xs font-bold uppercase">{key.replace('_', ' ')}</span>
+                    </div>
+                    <Badge variant={isUp ? 'success' : 'danger'} className="uppercase">
+                      {value.status}
+                    </Badge>
+                  </div>
+                )
+              })}
             </div>
           ) : (
-            <p className="text-muted-foreground text-sm font-mono">No data</p>
+            <p className="text-muted-foreground text-xs font-mono">No infrastructure status reported yet.</p>
           )}
         </CardContent>
       </Card>
