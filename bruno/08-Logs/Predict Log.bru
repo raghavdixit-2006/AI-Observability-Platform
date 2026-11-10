@@ -1,0 +1,25 @@
+meta {
+  name: Predict Log
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/organizations/{{orgId}}/projects/{{projectId}}/logs/predict
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "message": "Connection refused to PostgreSQL after 5 retries"
+  }
+}

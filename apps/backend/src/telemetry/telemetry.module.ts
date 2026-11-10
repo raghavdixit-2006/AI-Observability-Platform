@@ -32,6 +32,7 @@ import { AnomalyExplanationService } from './application/anomaly-explanation.ser
 import { TelemetryAnomalyExplanationController } from './presentation/telemetry-anomaly-explanation.controller';
 import { AnomalyPersistenceService } from './application/anomaly-persistence.service';
 import { AnomalyQueryService } from './application/anomaly-query.service';
+import { LogPredictionService } from './application/log-prediction.service';
 
 @Module({
   imports: [
@@ -84,6 +85,7 @@ import { AnomalyQueryService } from './application/anomaly-query.service';
     AnomalyPersistenceService,
     AnomalyQueryService,
     AnomalyExplanationService,
+    LogPredictionService,
     RawTelemetryConsumer,
     NormalizedTelemetryConsumer,
   ],
@@ -93,6 +95,7 @@ import { AnomalyQueryService } from './application/anomaly-query.service';
     TELEMETRY_EVENT_REPOSITORY,
     TELEMETRY_ANALYTICS_REPOSITORY,
     ANOMALY_REPOSITORY,
+    LogPredictionService,
   ],
 })
 export class TelemetryModule {}

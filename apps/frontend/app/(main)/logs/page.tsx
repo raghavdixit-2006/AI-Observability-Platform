@@ -4,6 +4,7 @@ import * as React from "react"
 import { LogsSidebar } from "@/components/logs/logs-sidebar"
 import { LogsToolbar } from "@/components/logs/logs-toolbar"
 import { LogsTable } from "@/components/logs/logs-table"
+import { AiLogTester } from "@/components/logs/ai-log-tester"
 import { LogEntry, Project } from "@/types"
 import { Button } from "@/components/ui/button"
 import { ChevronLeft, ChevronRight, Loader2, AlertCircle } from "lucide-react"
@@ -175,6 +176,12 @@ export default function LogsPage() {
           projects={projects}
           selectedProjectId={selectedProjectId}
           setSelectedProjectId={setSelectedProjectId}
+        />
+
+        <AiLogTester 
+          orgId={activeOrg?.id || ""} 
+          projectId={selectedProjectId} 
+          accessToken={accessToken} 
         />
         
         {error && (

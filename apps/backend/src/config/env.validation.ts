@@ -113,4 +113,9 @@ export const envValidationSchema = Joi.object({
   GEMINI_MODEL: Joi.string().trim().min(1).default('gemini-1.5-flash'),
   AI_TIMEOUT_MS: Joi.number().integer().min(1000).max(60000).default(10_000),
   AI_MAX_CONTEXT_KB: Joi.number().integer().min(10).max(200).default(50),
+
+  // ML Service — Log classification (Python FastAPI)
+  ML_SERVICE_URL: Joi.string()
+    .uri({ scheme: ['http', 'https'] })
+    .default('http://localhost:8000'),
 }).unknown(true);

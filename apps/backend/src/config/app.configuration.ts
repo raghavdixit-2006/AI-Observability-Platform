@@ -28,7 +28,7 @@ export default registerAs(APP_CONFIG_NAMESPACE, (): AppConfig => {
       process.env.CORS_ORIGIN ?? (isProduction ? '' : 'http://localhost:3000')
     )
       .split(',')
-      .map((origin) => origin.trim())
+      .map((origin) => origin.trim().replace(/\/+$/, ''))
       .filter(Boolean),
     logLevel: process.env.LOG_LEVEL as AppConfig['logLevel'],
   };
