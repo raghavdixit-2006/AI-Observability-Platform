@@ -1,5 +1,7 @@
+import os
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 import joblib
 
@@ -7,6 +9,25 @@ MODEL_PATH = Path(__file__).resolve().parent.parent / "models" / "error_classifi
 pipeline = joblib.load(MODEL_PATH)
 
 app = FastAPI(title="Log Classifier API")
+
+cors_origins_env = os.getenv("CORS_ORIGIN", "*")
+if cors_origins_env == "*":
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origin_regex=".*",
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+else:
+    origins = [orig.strip() for orig in cors_origins_env.split(",") if orig.strip()]
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
 
 class PredictRequest(BaseModel):

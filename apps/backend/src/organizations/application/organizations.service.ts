@@ -114,12 +114,65 @@ export class OrganizationsService {
     return org;
   }
 
-  async listForUser(userId: string): Promise<Organization[]> {
+  async listForUser(
+    userId: string,
+    autoProvision = false,
+  ): Promise<Organization[]> {
     // Enforce scope: only orgs where user is member — WHERE organization_id = authenticated org via member table
     const memberships = await this.memberRepo.findByUserId(userId);
+    if (memberships.length === 0) {
+      if (autoProvision) {
+        const defaultOrg = await this.ensureDefaultOrganization(userId);
+        return [defaultOrg];
+      }
+      return [];
+    }
     const ids = memberships.map((m) => m.organizationId);
-    if (ids.length === 0) return [];
-    return this.orgRepo.findByIds(ids);
+    const orgs = await this.orgRepo.findByIds(ids);
+    if (orgs.length === 0 && autoProvision) {
+      const defaultOrg = await this.ensureDefaultOrganization(userId);
+      return [defaultOrg];
+    }
+    return orgs;
+  }
+
+  async ensureDefaultOrganization(
+    userId: string,
+    email?: string,
+    displayName?: string,
+  ): Promise<Organization> {
+    const memberships = await this.memberRepo.findByUserId(userId);
+    if (memberships.length > 0) {
+      const existing = await this.orgRepo.findById(memberships[0].organizationId);
+      if (existing) {
+        return existing;
+      }
+    }
+
+    const shortId = userId.replace(/-/g, '').slice(0, 8);
+    const slug = `default-${shortId}`;
+    const name = displayName?.trim()
+      ? `${displayName.trim()}'s Organization`
+      : email?.trim()
+        ? `${email.split('@')[0]}'s Organization`
+        : 'Default Organization';
+
+    return this.create(userId, { name, slug });
+  }
+
+  async delete(organizationId: string, userId: string): Promise<void> {
+    // Only OWNER can delete an organization (strict ownership rule)
+    await this.assertMembership(organizationId, userId, ROLE_HIERARCHY.OWNER);
+
+    const deleted = await this.orgRepo.softDelete(organizationId);
+    if (!deleted) {
+      throw new NotFoundException('Organization not found');
+    }
+
+    this.logger.info(
+      { organizationId, userId },
+      'Organization deleted by OWNER',
+    );
   }
 
   async update(

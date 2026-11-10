@@ -140,6 +140,7 @@ export interface Project {
   slug: string
   description: string | null
   status: ProjectStatus
+  createdBy?: string | null
   createdAt: string
   updatedAt: string
   deletedAt?: string | null

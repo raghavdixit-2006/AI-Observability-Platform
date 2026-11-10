@@ -10,6 +10,7 @@ services:
       - ./apps/backend/.env
     environment:
       - NODE_ENV=production
+      - CORS_ORIGIN=*
       - REDIS_URL=redis://redis:6379
       - KAFKA_BROKERS=kafka:9092
       - ML_SERVICE_URL=http://ml-service:8000
@@ -91,6 +92,8 @@ services:
     container_name: observability-ml
     ports:
       - '8000:8000'
+    environment:
+      - CORS_ORIGIN=*
     healthcheck:
       test:
         [

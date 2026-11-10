@@ -5,15 +5,16 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { useOrg } from "@/contexts/org-context"
 import { api } from "@/lib/api-client"
-import { Loader2 } from "lucide-react"
+import { Loader2, Trash2 } from "lucide-react"
 
 export function OrgSettings() {
-  const { activeOrg, updateOrg } = useOrg()
+  const { activeOrg, updateOrg, deleteOrg } = useOrg()
   const [name, setName] = React.useState("")
   const [slug, setSlug] = React.useState("")
   const [orgDetails, setOrgDetails] = React.useState<any>(null)
   const [isLoadingDetails, setIsLoadingDetails] = React.useState(false)
   const [isUpdating, setIsUpdating] = React.useState(false)
+  const [isDeleting, setIsDeleting] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const [success, setSuccess] = React.useState(false)
 
@@ -62,6 +63,30 @@ export function OrgSettings() {
       }
     } finally {
       setIsUpdating(false)
+    }
+  }
+
+  const handleDeleteOrg = async () => {
+    if (!activeOrg) return
+    if (
+      !window.confirm(
+        `Are you sure you want to delete organization "${activeOrg.name}"? This will permanently delete the organization and all its projects. Only organization OWNER can perform this action.`
+      )
+    ) {
+      return
+    }
+
+    setError(null)
+    setIsDeleting(true)
+    try {
+      await deleteOrg(activeOrg.id)
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setError(err.message)
+      } else {
+        setError("Failed to delete organization")
+      }
+      setIsDeleting(false)
     }
   }
 
@@ -130,6 +155,22 @@ export function OrgSettings() {
             disabled={isUpdating || (name === activeOrg.name && slug === activeOrg.slug)}
           >
             {isUpdating ? "Updating..." : "Update Organization"}
+          </Button>
+        </div>
+
+        <div className="mt-8 pt-6 border-t-2 border-danger/30 bg-danger/5 p-4 border-2 border-border shadow-neo-sm">
+          <h3 className="font-bold uppercase text-danger text-sm tracking-wide">Danger Zone</h3>
+          <p className="text-xs text-muted-foreground font-mono mt-1 mb-4">
+            Permanently delete this organization and cascade delete all associated projects. Only the Organization <strong>OWNER</strong> can perform this action.
+          </p>
+          <Button 
+            variant="danger" 
+            className="font-bold uppercase text-white shadow-neo-sm flex items-center gap-2"
+            onClick={handleDeleteOrg}
+            disabled={isDeleting}
+          >
+            {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+            {isDeleting ? "Deleting Organization..." : "Delete Organization"}
           </Button>
         </div>
       </div>

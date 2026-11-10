@@ -208,8 +208,9 @@ export class OrganizationMembersService {
     const actorMembership = await this.assertMembership(
       organizationId,
       actorUserId,
-      'ADMIN',
     );
+
+    const isSelf = actorUserId === targetUserId;
 
     const targetMembership = await this.memberRepo.findByOrgAndUser(
       organizationId,
@@ -219,28 +220,35 @@ export class OrganizationMembersService {
       throw new NotFoundException('Member not found');
     }
 
-    // Role checks: ADMIN cannot remove OWNER/ADMIN
-    if (
-      actorMembership.role === 'ADMIN' &&
-      (targetMembership.role === 'OWNER' || targetMembership.role === 'ADMIN')
-    ) {
-      throw new ForbiddenException(
-        'Admins cannot remove OWNER or ADMIN members',
-      );
+    // Role checks: non-self removal requires ADMIN+ and ADMIN cannot remove OWNER/ADMIN
+    if (!isSelf) {
+      if ((ROLE_HIERARCHY[actorMembership.role] ?? 0) < ROLE_HIERARCHY.ADMIN) {
+        throw new ForbiddenException('Insufficient role to remove members');
+      }
+
+      if (
+        actorMembership.role === 'ADMIN' &&
+        (targetMembership.role === 'OWNER' || targetMembership.role === 'ADMIN')
+      ) {
+        throw new ForbiddenException(
+          'Admins cannot remove OWNER or ADMIN members',
+        );
+      }
     }
 
-    // Prevent removing last OWNER
+    // Prevent removing or leaving as the last OWNER
     if (targetMembership.role === 'OWNER') {
       const members =
         await this.memberRepo.findByOrganizationId(organizationId);
       const ownerCount = members.filter((m) => m.role === 'OWNER').length;
       if (ownerCount <= 1) {
-        throw new ForbiddenException('Cannot remove last OWNER');
+        throw new ForbiddenException(
+          isSelf
+            ? 'Cannot leave organization as the last OWNER'
+            : 'Cannot remove last OWNER',
+        );
       }
     }
-
-    // Prevent self-removal if actor is OWNER and is last OWNER? Already covered
-    // But allow members to be removed by appropriate roles
 
     const removed = await this.memberRepo.remove(organizationId, targetUserId);
     if (!removed) {

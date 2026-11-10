@@ -46,8 +46,16 @@ export class OrganizationsController {
 
   @Get()
   async list(@CurrentUser() user: JwtAuthContext) {
-    const orgs = await this.organizationsService.listForUser(user.userId);
+    const orgs = await this.organizationsService.listForUser(user.userId, true);
     return orgs;
+  }
+
+  @Get('default')
+  async getDefault(@CurrentUser() user: JwtAuthContext) {
+    return this.organizationsService.ensureDefaultOrganization(
+      user.userId,
+      user.email,
+    );
   }
 
   @Get(':orgId')
@@ -74,6 +82,19 @@ export class OrganizationsController {
       slug: dto.slug,
     });
     return org;
+  }
+
+  @Delete(':orgId')
+  @UseGuards(OrgMembershipGuard, RolesGuard)
+  @Roles('OWNER')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async delete(
+    @CurrentUser() user: JwtAuthContext,
+    @Param('orgId', ParseUUIDPipe) orgId: string,
+  ) {
+    // Strict ownership: only OWNER can delete an organization
+    await this.organizationsService.delete(orgId, user.userId);
+    return;
   }
 
   // Members

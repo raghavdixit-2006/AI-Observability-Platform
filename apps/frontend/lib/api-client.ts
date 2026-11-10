@@ -121,6 +121,8 @@ export const api = {
   organizations: {
     list: () => request<Organization[]>("/organizations"),
 
+    getDefault: () => request<Organization>("/organizations/default"),
+
     get: (orgId: string) => request<Organization>(`/organizations/${orgId}`),
 
     create: (data: { name: string; slug: string }) =>
@@ -133,6 +135,11 @@ export const api = {
       request<Organization>(`/organizations/${orgId}`, {
         method: "PATCH",
         body: JSON.stringify(data),
+      }),
+
+    delete: (orgId: string) =>
+      request<void>(`/organizations/${orgId}`, {
+        method: "DELETE",
       }),
 
     members: {

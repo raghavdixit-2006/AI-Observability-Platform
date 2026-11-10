@@ -54,6 +54,7 @@ describe('ProjectsService', () => {
         name: 'Proj',
         slug: 'proj',
         description: null,
+        createdBy: 'user-1',
       });
       expect(p.slug).toBe('proj');
     });

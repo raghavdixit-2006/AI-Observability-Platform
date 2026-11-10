@@ -10,7 +10,7 @@ This document provides a comprehensive reference of all backend API routes expos
 - **Default Base URL:** `http://localhost:4000/api/v1` (configurable via `NEXT_PUBLIC_API_URL`)
 - **Global Prefix:** `api`
 - **URI Versioning:** `v1` (Default)
-- **CORS:** Enabled for frontend origin(s) with `credentials: true`
+- **CORS:** Enabled across all services with wildcard origin reflection (`*`) and `credentials: true`
 
 ### Standard Response Envelope
 All successful HTTP responses (except `204 No Content`) are intercepted by `TransformInterceptor` and wrapped in:
@@ -66,12 +66,14 @@ All application errors and exceptions are captured by `AllExceptionsFilter` and 
 | **GET** | `/api/v1/auth/me` | JWT Bearer | Authenticated | `api.auth.me()` | `contexts/auth-context.tsx` | ✅ Integrated |
 | **POST** | `/api/v1/organizations` | JWT Bearer | Authenticated | `api.organizations.create(...)` | `app/(main)/organizations/page.tsx` | ✅ Integrated |
 | **GET** | `/api/v1/organizations` | JWT Bearer | Authenticated | `api.organizations.list()` | `contexts/org-context.tsx` | ✅ Integrated |
+| **GET** | `/api/v1/organizations/default` | JWT Bearer | Authenticated | `api.organizations.getDefault()` | `contexts/org-context.tsx` | ✅ Integrated |
 | **GET** | `/api/v1/organizations/:orgId` | JWT Bearer + Org Guard | Member | `api.organizations.get(...)` | `components/settings/org-settings.tsx` | ✅ Integrated |
 | **PATCH** | `/api/v1/organizations/:orgId` | JWT Bearer + Org Guard | `ADMIN` | `api.organizations.update(...)` | `components/settings/org-settings.tsx` | ✅ Integrated |
+| **DELETE** | `/api/v1/organizations/:orgId` | JWT Bearer + Org Guard | `OWNER` | `api.organizations.delete(...)` | `components/settings/org-settings.tsx` | ✅ Integrated |
 | **GET** | `/api/v1/organizations/:orgId/members` | JWT Bearer + Org Guard | Member | `api.organizations.members.list(...)` | `components/settings/members-settings.tsx` | ✅ Integrated |
 | **POST** | `/api/v1/organizations/:orgId/members` | JWT Bearer + Org Guard | `ADMIN` | `api.organizations.members.add(...)` | `components/settings/members-settings.tsx` | ✅ Integrated |
 | **PATCH** | `/api/v1/organizations/:orgId/members/:userId` | JWT Bearer + Org Guard | `ADMIN` | `api.organizations.members.changeRole(...)` | `components/settings/members-settings.tsx` | ✅ Integrated |
-| **DELETE** | `/api/v1/organizations/:orgId/members/:userId` | JWT Bearer + Org Guard | `ADMIN` | `api.organizations.members.remove(...)` | `components/settings/members-settings.tsx` | ✅ Integrated |
+| **DELETE** | `/api/v1/organizations/:orgId/members/:userId` | JWT Bearer + Org Guard | `ADMIN` / Self | `api.organizations.members.remove(...)` | `components/settings/members-settings.tsx` | ✅ Integrated |
 | **POST** | `/api/v1/organizations/:orgId/projects` | JWT Bearer + Org Guard | `ADMIN` | `api.projects.create(...)` | `app/(main)/projects/page.tsx` | ✅ Integrated |
 | **GET** | `/api/v1/organizations/:orgId/projects` | JWT Bearer + Org Guard | Member | `api.projects.list(...)` | `app/(main)/projects/page.tsx`, `dashboard/page.tsx` | ✅ Integrated |
 | **GET** | `/api/v1/organizations/:orgId/projects/:projectId` | JWT Bearer + Scope Guard | Member | `api.projects.get(...)` | `app/(main)/projects/[projectId]/page.tsx` | ✅ Integrated |
@@ -268,21 +270,27 @@ All application errors and exceptions are captured by `AllExceptionsFilter` and 
   ```
   - `name`: 1 to 128 characters
   - `slug`: 1 to 64 characters, regex `^[a-z0-9-]+$`
-- **Response Body (`data`):** Organization object (creator automatically becomes `ADMIN`).
+- **Response Body (`data`):** Organization object (creator automatically becomes `OWNER`).
 
 #### 3.3.2. List Organizations
 - **Route:** `GET /api/v1/organizations`
 - **Auth:** `Bearer <accessToken>`
 - **Success Status:** `200 OK`
-- **Response Body (`data`):** Array of Organization objects for which the user is a member.
+- **Response Body (`data`):** Array of Organization objects for which the user is a member (auto-provisions a `Default Organization` if user currently has 0 organizations).
 
-#### 3.3.3. Get Organization by ID
+#### 3.3.3. Get Default Organization
+- **Route:** `GET /api/v1/organizations/default`
+- **Auth:** `Bearer <accessToken>`
+- **Success Status:** `200 OK`
+- **Response Body (`data`):** Guaranteed Organization object for the user (existing or newly auto-provisioned).
+
+#### 3.3.4. Get Organization by ID
 - **Route:** `GET /api/v1/organizations/:orgId`
 - **Auth:** `Bearer <accessToken>` + `OrgMembershipGuard`
 - **Path Params:** `orgId` (UUID)
 - **Success Status:** `200 OK`
 
-#### 3.3.4. Update Organization
+#### 3.3.5. Update Organization
 - **Route:** `PATCH /api/v1/organizations/:orgId`
 - **Auth:** `Bearer <accessToken>` + `OrgMembershipGuard` + `RolesGuard` (`ADMIN`)
 - **Path Params:** `orgId` (UUID)
@@ -295,7 +303,14 @@ All application errors and exceptions are captured by `AllExceptionsFilter` and 
   ```
 - **Success Status:** `200 OK`
 
-#### 3.3.5. List Organization Members
+#### 3.3.6. Delete Organization
+- **Route:** `DELETE /api/v1/organizations/:orgId`
+- **Auth:** `Bearer <accessToken>` + `OrgMembershipGuard` + `RolesGuard` (`OWNER`)
+- **Path Params:** `orgId` (UUID)
+- **Success Status:** `204 No Content`
+- **Behavior:** Only organization `OWNER` can delete. Cascades soft-delete to all child projects so no orphaned projects remain.
+
+#### 3.3.7. List Organization Members
 - **Route:** `GET /api/v1/organizations/:orgId/members`
 - **Auth:** `Bearer <accessToken>` + `OrgMembershipGuard`
 - **Path Params:** `orgId` (UUID)
@@ -306,13 +321,13 @@ All application errors and exceptions are captured by `AllExceptionsFilter` and 
     {
       "id": "c928fa14-...",
       "userId": "e2293b6e-...",
-      "role": "ADMIN",
+      "role": "OWNER",
       "createdAt": "2026-11-10T09:30:00.000Z"
     }
   ]
   ```
 
-#### 3.3.6. Add Member
+#### 3.3.8. Add Member
 - **Route:** `POST /api/v1/organizations/:orgId/members`
 - **Auth:** `Bearer <accessToken>` + `OrgMembershipGuard` + `RolesGuard` (`ADMIN`)
 - **Path Params:** `orgId` (UUID)
@@ -323,10 +338,10 @@ All application errors and exceptions are captured by `AllExceptionsFilter` and 
     "role": "MEMBER"
   }
   ```
-  - `role`: `'ADMIN' | 'MEMBER' | 'VIEWER'`
+  - `role`: `'OWNER' | 'ADMIN' | 'MEMBER' | 'VIEWER'`
 - **Success Status:** `201 Created`
 
-#### 3.3.7. Update Member Role
+#### 3.3.9. Update Member Role
 - **Route:** `PATCH /api/v1/organizations/:orgId/members/:userId`
 - **Auth:** `Bearer <accessToken>` + `OrgMembershipGuard` + `RolesGuard` (`ADMIN`)
 - **Path Params:** `orgId` (UUID), `userId` (UUID)
@@ -337,12 +352,14 @@ All application errors and exceptions are captured by `AllExceptionsFilter` and 
   }
   ```
 - **Success Status:** `200 OK`
+- **Behavior:** `OWNER` can change any role. `ADMIN` can only manage `MEMBER` and `VIEWER`. Last remaining `OWNER` cannot be demoted.
 
-#### 3.3.8. Remove Member
+#### 3.3.10. Remove Member
 - **Route:** `DELETE /api/v1/organizations/:orgId/members/:userId`
-- **Auth:** `Bearer <accessToken>` + `OrgMembershipGuard` + `RolesGuard` (`ADMIN`)
+- **Auth:** `Bearer <accessToken>` + `OrgMembershipGuard`
 - **Path Params:** `orgId` (UUID), `userId` (UUID)
 - **Success Status:** `204 No Content`
+- **Behavior:** Permitted if requester is `ADMIN` / `OWNER` OR if requester is removing themselves (leaving the organization). The last remaining `OWNER` can never be removed or leave.
 
 ---
 
@@ -352,6 +369,7 @@ All application errors and exceptions are captured by `AllExceptionsFilter` and 
 - **Route:** `POST /api/v1/organizations/:orgId/projects`
 - **Auth:** `Bearer <accessToken>` + `OrgMembershipGuard` + `RolesGuard` (`ADMIN`)
 - **Path Params:** `orgId` (UUID)
+- **Ownership Invariants:** Every project must belong to an organization (`organization_id` foreign key is non-nullable). Projects track `createdBy: userId` linking the project creator.
 - **Request Body:**
   ```json
   {

@@ -12,7 +12,7 @@ export const envValidationSchema = Joi.object({
   APP_NAME: Joi.string().trim().min(1).default('ai-observability-backend'),
   // 4000 keeps the backend clear of the Next.js dashboard dev server (3000).
   PORT: Joi.number().port().default(4000),
-  CORS_ORIGIN: Joi.string().allow('').default('http://localhost:3000'),
+  CORS_ORIGIN: Joi.string().allow('').default('*'),
   LOG_LEVEL: Joi.string()
     .valid('debug', 'info', 'warn', 'error')
     .default('info'),

@@ -18,6 +18,7 @@ interface ProjectRow {
   slug: string;
   description: string | null;
   status: string;
+  created_by?: string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -31,6 +32,7 @@ function mapRow(row: ProjectRow): Project {
     slug: row.slug,
     description: row.description,
     status: row.status as ProjectStatus,
+    createdBy: row.created_by ?? null,
     createdAt: new Date(row.created_at),
     updatedAt: new Date(row.updated_at),
     deletedAt: row.deleted_at ? new Date(row.deleted_at) : null,
@@ -48,20 +50,57 @@ export class SupabaseProjectRepository implements ProjectRepository {
   }
 
   async create(data: CreateProjectData): Promise<Project> {
-    const { data: row, error } = await this.supabase
+    const insertPayload: Record<string, unknown> = {
+      organization_id: data.organizationId,
+      name: data.name,
+      slug: data.slug,
+      description: data.description ?? null,
+      status: data.status ?? 'active',
+    };
+    if (data.createdBy) {
+      insertPayload.created_by = data.createdBy;
+    }
+
+    let { data: row, error } = await this.supabase
       .from('projects')
-      .insert({
-        organization_id: data.organizationId,
-        name: data.name,
-        slug: data.slug,
-        description: data.description ?? null,
-        status: data.status ?? 'active',
-      })
+      .insert(insertPayload)
       .select('*')
       .single();
 
+    // Fallback: If the database table hasn't had the `created_by` migration applied yet
+    // or PostgREST schema cache hasn't reloaded, retry inserting without `created_by`.
+    if (
+      error &&
+      data.createdBy &&
+      (error.message?.includes('created_by') ||
+        error.code === 'PGRST204' ||
+        error.code === '42703' ||
+        error.details?.includes('created_by'))
+    ) {
+      this.logger.warn(
+        { err: error.message, code: error.code },
+        'projects table missing created_by column or foreign key; falling back to insert without created_by',
+      );
+      delete insertPayload.created_by;
+      const retryResult = await this.supabase
+        .from('projects')
+        .insert(insertPayload)
+        .select('*')
+        .single();
+      row = retryResult.data;
+      error = retryResult.error;
+    }
+
     if (error) {
-      this.logger.error({ err: error.message }, 'create project failed');
+      this.logger.error(
+        {
+          err: error.message,
+          code: error.code,
+          details: error.details,
+          hint: error.hint,
+        },
+        'create project failed',
+      );
       throw error;
     }
 

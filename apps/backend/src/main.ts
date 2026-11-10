@@ -18,12 +18,33 @@ async function bootstrap(): Promise<void> {
   app.setGlobalPrefix('api');
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
 
-  if (appConfig.corsOrigins.length > 0) {
-    app.enableCors({
-      origin: appConfig.corsOrigins,
-      credentials: true,
-    });
-  }
+  const isWildcard =
+    appConfig.corsOrigins.includes('*') || appConfig.corsOrigins.length === 0;
+
+  app.enableCors({
+    origin: isWildcard
+      ? true
+      : (origin, callback) => {
+          if (!origin || appConfig.corsOrigins.includes(origin)) {
+            callback(null, true);
+          } else {
+            callback(new Error('Not allowed by CORS'));
+          }
+        },
+    credentials: true,
+    methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'X-Requested-With',
+      'Accept',
+      'X-Api-Key',
+      'sentry-trace',
+      'baggage',
+      'X-Request-Id',
+    ],
+    exposedHeaders: ['X-Request-Id'],
+  });
 
   await app.listen(appConfig.port, '0.0.0.0');
 

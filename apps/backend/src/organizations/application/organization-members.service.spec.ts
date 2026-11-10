@@ -203,6 +203,25 @@ describe('OrganizationMembersService', () => {
       );
     });
 
+    it('allows MEMBER to remove themselves (leave org)', async () => {
+      memberRepo.findByOrgAndUser.mockResolvedValue({ role: 'MEMBER' });
+      memberRepo.remove.mockResolvedValue(true);
+
+      await expect(
+        service.remove('org-1', 'user-1', 'user-1'),
+      ).resolves.toBeUndefined();
+      expect(memberRepo.remove).toHaveBeenCalledWith('org-1', 'user-1');
+    });
+
+    it('prevents last OWNER from leaving the organization', async () => {
+      memberRepo.findByOrgAndUser.mockResolvedValue({ role: 'OWNER' });
+      memberRepo.findByOrganizationId.mockResolvedValue([{ role: 'OWNER' }]);
+
+      await expect(
+        service.remove('org-1', 'user-1', 'user-1'),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
     it('throws NotFound for non-member target', async () => {
       memberRepo.findByOrgAndUser
         .mockResolvedValueOnce({ role: 'OWNER' })
