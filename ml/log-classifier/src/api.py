@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-from fastapi import FastAPI, HTTPException, Header, Security
+from fastapi import FastAPI, HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 import joblib
@@ -10,7 +10,15 @@ pipeline = joblib.load(MODEL_PATH)
 
 MODEL_NAME = "log-classifier"
 MODEL_VERSION = "1.0.0"
+
+ENV = os.getenv("ENVIRONMENT", os.getenv("NODE_ENV", "development")).lower().strip()
 INTERNAL_SECRET = os.getenv("ML_SERVICE_SECRET", "").strip()
+
+# In production, ML_SERVICE_SECRET is mandatory at startup: fail-fast
+if ENV == "production" and not INTERNAL_SECRET:
+    raise RuntimeError(
+        "CRITICAL: ML_SERVICE_SECRET environment variable is mandatory in production and cannot be empty."
+    )
 
 app = FastAPI(title="Log Classifier API")
 
@@ -34,8 +42,18 @@ class PredictRequest(BaseModel):
 
 
 def verify_internal_auth(x_internal_token: str | None = Header(None, alias="X-Internal-Token")):
-    if INTERNAL_SECRET and x_internal_token != INTERNAL_SECRET:
-        raise HTTPException(status_code=401, detail="Unauthorized: invalid or missing internal token")
+    # Fail-closed: If secret is missing or blank in runtime configuration, fail closed
+    if not INTERNAL_SECRET:
+        raise HTTPException(
+            status_code=500,
+            detail="Service authentication misconfigured: ML_SERVICE_SECRET is missing or blank",
+        )
+    # Reject missing or invalid token with 401 Unauthorized
+    if not x_internal_token or x_internal_token != INTERNAL_SECRET:
+        raise HTTPException(
+            status_code=401,
+            detail="Unauthorized: invalid or missing internal token",
+        )
 
 
 @app.get("/health")

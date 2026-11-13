@@ -151,4 +151,22 @@ describe('TelemetryClassificationConsumer', () => {
       expect.stringContaining('Telemetry classification failed'),
     );
   });
+
+  it('handles database failure gracefully (ADR-0001 log-and-skip)', async () => {
+    mockRepo.create.mockRejectedValue(new Error('PostgreSQL connection terminated'));
+
+    await expect(consumer.handle(validEvent, metadata)).resolves.not.toThrow();
+
+    const metrics = consumer.getMetrics();
+    expect(metrics.consumed).toBe(1);
+    expect(metrics.failure).toBe(1);
+    expect(metrics.success).toBe(0);
+    expect(mockLogger.error).toHaveBeenCalledWith(
+      expect.objectContaining({
+        eventId: 'evt-1',
+        reason: 'PostgreSQL connection terminated',
+      }),
+      expect.stringContaining('Telemetry classification failed'),
+    );
+  });
 });

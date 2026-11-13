@@ -78,13 +78,20 @@ export class SupabaseTelemetryClassificationRepository
       // Idempotency: Duplicate key (23505) means already persisted
       if (err.code === '23505' || err.message?.includes('duplicate')) {
         this.logger.debug(
-          { eventId: data.eventId, projectId: data.projectId },
+          {
+            eventId: data.eventId,
+            projectId: data.projectId,
+            modelName: data.modelName,
+            modelVersion: data.modelVersion,
+          },
           'Duplicate telemetry classification — already persisted',
         );
         const existing = await this.findByProjectAndEventId(
           data.projectId,
           data.eventId,
           data.organizationId,
+          data.modelName,
+          data.modelVersion,
         );
         if (existing) return existing;
       }
@@ -146,25 +153,35 @@ export class SupabaseTelemetryClassificationRepository
     projectId: string,
     eventId: string,
     organizationId: string,
+    modelName?: string,
+    modelVersion?: string,
   ): Promise<TelemetryClassification | null> {
-    const { data, error } = await this.supabase
+    let query = this.supabase
       .from('telemetry_classifications')
       .select('*')
       .eq('project_id', projectId)
       .eq('event_id', eventId)
-      .eq('organization_id', organizationId)
-      .maybeSingle();
+      .eq('organization_id', organizationId);
+
+    if (modelName) {
+      query = query.eq('model_name', modelName);
+    }
+    if (modelVersion) {
+      query = query.eq('model_version', modelVersion);
+    }
+
+    const { data, error } = await query.maybeSingle();
 
     if (error) {
       this.logger.error(
-        { err: error.message },
+        { err: error.message, projectId, eventId, modelName, modelVersion },
         'findByProjectAndEventId failed',
       );
       return null;
     }
 
     if (!data) return null;
-    return mapRow(data);
+    return mapRow(data as ClassificationRow);
   }
 }
 

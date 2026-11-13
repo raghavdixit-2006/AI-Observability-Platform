@@ -14,6 +14,7 @@ services:
       - REDIS_URL=redis://redis:6379
       - KAFKA_BROKERS=kafka:9092
       - ML_SERVICE_URL=http://ml-service:8000
+      - ML_SERVICE_SECRET=internal-cluster-secret-token
     depends_on:
       redis:
         condition: service_healthy
@@ -90,9 +91,11 @@ services:
       context: ./ml/log-classifier
       dockerfile: Dockerfile
     container_name: observability-ml
-    ports:
-      - '8000:8000'
+    expose:
+      - '8000'
     environment:
+      - ENVIRONMENT=production
+      - ML_SERVICE_SECRET=internal-cluster-secret-token
       - CORS_ORIGIN=*
     healthcheck:
       test:

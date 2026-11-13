@@ -38,6 +38,7 @@ export interface TelemetryClassificationRepository {
     projectId: string,
     eventId: string,
     organizationId: string,
+    modelName?: string,
+    modelVersion?: string,
   ): Promise<TelemetryClassification | null>;
 }
-
