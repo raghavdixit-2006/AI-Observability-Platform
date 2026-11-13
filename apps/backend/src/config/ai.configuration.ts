@@ -9,6 +9,7 @@ export interface AiConfig {
   timeoutMs: number;
   maxContextKb: number;
   mlServiceUrl: string;
+  mlServiceSecret?: string;
 }
 
 export default registerAs(AI_CONFIG_NAMESPACE, (): AiConfig => {
@@ -29,6 +30,6 @@ export default registerAs(AI_CONFIG_NAMESPACE, (): AiConfig => {
     timeoutMs: Number(process.env.AI_TIMEOUT_MS ?? 10_000),
     maxContextKb: Number(process.env.AI_MAX_CONTEXT_KB ?? 50),
     mlServiceUrl: process.env.ML_SERVICE_URL?.trim() || 'http://localhost:8000',
+    mlServiceSecret: process.env.ML_SERVICE_SECRET?.trim() || undefined,
   };
 });
-

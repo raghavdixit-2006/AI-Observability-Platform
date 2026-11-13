@@ -10,13 +10,18 @@ import { NORMALIZED_TELEMETRY_SINK } from './domain/sink.port';
 import { TELEMETRY_EVENT_REPOSITORY } from './domain/telemetry-event.repository.port';
 import { TELEMETRY_ANALYTICS_REPOSITORY } from './domain/analytics.repository.port';
 import { ANOMALY_REPOSITORY } from './domain/anomaly.repository.port';
+import { TELEMETRY_CLASSIFIER } from './domain/telemetry-classifier.port';
+import { TELEMETRY_CLASSIFICATION_REPOSITORY } from './domain/telemetry-classification.repository.port';
 import { DefaultTelemetryNormalizer } from './application/telemetry-normalizer.service';
 import { RawTelemetryConsumer } from './infrastructure/kafka/raw-telemetry.consumer';
 import { NormalizedKafkaSink } from './infrastructure/kafka/normalized-kafka.sink';
 import { SupabaseTelemetryEventRepository } from './infrastructure/supabase-telemetry-event.repository';
 import { SupabaseTelemetryAnalyticsRepository } from './infrastructure/supabase-telemetry-analytics.repository';
+import { SupabaseTelemetryClassificationRepository } from './infrastructure/supabase-telemetry-classification.repository';
 import { TelemetryPersistenceService } from './application/telemetry-persistence.service';
 import { NormalizedTelemetryConsumer } from './infrastructure/kafka/normalized-telemetry.consumer';
+import { TelemetryClassificationConsumer } from './infrastructure/kafka/telemetry-classification.consumer';
+import { HttpTelemetryClassifier } from './infrastructure/http-telemetry-classifier';
 import { TelemetryQueryService } from './application/telemetry-query.service';
 import { TelemetryQueryController } from './presentation/telemetry-query.controller';
 import { TelemetryAnalyticsService } from './application/telemetry-analytics.service';
@@ -63,6 +68,10 @@ import { LogPredictionService } from './application/log-prediction.service';
       useClass: SupabaseTelemetryEventRepository,
     },
     {
+      provide: TELEMETRY_CLASSIFICATION_REPOSITORY,
+      useClass: SupabaseTelemetryClassificationRepository,
+    },
+    {
       provide: TELEMETRY_ANALYTICS_REPOSITORY,
       useClass: SupabaseTelemetryAnalyticsRepository,
     },
@@ -78,6 +87,12 @@ import { LogPredictionService } from './application/log-prediction.service';
       provide: AI_EXPLANATION_PROVIDER,
       useClass: AiExplanationProviderImpl,
     },
+    {
+      provide: TELEMETRY_CLASSIFIER,
+      useClass: HttpTelemetryClassifier,
+    },
+    HttpTelemetryClassifier,
+    SupabaseTelemetryClassificationRepository,
     TelemetryPersistenceService,
     TelemetryQueryService,
     TelemetryAnalyticsService,
@@ -88,13 +103,16 @@ import { LogPredictionService } from './application/log-prediction.service';
     LogPredictionService,
     RawTelemetryConsumer,
     NormalizedTelemetryConsumer,
+    TelemetryClassificationConsumer,
   ],
   exports: [
     TELEMETRY_NORMALIZER,
     NORMALIZED_TELEMETRY_SINK,
     TELEMETRY_EVENT_REPOSITORY,
+    TELEMETRY_CLASSIFICATION_REPOSITORY,
     TELEMETRY_ANALYTICS_REPOSITORY,
     ANOMALY_REPOSITORY,
+    TELEMETRY_CLASSIFIER,
     LogPredictionService,
   ],
 })
