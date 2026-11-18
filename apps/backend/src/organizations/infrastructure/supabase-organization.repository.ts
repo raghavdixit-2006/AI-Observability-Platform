@@ -130,4 +130,40 @@ export class SupabaseOrganizationRepository implements OrganizationRepository {
 
     return mapRow(row);
   }
+
+  async softDelete(id: string): Promise<Organization | null> {
+    const now = new Date().toISOString();
+
+    const { data: row, error } = await this.supabase
+      .from('organizations')
+      .update({ deleted_at: now })
+      .eq('id', id)
+      .is('deleted_at', null)
+      .select('*')
+      .single();
+
+    if (error) {
+      if (error.code === 'PGRST116' || error.message.includes('0 rows')) {
+        return null;
+      }
+      this.logger.error({ err: error.message }, 'softDelete organization failed');
+      throw error;
+    }
+
+    // Also cascade soft-delete to active projects in this organization
+    try {
+      await this.supabase
+        .from('projects')
+        .update({ deleted_at: now })
+        .eq('organization_id', id)
+        .is('deleted_at', null);
+    } catch (projErr) {
+      this.logger.warn(
+        { err: (projErr as Error).message, organizationId: id },
+        'cascade soft-delete to projects had an error',
+      );
+    }
+
+    return mapRow(row);
+  }
 }

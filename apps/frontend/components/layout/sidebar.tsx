@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { LayoutDashboard, FileText, AlertTriangle, Flame, FolderGit2, Settings, Building, Sparkles } from "lucide-react"
+import { LayoutDashboard, FileText, Flame, Settings, Building, Sparkles } from "lucide-react"
 
 const navItems = [
   { name: "Organizations", href: "/organizations", icon: Building },

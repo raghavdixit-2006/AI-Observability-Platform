@@ -15,5 +15,6 @@ export interface OrganizationRepository {
     id: string,
     data: UpdateOrganizationData,
   ): Promise<Organization | null>;
+  softDelete(id: string): Promise<Organization | null>;
   // List is done via member repository for current user; no global list
 }

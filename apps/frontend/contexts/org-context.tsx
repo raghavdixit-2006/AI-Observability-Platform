@@ -20,6 +20,7 @@ interface OrgContextType {
   refreshOrgs: () => Promise<void>;
   createOrg: (name: string, slug: string) => Promise<Organization>;
   updateOrg: (id: string, name: string, slug: string) => Promise<Organization>;
+  deleteOrg: (id: string) => Promise<void>;
 }
 
 export const OrgContext = React.createContext<OrgContextType>({
@@ -30,7 +31,8 @@ export const OrgContext = React.createContext<OrgContextType>({
   setActiveOrgId: () => {},
   refreshOrgs: async () => {},
   createOrg: async () => { throw new Error("Not implemented") },
-  updateOrg: async () => { throw new Error("Not implemented") }
+  updateOrg: async () => { throw new Error("Not implemented") },
+  deleteOrg: async () => { throw new Error("Not implemented") }
 })
 
 export const useOrg = () => React.useContext(OrgContext)
@@ -148,8 +150,29 @@ export function OrgProvider({ children }: { children: React.ReactNode }) {
     return updatedOrg
   }
 
+  const deleteOrg = async (id: string): Promise<void> => {
+    const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
+    const res = await fetch(`${baseUrl}/organizations/${id}`, {
+      method: 'DELETE',
+      headers: {
+        "Authorization": `Bearer ${accessToken}`
+      }
+    })
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}))
+      throw new Error(errorData.message || "Failed to delete organization")
+    }
+
+    if (activeOrgId === id) {
+      localStorage.removeItem("activeOrgId")
+      setActiveOrgIdState(null)
+    }
+    await refreshOrgs()
+  }
+
   return (
-    <OrgContext.Provider value={{ organizations, activeOrg, isLoadingOrgs, error, setActiveOrgId, refreshOrgs, createOrg, updateOrg }}>
+    <OrgContext.Provider value={{ organizations, activeOrg, isLoadingOrgs, error, setActiveOrgId, refreshOrgs, createOrg, updateOrg, deleteOrg }}>
       {children}
     </OrgContext.Provider>
   )

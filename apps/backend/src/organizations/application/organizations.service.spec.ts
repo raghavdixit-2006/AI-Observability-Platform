@@ -28,6 +28,7 @@ describe('OrganizationsService', () => {
       findBySlug: jest.fn(),
       findByIds: jest.fn(),
       update: jest.fn(),
+      softDelete: jest.fn(),
     };
     memberRepo = {
       findByOrgAndUser: jest.fn(),
@@ -181,6 +182,79 @@ describe('OrganizationsService', () => {
       await expect(
         service.update('org-1', 'user-1', { name: 'X' }),
       ).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('delete', () => {
+    it('allows OWNER to soft-delete organization', async () => {
+      memberRepo.findByOrgAndUser.mockResolvedValue({ role: 'OWNER' });
+      orgRepo.softDelete.mockResolvedValue({ id: 'org-1' });
+
+      await expect(service.delete('org-1', 'user-1')).resolves.toBeUndefined();
+      expect(orgRepo.softDelete).toHaveBeenCalledWith('org-1');
+    });
+
+    it('forbids ADMIN to delete organization (strict ownership)', async () => {
+      memberRepo.findByOrgAndUser.mockResolvedValue({ role: 'ADMIN' });
+      await expect(service.delete('org-1', 'user-1')).rejects.toThrow(
+        ForbiddenException,
+      );
+      expect(orgRepo.softDelete).not.toHaveBeenCalled();
+    });
+
+    it('forbids MEMBER to delete organization', async () => {
+      memberRepo.findByOrgAndUser.mockResolvedValue({ role: 'MEMBER' });
+      await expect(service.delete('org-1', 'user-1')).rejects.toThrow(
+        ForbiddenException,
+      );
+    });
+
+    it('throws NotFound if org does not exist', async () => {
+      memberRepo.findByOrgAndUser.mockResolvedValue({ role: 'OWNER' });
+      orgRepo.softDelete.mockResolvedValue(null);
+
+      await expect(service.delete('org-1', 'user-1')).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+  });
+
+  describe('ensureDefaultOrganization', () => {
+    it('returns existing organization if user already belongs to one', async () => {
+      memberRepo.findByUserId.mockResolvedValue([{ organizationId: 'org-1' }]);
+      orgRepo.findById.mockResolvedValue({ id: 'org-1', name: 'Existing Org' });
+
+      const org = await service.ensureDefaultOrganization('user-1');
+      expect(org.id).toBe('org-1');
+      expect(orgRepo.create).not.toHaveBeenCalled();
+    });
+
+    it('creates a default organization with user as OWNER when user has none', async () => {
+      memberRepo.findByUserId.mockResolvedValue([]);
+      orgRepo.findBySlug.mockResolvedValue(null);
+      orgRepo.create.mockResolvedValue({
+        id: 'default-org-id',
+        name: 'Default Organization',
+        slug: 'default-user1234',
+      });
+      memberRepo.create.mockResolvedValue({});
+
+      const org = await service.ensureDefaultOrganization(
+        'user1234-5678-90ab-cdef-1234567890ab',
+        'test@example.com',
+      );
+
+      expect(org.id).toBe('default-org-id');
+      expect(orgRepo.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          slug: 'default-user1234',
+        }),
+      );
+      expect(memberRepo.create).toHaveBeenCalledWith({
+        organizationId: 'default-org-id',
+        userId: 'user1234-5678-90ab-cdef-1234567890ab',
+        role: 'OWNER',
+      });
     });
   });
 });

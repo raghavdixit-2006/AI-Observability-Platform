@@ -4,11 +4,14 @@ import * as React from "react"
 import { useAuth } from "@/contexts/auth-context"
 import { useOrg } from "@/contexts/org-context"
 import { useParams, useRouter } from "next/navigation"
-import { ArrowLeft, Loader2, Settings, TerminalSquare, Activity, Trash2 } from "lucide-react"
+import { ArrowLeft, Loader2, Settings, TerminalSquare, Activity, Trash2, Save, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import { IngestionSetup } from "@/components/projects/ingestion-setup"
 import { Dialog, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog"
+import { api } from "@/lib/api-client"
 import type { Project } from "@/types"
 
 type Tab = "OVERVIEW" | "INGESTION" | "SETTINGS"
@@ -27,6 +30,52 @@ export default function ProjectDetailPage() {
   const [activeTab, setActiveTab] = React.useState<Tab>("OVERVIEW")
   const [isDeleting, setIsDeleting] = React.useState(false)
   const [showDeleteDialog, setShowDeleteDialog] = React.useState(false)
+
+  // Edit project state
+  const [name, setName] = React.useState("")
+  const [slug, setSlug] = React.useState("")
+  const [description, setDescription] = React.useState("")
+  const [status, setStatus] = React.useState<"active" | "archived">("active")
+  const [isUpdating, setIsUpdating] = React.useState(false)
+  const [updateSuccess, setUpdateSuccess] = React.useState<string | null>(null)
+  const [updateError, setUpdateError] = React.useState<string | null>(null)
+
+  React.useEffect(() => {
+    if (project) {
+      setName(project.name || "")
+      setSlug(project.slug || "")
+      setDescription(project.description || "")
+      setStatus(project.status || "active")
+    }
+  }, [project])
+
+  const handleUpdateProject = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!activeOrg || !project) return
+    setIsUpdating(true)
+    setUpdateError(null)
+    setUpdateSuccess(null)
+
+    try {
+      const updated = await api.projects.update(activeOrg.id, project.id, {
+        name: name.trim(),
+        slug: slug.trim(),
+        description: description.trim() || null,
+        status,
+      })
+      setProject(updated)
+      setUpdateSuccess("Project updated successfully.")
+      setTimeout(() => setUpdateSuccess(null), 3000)
+    } catch (err) {
+      if (err instanceof Error) {
+        setUpdateError(err.message)
+      } else {
+        setUpdateError("Failed to update project")
+      }
+    } finally {
+      setIsUpdating(false)
+    }
+  }
 
   const handleDeleteProject = async () => {
     if (!activeOrg || !accessToken || !project) return
@@ -174,8 +223,96 @@ export default function ProjectDetailPage() {
         {activeTab === "SETTINGS" && (
           <div className="bg-surface border border-border shadow-sm rounded-md space-y-6">
             <div className="p-6">
-              <h3 className="text-lg font-semibold tracking-tight mb-4">Project Settings</h3>
-              <p className="text-sm text-muted-foreground font-mono">Configure project-specific settings here. API Keys can be managed in the Organization Settings.</p>
+              <h3 className="text-xl font-bold uppercase tracking-tight mb-4">Project Settings</h3>
+              <p className="text-sm text-muted-foreground font-mono mb-6">
+                Update project name, slug, description, or toggle lifecycle status.
+              </p>
+
+              {updateSuccess && (
+                <div className="p-3 mb-4 bg-emerald-500/10 text-emerald-600 border border-emerald-500 font-bold text-sm flex items-center gap-2 rounded-md">
+                  <CheckCircle2 className="h-4 w-4" /> {updateSuccess}
+                </div>
+              )}
+
+              {updateError && (
+                <div className="p-3 mb-4 bg-danger/10 text-danger border border-danger font-bold text-sm rounded-md">
+                  ERROR: {updateError}
+                </div>
+              )}
+
+              <form onSubmit={handleUpdateProject} className="space-y-4 max-w-xl">
+                <div className="space-y-2">
+                  <label className="text-xs font-bold uppercase text-muted-foreground">Project Name</label>
+                  <Input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Production Cluster"
+                    disabled={isUpdating}
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-xs font-bold uppercase text-muted-foreground">Project Slug</label>
+                  <Input
+                    value={slug}
+                    onChange={(e) => setSlug(e.target.value)}
+                    placeholder="prod-cluster"
+                    disabled={isUpdating}
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-xs font-bold uppercase text-muted-foreground">Description</label>
+                  <Textarea
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Describe this project's purpose..."
+                    disabled={isUpdating}
+                    rows={3}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-xs font-bold uppercase text-muted-foreground">Lifecycle Status</label>
+                  <div className="flex gap-4">
+                    <label className="flex items-center gap-2 cursor-pointer font-mono text-sm">
+                      <input
+                        type="radio"
+                        name="status"
+                        value="active"
+                        checked={status === "active"}
+                        onChange={() => setStatus("active")}
+                        disabled={isUpdating}
+                      />
+                      <span>Active</span>
+                    </label>
+                    <label className="flex items-center gap-2 cursor-pointer font-mono text-sm">
+                      <input
+                        type="radio"
+                        name="status"
+                        value="archived"
+                        checked={status === "archived"}
+                        onChange={() => setStatus("archived")}
+                        disabled={isUpdating}
+                      />
+                      <span>Archived</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <Button
+                    type="submit"
+                    disabled={isUpdating}
+                    className="font-bold uppercase shadow-sm flex items-center gap-2"
+                  >
+                    {isUpdating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                    {isUpdating ? "Saving..." : "Save Changes"}
+                  </Button>
+                </div>
+              </form>
             </div>
             
             <div className="p-6 border-t border-border bg-danger/5 rounded-b-md">

@@ -8,6 +8,7 @@ import { AlertCircle, ChevronLeft, ChevronRight } from "lucide-react"
 import { useAuth } from "@/contexts/auth-context"
 import { useOrg } from "@/contexts/org-context"
 import { useProject } from "@/contexts/project-context"
+import { api } from "@/lib/api-client"
 
 export default function AnomaliesPage() {
   const { accessToken } = useAuth()
@@ -49,32 +50,15 @@ export default function AnomaliesPage() {
       setError(null)
 
       try {
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
-        
-        const params = new URLSearchParams()
-        params.append("limit", "50")
-        if (currentCursor) params.append("cursor", currentCursor)
-        
-        const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/projects/${activeProject.id}/anomalies?${params.toString()}`, {
-          headers: { "Authorization": `Bearer ${accessToken}` }
+        const data = await api.anomalies.list(activeOrg.id, activeProject.id, {
+          limit: 50,
+          cursor: currentCursor,
         })
         
-        if (!res.ok) throw new Error("Failed to fetch anomalies")
-        
-        const raw = await res.json()
-        const data = raw.data || raw
-        
         if (isMounted) {
-          if (Array.isArray(data)) {
-            setAnomalies(data)
-            setNextCursor(null)
-          } else if (data.items) {
-            setAnomalies(data.items)
-            setNextCursor(data.nextCursor || null)
-          } else {
-            setAnomalies([])
-            setNextCursor(null)
-          }
+          const items = Array.isArray(data) ? data : (data.anomalies || data.items || [])
+          setAnomalies(items)
+          setNextCursor(data.nextCursor || null)
         }
       } catch (err) {
         if (isMounted && err instanceof Error) {
@@ -132,12 +116,12 @@ export default function AnomaliesPage() {
       <header className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight">Anomalies</h1>
-          <p className="text-sm text-muted-foreground">View automatically detected telemetry anomalies and AI explanations for {activeProject.name}.</p>
+          <p className="text-sm text-muted-foreground font-mono">View automatically detected telemetry anomalies and AI root cause explanations for {activeProject.name}.</p>
         </div>
       </header>
 
       {error && (
-        <div className="p-3 bg-danger/10 border border-danger text-danger font-bold uppercase text-xs flex items-center gap-2 shadow-sm">
+        <div className="p-3 bg-danger/10 border border-danger text-danger font-medium text-xs flex items-center gap-2 shadow-sm rounded-md">
           <AlertCircle className="h-4 w-4 shrink-0" /> {error}
         </div>
       )}
@@ -151,7 +135,7 @@ export default function AnomaliesPage() {
         
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-            {anomalies.length > 0 ? "Showing Anomalies" : "No Anomalies"}
+            {anomalies.length > 0 ? `Showing ${anomalies.length} Anomalies` : "No Anomalies"}
           </span>
           <div className="flex items-center gap-2">
             <Button 

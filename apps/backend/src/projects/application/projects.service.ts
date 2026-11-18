@@ -95,17 +95,22 @@ export class ProjectsService {
         name: data.name,
         slug: data.slug,
         description: data.description ?? null,
+        createdBy: userId,
       });
       this.logger.info(
         { organizationId, projectId: project.id, userId },
         'Project created',
       );
       return project;
-    } catch (error) {
+    } catch (error: unknown) {
+      const err = error as { message?: string; code?: string };
       if (
-        error instanceof Error &&
-        (error.message.includes('duplicate') ||
-          (error as unknown as { code?: string }).code === '23505')
+        err?.code === '23505' ||
+        (typeof err?.message === 'string' &&
+          (err.message.includes('duplicate') ||
+            err.message.includes('already exists') ||
+            err.message.includes('unique constraint') ||
+            err.message.includes('projects_org_slug_unique')))
       ) {
         throw new ConflictException(
           'Project slug already in use in this organization',

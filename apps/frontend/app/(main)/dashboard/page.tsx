@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
 import { KpiCards } from "@/components/dashboard/kpi-cards"
 import { SystemCharts } from "@/components/dashboard/system-charts"
 import { RecentIncidents } from "@/components/dashboard/recent-incidents"
@@ -8,12 +9,14 @@ import { AnalyticsOverview, Incident } from "@/types"
 import { useAuth } from "@/contexts/auth-context"
 import { useOrg } from "@/contexts/org-context"
 import { useProject } from "@/contexts/project-context"
-import { Loader2, AlertCircle } from "lucide-react"
+import { api } from "@/lib/api-client"
+import { Button } from "@/components/ui/button"
+import { Loader2, AlertCircle, Plus, FolderGit2 } from "lucide-react"
 
 export default function DashboardPage() {
   const { accessToken } = useAuth()
   const { activeOrg } = useOrg()
-  const { activeProject } = useProject()
+  const { projects, activeProject } = useProject()
   
   const [analytics, setAnalytics] = React.useState<AnalyticsOverview | null>(null)
   const [incidents, setIncidents] = React.useState<Incident[]>([])
@@ -36,30 +39,16 @@ export default function DashboardPage() {
       setError(null)
       
       try {
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
-        const headers = { "Authorization": `Bearer ${accessToken}` }
-
-        const [analyticsRes, incidentsRes] = await Promise.all([
-          fetch(`${baseUrl}/organizations/${activeOrg.id}/projects/${activeProject.id}/analytics/overview`, { headers }),
-          fetch(`${baseUrl}/organizations/${activeOrg.id}/projects/${activeProject.id}/incidents?limit=5&status=OPEN`, { headers })
+        const [analyticsData, incidentsRes] = await Promise.all([
+          api.analytics.overview(activeOrg.id, activeProject.id),
+          api.incidents.list(activeOrg.id, activeProject.id, { limit: 5 })
         ])
-
-        if (!analyticsRes.ok) throw new Error("Failed to fetch analytics")
-        if (!incidentsRes.ok) throw new Error("Failed to fetch incidents")
-
-        const analyticsRaw = await analyticsRes.json()
-        const incidentsRaw = await incidentsRes.json()
-
-        const analyticsData = analyticsRaw.data || analyticsRaw
-        const incidentsData = incidentsRaw.data || incidentsRaw
 
         if (isMounted) {
           setAnalytics(analyticsData)
-          
-          const items = Array.isArray(incidentsData) ? incidentsData : (incidentsData.items || [])
+          const items = incidentsRes.items || []
           setIncidents(items)
-          
-          setActiveIncidentsCount(items.length)
+          setActiveIncidentsCount(items.filter((i: Incident) => i.status === 'OPEN').length)
         }
       } catch (err) {
         if (isMounted && err instanceof Error) {
@@ -85,6 +74,23 @@ export default function DashboardPage() {
     )
   }
 
+  if (!activeProject && projects.length === 0 && !isLoading) {
+    return (
+      <div className="p-12 text-center bg-surface border border-border shadow-sm rounded-md space-y-4 max-w-xl mx-auto my-12">
+        <FolderGit2 className="h-10 w-10 mx-auto text-muted-foreground" />
+        <h2 className="text-xl font-bold uppercase">No Projects Created Yet</h2>
+        <p className="text-sm font-mono text-muted-foreground max-w-md mx-auto">
+          Create a project in {activeOrg.name} to start ingesting logs, detecting anomalies, and monitoring incidents.
+        </p>
+        <Link href={`/organizations/${activeOrg.id}/projects`}>
+          <Button className="font-bold uppercase mt-2">
+            <Plus className="h-4 w-4 mr-2" /> Create First Project
+          </Button>
+        </Link>
+      </div>
+    )
+  }
+
   if (!activeProject) {
     return (
       <div className="flex-1 flex items-center justify-center p-8">
@@ -100,18 +106,18 @@ export default function DashboardPage() {
       <header className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight">System Overview</h1>
-          <p className="text-sm text-muted-foreground">Live system health and operational metrics for {activeProject.name}.</p>
+          <p className="text-sm text-muted-foreground font-mono">Live system health and operational metrics for {activeProject.name}.</p>
         </div>
       </header>
 
       {error && (
-        <div className="p-4 bg-danger/10 border border-danger text-danger font-bold uppercase flex items-center gap-2 shadow-sm">
+        <div className="p-4 bg-danger/10 border border-danger text-danger font-medium flex items-center gap-2 shadow-sm rounded-md">
           <AlertCircle className="h-5 w-5 shrink-0" /> {error}
         </div>
       )}
 
       {isLoading ? (
-        <div className="flex items-center justify-center h-64 border border-border bg-surface shadow-sm">
+        <div className="flex items-center justify-center h-64 border border-border bg-surface shadow-sm rounded-md">
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         </div>
       ) : (

@@ -11,21 +11,32 @@ export default function LoginPage() {
   const router = useRouter()
   const { login } = useAuth()
   
+  const [mode, setMode] = React.useState<"login" | "register">("login")
+  const [displayName, setDisplayName] = React.useState("")
   const [email, setEmail] = React.useState("")
   const [password, setPassword] = React.useState("")
-  const [displayName, setDisplayName] = React.useState("")
-  const [isRegistering, setIsRegistering] = React.useState(false)
   const [isLoading, setIsLoading] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const [success, setSuccess] = React.useState<string | null>(null)
+
+  const handleFillDemo = () => {
+    setEmail("developer@example.com")
+    setPassword("Password123!")
+    setError(null)
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
     setSuccess(null)
 
-    if (!email || !password || (isRegistering && !displayName)) {
+    if (!email || !password || (mode === "register" && !displayName)) {
       setError("Please fill in all required fields.")
+      return
+    }
+
+    if (mode === "register" && password.length < 8) {
+      setError("Password must be at least 8 characters long.")
       return
     }
 
@@ -33,38 +44,37 @@ export default function LoginPage() {
 
     try {
       const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
-      
-      if (isRegistering) {
-        const res = await fetch(`${baseUrl}/auth/register`, {
+
+      if (mode === "register") {
+        const regRes = await fetch(`${baseUrl}/auth/register`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password, displayName })
+          body: JSON.stringify({ email, password, displayName: displayName || undefined }),
         })
 
-        if (!res.ok) {
-          const errorData = await res.json().catch(() => ({}))
+        if (!regRes.ok) {
+          const errorData = await regRes.json().catch(() => ({}))
           throw new Error(errorData.message || "Failed to register")
         }
 
-        setSuccess("Account created successfully! Please log in.")
-        setIsRegistering(false)
-      } else {
-        const res = await fetch(`${baseUrl}/auth/login`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password })
-        })
-
-        if (!res.ok) {
-          const errorData = await res.json().catch(() => ({}))
-          throw new Error(errorData.message || "Invalid credentials")
-        }
-
-        const data = await res.json()
-        const payload = data.data || data
-        login(payload.accessToken, payload.refreshToken, payload.user)
-        router.push("/dashboard")
+        setSuccess("Account created successfully! Logging in...")
       }
+
+      const res = await fetch(`${baseUrl}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      })
+
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}))
+        throw new Error(errorData.message || "Invalid credentials")
+      }
+
+      const data = await res.json()
+      const payload = data.data || data
+      login(payload.accessToken, payload.refreshToken, payload.user)
+      router.push("/dashboard")
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message)
@@ -78,84 +88,106 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-md shadow-lg">
-        <CardHeader className="bg-surface text-foreground border-b-4 border-border">
+      <Card className="w-full max-w-md shadow-lg border border-border">
+        <CardHeader className="bg-surface text-foreground border-b border-border">
           <CardTitle className="text-2xl text-center font-bold tracking-tight">
-            {isRegistering ? "CREATE ACCOUNT" : "SYSTEM LOGIN"}
+            {mode === "login" ? "SYSTEM LOGIN" : "CREATE ACCOUNT"}
           </CardTitle>
         </CardHeader>
-        <CardContent className="pt-8">
-          <form onSubmit={handleSubmit} className="space-y-6">
+        <CardContent className="pt-6">
+          <form onSubmit={handleSubmit} className="space-y-4">
             
             {error && (
-              <div className="p-3 bg-danger text-danger-foreground border border-border font-bold text-sm shadow-sm">
-                ERROR: {error}
+              <div className="p-3 bg-danger/10 text-danger border border-danger font-medium text-sm rounded-md">
+                {error}
               </div>
             )}
-            
+
             {success && (
-              <div className="p-3 bg-success/20 text-success border border-success font-bold text-sm shadow-sm">
+              <div className="p-3 bg-success/15 text-success border border-success font-medium text-sm rounded-md">
                 {success}
               </div>
             )}
-            
-            {isRegistering && (
-              <div className="space-y-2">
-                <label className="text-sm font-bold uppercase">Display Name</label>
+
+            {mode === "register" && (
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold uppercase text-muted-foreground">Display Name</label>
                 <Input 
                   type="text" 
-                  placeholder="John Doe" 
+                  placeholder="Alex Dev" 
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   disabled={isLoading}
+                  required
                 />
               </div>
             )}
-            
-            <div className="space-y-2">
-              <label className="text-sm font-bold uppercase">Email</label>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold uppercase text-muted-foreground">Email</label>
               <Input 
                 type="email" 
-                placeholder="operator@system.local" 
+                placeholder="developer@example.com" 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={isLoading}
+                required
               />
             </div>
-            <div className="space-y-2">
-              <label className="text-sm font-bold uppercase">Password</label>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold uppercase text-muted-foreground">Password</label>
               <Input 
                 type="password" 
                 placeholder="••••••••" 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={isLoading}
+                required
               />
             </div>
             
             <Button 
               type="submit" 
-              className="w-full mt-4" 
+              className="w-full mt-2 font-bold uppercase" 
               size="lg"
               disabled={isLoading}
             >
-              {isLoading ? "PROCESSING..." : (isRegistering ? "REGISTER" : "AUTHENTICATE")}
+              {isLoading
+                ? (mode === "login" ? "AUTHENTICATING..." : "CREATING ACCOUNT...")
+                : (mode === "login" ? "AUTHENTICATE" : "REGISTER")}
             </Button>
-            
-            <div className="text-center mt-4">
-              <button 
-                type="button" 
+
+            {mode === "login" && (
+              <div className="pt-2 border-t border-border">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="w-full text-xs font-mono"
+                  onClick={handleFillDemo}
+                  disabled={isLoading}
+                >
+                  ⚡ Fill Demo Credentials (developer@example.com)
+                </Button>
+              </div>
+            )}
+
+            <div className="text-center pt-2">
+              <button
+                type="button"
+                className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-4 cursor-pointer"
                 onClick={() => {
-                  setIsRegistering(!isRegistering)
+                  setMode(mode === "login" ? "register" : "login")
                   setError(null)
                   setSuccess(null)
                 }}
-                className="text-sm font-bold uppercase text-muted-foreground hover:text-foreground hover:underline transition-colors"
               >
-                {isRegistering ? "Already have an account? Log in" : "Don't have an account? Register"}
+                {mode === "login"
+                  ? "Don't have an account? Register"
+                  : "Already have an account? Back to Login"}
               </button>
             </div>
-            
           </form>
         </CardContent>
       </Card>

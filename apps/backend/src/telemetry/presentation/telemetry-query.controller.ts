@@ -1,8 +1,10 @@
 import {
+  Body,
   Controller,
   Get,
   Param,
   ParseUUIDPipe,
+  Post,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -12,12 +14,17 @@ import { OrgMembershipGuard } from '../../organizations/presentation/guards/org-
 import { RolesGuard } from '../../organizations/presentation/guards/roles.guard';
 import { ProjectScopeGuard } from '../../projects/presentation/guards/project-scope.guard';
 import { QueryLogsDto } from './dto/query-logs.dto';
+import { PredictLogDto } from './dto/predict-log.dto';
 import { TelemetryQueryService } from '../application/telemetry-query.service';
+import { LogPredictionService } from '../application/log-prediction.service';
 
 @Controller('organizations/:orgId/projects/:projectId/logs')
 @UseGuards(JwtAuthGuard, OrgMembershipGuard, ProjectScopeGuard)
 export class TelemetryQueryController {
-  constructor(private readonly queryService: TelemetryQueryService) {}
+  constructor(
+    private readonly queryService: TelemetryQueryService,
+    private readonly predictionService: LogPredictionService,
+  ) {}
 
   @Get()
   @UseGuards(RolesGuard)
@@ -41,4 +48,16 @@ export class TelemetryQueryController {
       limit: query.limit,
     });
   }
+
+  @Post('predict')
+  @UseGuards(RolesGuard)
+  @Roles('VIEWER')
+  async predict(
+    @Param('orgId', ParseUUIDPipe) _orgId: string,
+    @Param('projectId', ParseUUIDPipe) _projectId: string,
+    @Body() dto: PredictLogDto,
+  ) {
+    return this.predictionService.predict(dto.message);
+  }
 }
+

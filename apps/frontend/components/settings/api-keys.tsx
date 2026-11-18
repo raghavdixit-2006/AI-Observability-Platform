@@ -7,7 +7,7 @@ import { useProject } from "@/contexts/project-context"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { Plus, Trash, Loader2, ShieldAlert } from "lucide-react"
+import { Plus, Trash, Loader2, ShieldAlert, RotateCw, Copy, Check } from "lucide-react"
 import { Dialog, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog"
 import type { ApiKey } from "@/types"
 
@@ -21,9 +21,11 @@ export function ApiKeys() {
   const [error, setError] = React.useState<string | null>(null)
   
   const [isCreating, setIsCreating] = React.useState(false)
+  const [rotatingKeyId, setRotatingKeyId] = React.useState<string | null>(null)
   const [showCreateForm, setShowCreateForm] = React.useState(false)
   const [newKeyName, setNewKeyName] = React.useState("")
   const [newKeyRaw, setNewKeyRaw] = React.useState<string | null>(null)
+  const [copied, setCopied] = React.useState(false)
   
   const [keyToRevoke, setKeyToRevoke] = React.useState<string | null>(null)
   const [isRevoking, setIsRevoking] = React.useState(false)
@@ -80,8 +82,9 @@ export function ApiKeys() {
         throw new Error(errorData.message || "Failed to create API key")
       }
       
-      const json = await res.json()
-      setNewKeyRaw(json.data.rawKey)
+      const raw = await res.json()
+      const data = raw.data || raw
+      setNewKeyRaw(data.rawKey || data)
       setNewKeyName("")
       setShowCreateForm(false)
       loadKeys()
@@ -89,6 +92,35 @@ export function ApiKeys() {
       if (err instanceof Error) setError(err.message)
     } finally {
       setIsCreating(false)
+    }
+  }
+
+  const handleRotate = async (apiKeyId: string) => {
+    if (!activeOrg || !accessToken || !activeProject?.id) return
+    if (!confirm("Rotating will immediately invalidate the current key and generate a replacement. Continue?")) return
+
+    setRotatingKeyId(apiKeyId)
+    setError(null)
+    try {
+      const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
+      const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/projects/${activeProject.id}/api-keys/${apiKeyId}/rotate`, {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${accessToken}` }
+      })
+
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}))
+        throw new Error(errorData.message || "Failed to rotate API key")
+      }
+
+      const raw = await res.json()
+      const data = raw.data || raw
+      setNewKeyRaw(data.rawKey || data)
+      loadKeys()
+    } catch (err) {
+      if (err instanceof Error) setError(err.message)
+    } finally {
+      setRotatingKeyId(null)
     }
   }
 
@@ -119,6 +151,8 @@ export function ApiKeys() {
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
   }
 
   if (!activeOrg) {
@@ -137,7 +171,7 @@ export function ApiKeys() {
       <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center border-b border-border pb-2">
         <div>
           <h2 className="text-xl font-semibold tracking-tight">API Keys</h2>
-          <p className="text-muted-foreground mt-2 text-sm">Manage programmatic access to your projects.</p>
+          <p className="text-muted-foreground mt-2 text-sm">Manage programmatic access and ingestion keys for your projects.</p>
         </div>
         <div className="flex gap-4 items-center w-full sm:w-auto">
           <Button 
@@ -160,25 +194,29 @@ export function ApiKeys() {
       )}
 
       {newKeyRaw && (
-        <div className="p-6 bg-accent border border-border shadow-sm rounded-md animate-in slide-in-from-top-4">
-          <h3 className="text-lg font-semibold mb-2">Save Your API Key</h3>
-          <p className="text-sm mb-4 text-accent-foreground/80">
-            This is the only time your full key will be displayed. Please save it securely.
+        <div className="p-6 bg-surface border-2 border-accent shadow-sm rounded-md animate-in slide-in-from-top-4 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-bold uppercase text-foreground">Active Raw API Key Generated</h3>
+            <span className="text-xs font-mono uppercase bg-accent text-accent-foreground px-2 py-0.5 font-bold rounded">Show Once</span>
+          </div>
+          <p className="text-xs font-mono text-muted-foreground">
+            This key will NEVER be shown again. Store it securely in your secrets manager or environment configuration.
           </p>
           <div className="flex gap-2 items-center">
-            <code className="bg-background px-4 py-3 border border-border font-mono text-sm flex-1 break-all select-all rounded-md">
+            <code className="bg-background px-4 py-3 border border-border font-mono text-xs flex-1 break-all select-all font-bold rounded-md">
               {newKeyRaw}
             </code>
-            <Button onClick={() => copyToClipboard(newKeyRaw)} variant="secondary" className="h-[46px] px-6">
-              Copy
+            <Button onClick={() => copyToClipboard(newKeyRaw)} variant="outline" className="h-[46px] px-4 font-bold uppercase gap-1.5">
+              {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
+              {copied ? "Copied" : "Copy"}
             </Button>
           </div>
           <Button 
-            className="mt-4" 
-            variant="outline" 
+            className="font-bold uppercase text-xs" 
+            variant="default" 
             onClick={() => setNewKeyRaw(null)}
           >
-            I have saved it
+            I have secured this key
           </Button>
         </div>
       )}
@@ -194,12 +232,13 @@ export function ApiKeys() {
               <Input 
                 value={newKeyName} 
                 onChange={(e) => setNewKeyName(e.target.value)} 
-                placeholder="e.g. Production CI/CD" 
+                placeholder="e.g. Production Ingestion Ingress" 
                 required
               />
             </div>
-            <Button type="submit" disabled={isCreating}>
-              {isCreating ? <Loader2 className="h-4 w-4 animate-spin" /> : "Create"}
+            <Button type="submit" disabled={isCreating} className="font-bold uppercase">
+              {isCreating ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
+              {isCreating ? "Generating..." : "Generate"}
             </Button>
           </form>
         </div>
@@ -215,7 +254,8 @@ export function ApiKeys() {
             <thead className="border-b border-border bg-muted/50 font-medium text-muted-foreground">
               <tr>
                 <th className="px-6 py-4">Name</th>
-                <th className="px-6 py-4">Token Prefix</th>
+                <th className="px-6 py-4">Key Prefix</th>
+                <th className="px-6 py-4">Status</th>
                 <th className="px-6 py-4">Created</th>
                 <th className="px-6 py-4">Last Used</th>
                 <th className="px-6 py-4 text-right">Actions</th>
@@ -224,14 +264,14 @@ export function ApiKeys() {
             <tbody className="text-xs">
               {isLoading ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-8 text-center text-muted-foreground font-medium animate-pulse">
+                  <td colSpan={6} className="px-6 py-8 text-center text-muted-foreground font-medium animate-pulse">
                     Loading keys...
                   </td>
                 </tr>
               ) : keys.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-8 text-center text-muted-foreground font-medium">
-                    No active API keys found.
+                  <td colSpan={6} className="px-6 py-8 text-center text-muted-foreground font-medium">
+                    No active API keys found for this project.
                   </td>
                 </tr>
               ) : (
@@ -239,22 +279,40 @@ export function ApiKeys() {
                   <tr key={key.id} className={`border-border hover:bg-muted/30 transition-colors ${i !== keys.length - 1 ? 'border-b' : ''}`}>
                     <td className="px-6 py-4 font-medium text-foreground text-sm">{key.name}</td>
                     <td className="px-6 py-4">
-                      <Badge variant="secondary" className="px-2 font-mono bg-background text-[10px]">{key.prefix}</Badge>
+                      <Badge variant="secondary" className="px-2 font-mono bg-background text-xs border border-border">{key.prefix}••••••••</Badge>
+                    </td>
+                    <td className="px-6 py-4">
+                      <Badge variant={key.revokedAt ? "secondary" : "success"}>
+                        {key.revokedAt ? "REVOKED" : "ACTIVE"}
+                      </Badge>
                     </td>
                     <td className="px-6 py-4 text-muted-foreground">{new Date(key.createdAt).toLocaleDateString()}</td>
-                    <td className="px-6 py-4 text-muted-foreground">{key.lastUsedAt ? new Date(key.lastUsedAt).toLocaleDateString() : 'Never'}</td>
+                    <td className="px-6 py-4 text-muted-foreground">{key.lastUsedAt ? new Date(key.lastUsedAt).toLocaleString() : 'Never'}</td>
                     <td className="px-6 py-4 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="h-8 px-2 text-danger hover:bg-danger/10 hover:text-danger border-danger/30" 
-                          title="Revoke"
-                          onClick={() => setKeyToRevoke(key.id)}
-                        >
-                          <Trash className="h-4 w-4" />
-                        </Button>
-                      </div>
+                      {!key.revokedAt && (
+                        <div className="flex items-center justify-end gap-2">
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="h-8 px-2 font-bold uppercase text-[10px]"
+                            title="Rotate Key"
+                            disabled={rotatingKeyId === key.id}
+                            onClick={() => handleRotate(key.id)}
+                          >
+                            {rotatingKeyId === key.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <RotateCw className="h-3 w-3 mr-1" />}
+                            Rotate
+                          </Button>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="h-8 px-2 text-danger hover:bg-danger/10 hover:text-danger border-danger/30" 
+                            title="Revoke Key"
+                            onClick={() => setKeyToRevoke(key.id)}
+                          >
+                            <Trash className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ))

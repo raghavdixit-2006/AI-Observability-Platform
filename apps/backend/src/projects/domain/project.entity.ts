@@ -7,6 +7,7 @@ export interface Project {
   slug: string;
   description: string | null;
   status: ProjectStatus;
+  createdBy?: string | null;
   createdAt: Date;
   updatedAt: Date;
   deletedAt: Date | null;
@@ -18,6 +19,7 @@ export interface CreateProjectData {
   slug: string;
   description?: string | null;
   status?: ProjectStatus;
+  createdBy?: string | null;
 }
 
 export interface UpdateProjectData {

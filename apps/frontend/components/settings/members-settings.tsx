@@ -43,7 +43,7 @@ export function MembersSettings() {
       if (!res.ok) throw new Error("Failed to load members")
       const raw = await res.json()
       const data = raw.data || raw
-      setMembers(data)
+      setMembers(Array.isArray(data) ? data : [])
     } catch (err: unknown) {
       if (err instanceof Error) setError(err.message)
     } finally {

@@ -1,17 +1,24 @@
 "use client"
 
 import * as React from "react"
+import { useSearchParams } from "next/navigation"
 import { LogsSidebar } from "@/components/logs/logs-sidebar"
 import { LogsToolbar } from "@/components/logs/logs-toolbar"
 import { LogsTable } from "@/components/logs/logs-table"
+import { AiLogTester } from "@/components/logs/ai-log-tester"
 import { LogEntry } from "@/types"
 import { Button } from "@/components/ui/button"
 import { ChevronLeft, ChevronRight, AlertCircle } from "lucide-react"
 import { useAuth } from "@/contexts/auth-context"
 import { useOrg } from "@/contexts/org-context"
 import { useProject } from "@/contexts/project-context"
+import { api } from "@/lib/api-client"
 
 export default function LogsPage() {
+  const searchParams = useSearchParams()
+  const initialFrom = searchParams.get("from") || undefined
+  const initialTo = searchParams.get("to") || undefined
+
   const { accessToken } = useAuth()
   const { activeOrg } = useOrg()
   const { projects, activeProject, setActiveProjectId } = useProject()
@@ -27,7 +34,7 @@ export default function LogsPage() {
   const [selectedLevel, setSelectedLevel] = React.useState<string>("")
   
   // Pagination
-  const [cursorStack, setCursorStack] = React.useState<string[]>([]) // stack of cursors to go back
+  const [cursorStack, setCursorStack] = React.useState<string[]>([])
   const [nextCursor, setNextCursor] = React.useState<string | null>(null)
   const [currentCursor, setCurrentCursor] = React.useState<string | undefined>(undefined)
 
@@ -35,7 +42,7 @@ export default function LogsPage() {
   const [debouncedQuery, setDebouncedQuery] = React.useState("")
   
   React.useEffect(() => {
-    const timer = setTimeout(() => setDebouncedQuery(query), 500)
+    const timer = setTimeout(() => setDebouncedQuery(query), 400)
     return () => clearTimeout(timer)
   }, [query])
 
@@ -72,35 +79,19 @@ export default function LogsPage() {
       setError(null)
 
       try {
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
-        
-        const params = new URLSearchParams()
-        params.append("limit", "50")
-        if (debouncedQuery) params.append("search", debouncedQuery)
-        if (selectedService) params.append("service", selectedService)
-        if (selectedLevel) params.append("level", selectedLevel)
-        if (currentCursor) params.append("cursor", currentCursor)
-        
-        const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/projects/${activeProject.id}/logs?${params.toString()}`, {
-          headers: { "Authorization": `Bearer ${accessToken}` }
+        const data = await api.logs.query(activeOrg.id, activeProject.id, {
+          search: debouncedQuery || undefined,
+          service: selectedService || undefined,
+          level: selectedLevel || undefined,
+          cursor: currentCursor,
+          from: initialFrom,
+          to: initialTo,
+          limit: 50,
         })
         
-        if (!res.ok) throw new Error("Failed to fetch logs")
-        
-        const raw = await res.json()
-        const data = raw.data || raw
-        
         if (isMounted) {
-          if (Array.isArray(data)) {
-            setLogs(data)
-            setNextCursor(null)
-          } else if (data.items) {
-            setLogs(data.items)
-            setNextCursor(data.nextCursor || null)
-          } else {
-            setLogs([])
-            setNextCursor(null)
-          }
+          setLogs(data.items || [])
+          setNextCursor(data.nextCursor || null)
         }
       } catch (err) {
         if (isMounted && err instanceof Error) {
@@ -115,7 +106,7 @@ export default function LogsPage() {
     fetchLogs()
 
     return () => { isMounted = false }
-  }, [debouncedQuery, selectedService, selectedLevel, currentCursor, activeProject?.id, activeOrg, accessToken])
+  }, [debouncedQuery, selectedService, selectedLevel, currentCursor, activeProject?.id, activeOrg, accessToken, initialFrom, initialTo])
 
   const handleNextPage = () => {
     if (nextCursor) {
@@ -160,6 +151,21 @@ export default function LogsPage() {
           selectedProjectId={activeProject?.id || ""}
           setSelectedProjectId={setActiveProjectId}
         />
+
+        <AiLogTester 
+          orgId={activeOrg?.id || ""} 
+          projectId={activeProject?.id || ""} 
+          accessToken={accessToken} 
+        />
+
+        {(initialFrom || initialTo) && (
+          <div className="px-3 py-1.5 bg-accent/10 border-b border-border text-[11px] font-mono flex items-center justify-between">
+            <span>Filtered to incident window: {initialFrom ? new Date(initialFrom).toLocaleTimeString() : ""} - {initialTo ? new Date(initialTo).toLocaleTimeString() : ""}</span>
+            <Button variant="ghost" size="sm" className="h-5 text-[10px] px-1 font-bold" onClick={() => window.location.href = "/logs"}>
+              Clear Window
+            </Button>
+          </div>
+        )}
         
         {error && (
           <div className="p-3 m-3 bg-danger/10 border border-danger text-danger font-bold uppercase text-xs flex items-center gap-2">
@@ -172,7 +178,7 @@ export default function LogsPage() {
         {/* Pagination */}
         <div className="h-10 border-t border-border bg-surface flex items-center justify-between px-4 shrink-0">
           <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-            {logs.length > 0 ? "Showing Logs" : "No Logs"}
+            {logs.length > 0 ? `Showing ${logs.length} Logs` : "No Logs"}
           </span>
           <div className="flex items-center gap-2">
             <Button 
