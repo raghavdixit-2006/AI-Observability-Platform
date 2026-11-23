@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button"
 import { ChevronDown, ChevronRight, Bot, Loader2, AlertCircle } from "lucide-react"
 import { useAuth } from "@/contexts/auth-context"
 import { useOrg } from "@/contexts/org-context"
-import ReactMarkdown from 'react-markdown'
 
 export function AnomaliesTable({ 
   anomalies, 
@@ -22,7 +21,7 @@ export function AnomaliesTable({
   const { activeOrg } = useOrg()
 
   const [expandedRow, setExpandedRow] = React.useState<string | null>(null)
-  const [explanations, setExplanations] = React.useState<Record<string, string>>({})
+  const [explanations, setExplanations] = React.useState<Record<string, any>>({})
   const [isExplaining, setIsExplaining] = React.useState<Record<string, boolean>>({})
   const [errors, setErrors] = React.useState<Record<string, string>>({})
 
@@ -67,10 +66,10 @@ export function AnomaliesTable({
 
   if (isLoading) {
     return (
-      <div className="w-full bg-surface border-2 border-border shadow-neo">
-        <div className="h-14 border-b-2 border-border bg-muted"></div>
+      <div className="w-full bg-surface border border-border shadow-md">
+        <div className="h-14 border-b border-border bg-muted"></div>
         {Array.from({ length: 10 }).map((_, i) => (
-          <div key={i} className="h-16 border-b-2 border-border flex items-center px-6">
+          <div key={i} className="h-16 border-b border-border flex items-center px-6">
              <div className="h-4 w-full bg-muted rounded animate-pulse"></div>
           </div>
         ))}
@@ -80,7 +79,7 @@ export function AnomaliesTable({
 
   if (anomalies.length === 0) {
     return (
-      <div className="w-full flex items-center justify-center bg-surface border-2 border-border p-12 shadow-neo">
+      <div className="w-full flex items-center justify-center bg-surface border border-border p-12 shadow-md">
         <div className="text-center space-y-2">
           <p className="text-xl font-bold uppercase">No Anomalies Found</p>
         </div>
@@ -89,9 +88,9 @@ export function AnomaliesTable({
   }
 
   return (
-    <div className="overflow-x-auto bg-background border-2 border-border shadow-neo">
+    <div className="overflow-x-auto bg-background border border-border shadow-md">
       <table className="w-full text-sm text-left">
-        <thead className="bg-surface text-muted-foreground uppercase font-bold border-b-2 border-border">
+        <thead className="bg-surface text-muted-foreground uppercase font-bold border-b border-border">
           <tr>
             <th className="px-6 py-4 w-6"></th>
             <th className="px-6 py-4 whitespace-nowrap">Time</th>
@@ -109,7 +108,7 @@ export function AnomaliesTable({
             return (
               <React.Fragment key={anomaly.anomalyId}>
                 <tr 
-                  className={`group border-b-2 border-border hover:bg-muted/30 transition-colors cursor-pointer ${isExpanded ? 'bg-muted/50' : ''} ${index === anomalies.length - 1 && !isExpanded ? 'border-b-0' : ''}`}
+                  className={`group border-b border-border hover:bg-muted/30 transition-colors cursor-pointer ${isExpanded ? 'bg-muted/50' : ''} ${index === anomalies.length - 1 && !isExpanded ? 'border-b-0' : ''}`}
                   onClick={() => toggleRow(anomaly.anomalyId)}
                 >
                   <td className="px-6 py-4 text-muted-foreground">
@@ -150,9 +149,9 @@ export function AnomaliesTable({
                   </td>
                 </tr>
                 {isExpanded && (
-                  <tr className="border-b-2 border-border bg-surface">
+                  <tr className="border-b border-border bg-surface">
                     <td colSpan={7} className="p-0">
-                      <div className="p-6 m-4 bg-background border-2 border-border">
+                      <div className="p-6 m-4 bg-background border border-border">
                         <div className="flex flex-col gap-6">
                           <div className="flex gap-12 text-sm text-muted-foreground">
                             <div><span className="font-bold text-foreground">Observed Value:</span> {anomaly.value.toFixed(2)}</div>
@@ -173,14 +172,61 @@ export function AnomaliesTable({
                             )}
                             
                             {errors[anomaly.anomalyId] && (
-                              <div className="p-3 bg-danger/10 border-2 border-danger text-danger font-bold text-xs flex items-center gap-2">
+                              <div className="p-3 bg-danger/10 border border-danger text-danger font-bold text-xs flex items-center gap-2">
                                 <AlertCircle className="h-4 w-4 shrink-0" /> {errors[anomaly.anomalyId]}
                               </div>
                             )}
                             
                             {explanations[anomaly.anomalyId] && !isExplaining[anomaly.anomalyId] && (
-                              <div className="prose prose-sm prose-invert max-w-none text-foreground font-sans bg-muted/30 p-4 border border-border rounded">
-                                <ReactMarkdown>{explanations[anomaly.anomalyId]}</ReactMarkdown>
+                              <div className="bg-muted/30 p-5 border border-border rounded-md space-y-5">
+                                <div className="text-foreground text-sm font-medium leading-relaxed">
+                                  {explanations[anomaly.anomalyId].summary}
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                  <div>
+                                    <h5 className="font-bold text-xs text-muted-foreground uppercase tracking-wider mb-2">Likely Causes</h5>
+                                    <ul className="list-disc list-outside ml-4 text-sm text-foreground/90 space-y-1">
+                                      {explanations[anomaly.anomalyId].likelyCauses?.map((cause: string, i: number) => (
+                                        <li key={i}>{cause}</li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                  <div>
+                                    <h5 className="font-bold text-xs text-muted-foreground uppercase tracking-wider mb-2">Recommended Checks</h5>
+                                    <ul className="list-disc list-outside ml-4 text-sm text-foreground/90 space-y-1">
+                                      {explanations[anomaly.anomalyId].recommendedChecks?.map((check: string, i: number) => (
+                                        <li key={i}>{check}</li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                  <div>
+                                    <h5 className="font-bold text-xs text-muted-foreground uppercase tracking-wider mb-2">Evidence</h5>
+                                    <ul className="list-disc list-outside ml-4 text-sm text-foreground/90 space-y-1">
+                                      {explanations[anomaly.anomalyId].evidence?.map((item: string, i: number) => (
+                                        <li key={i}>{item}</li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                  <div>
+                                    <h5 className="font-bold text-xs text-muted-foreground uppercase tracking-wider mb-2">Affected Services</h5>
+                                    <div className="flex flex-wrap gap-2">
+                                      {explanations[anomaly.anomalyId].affectedServices?.map((service: string, i: number) => (
+                                        <Badge key={i} variant="outline" className="text-xs bg-background">{service}</Badge>
+                                      ))}
+                                      {(!explanations[anomaly.anomalyId].affectedServices || explanations[anomaly.anomalyId].affectedServices.length === 0) && (
+                                        <span className="text-sm text-muted-foreground">None identified</span>
+                                      )}
+                                    </div>
+                                    <div className="mt-4 flex items-center gap-3">
+                                      <h5 className="font-bold text-xs text-muted-foreground uppercase tracking-wider m-0">Confidence:</h5>
+                                      <Badge variant={explanations[anomaly.anomalyId].confidence === 'high' ? 'default' : 'secondary'} className="text-xs capitalize">
+                                        {explanations[anomaly.anomalyId].confidence}
+                                      </Badge>
+                                    </div>
+                                  </div>
+                                </div>
                               </div>
                             )}
                             

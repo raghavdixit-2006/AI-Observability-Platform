@@ -4,16 +4,14 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { LayoutDashboard, FileText, AlertTriangle, Flame, FolderGit2, Settings, Building, Sparkles } from "lucide-react"
+import { LayoutDashboard, FileText, Flame, Settings, Building, Sparkles } from "lucide-react"
 
 const navItems = [
-  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "Organizations", href: "/organizations", icon: Building },
-  { name: "Projects", href: "/projects", icon: FolderGit2 },
+  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "Logs", href: "/logs", icon: FileText },
   { name: "Incidents", href: "/incidents", icon: Flame },
   { name: "Anomalies", href: "/anomalies", icon: Sparkles },
-  { name: "Alerts", href: "/alerts", icon: AlertTriangle },
   { name: "Settings", href: "/settings", icon: Settings },
 ]
 
@@ -32,7 +30,7 @@ export function Sidebar() {
               key={item.name}
               href={item.href}
               className={cn(
-                "flex items-center gap-3 px-3 py-2 text-sm font-medium transition-colors border-l-2",
+                "flex items-center gap-3 px-3 py-2 text-sm font-medium transition-colors border-l",
                 isActive 
                   ? "border-accent bg-surface text-foreground" 
                   : "border-transparent text-muted-foreground hover:text-foreground hover:bg-surface"

@@ -24,7 +24,7 @@ export function IncidentsFilters({
         onClick={() => setFilter("OPEN")}
         className="font-bold uppercase text-xs"
       >
-        Open (Active)
+        Open
       </Button>
       <Button 
         variant={filter === "ACKNOWLEDGED" ? "default" : "outline"} 

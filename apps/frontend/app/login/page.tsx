@@ -30,8 +30,8 @@ export default function LoginPage() {
     setError(null)
     setSuccess(null)
 
-    if (!email || !password) {
-      setError("Email and Password are required.")
+    if (!email || !password || (mode === "register" && !displayName)) {
+      setError("Please fill in all required fields.")
       return
     }
 
@@ -57,7 +57,7 @@ export default function LoginPage() {
           throw new Error(errorData.message || "Failed to register")
         }
 
-        setSuccess("Registration successful! Logging in...")
+        setSuccess("Account created successfully! Logging in...")
       }
 
       const res = await fetch(`${baseUrl}/auth/login`, {
@@ -88,8 +88,8 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-md shadow-neo-lg">
-        <CardHeader className="bg-surface text-foreground border-b-4 border-border">
+      <Card className="w-full max-w-md shadow-lg border border-border">
+        <CardHeader className="bg-surface text-foreground border-b border-border">
           <CardTitle className="text-2xl text-center font-bold tracking-tight">
             {mode === "login" ? "SYSTEM LOGIN" : "CREATE ACCOUNT"}
           </CardTitle>
@@ -98,55 +98,58 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             
             {error && (
-              <div className="p-3 bg-danger text-danger-foreground border-2 border-border font-bold text-sm shadow-neo-sm">
-                ERROR: {error}
+              <div className="p-3 bg-danger/10 text-danger border border-danger font-medium text-sm rounded-md">
+                {error}
               </div>
             )}
 
             {success && (
-              <div className="p-3 bg-emerald-500 text-white border-2 border-border font-bold text-sm shadow-neo-sm">
+              <div className="p-3 bg-success/15 text-success border border-success font-medium text-sm rounded-md">
                 {success}
               </div>
             )}
 
             {mode === "register" && (
-              <div className="space-y-1">
-                <label className="text-xs font-bold uppercase">Display Name (Optional)</label>
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold uppercase text-muted-foreground">Display Name</label>
                 <Input 
                   type="text" 
                   placeholder="Alex Dev" 
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   disabled={isLoading}
+                  required
                 />
               </div>
             )}
-            
-            <div className="space-y-1">
-              <label className="text-xs font-bold uppercase">Email</label>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold uppercase text-muted-foreground">Email</label>
               <Input 
                 type="email" 
                 placeholder="developer@example.com" 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={isLoading}
+                required
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="text-xs font-bold uppercase">Password</label>
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold uppercase text-muted-foreground">Password</label>
               <Input 
                 type="password" 
                 placeholder="••••••••" 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={isLoading}
+                required
               />
             </div>
             
             <Button 
               type="submit" 
-              className="w-full mt-2" 
+              className="w-full mt-2 font-bold uppercase" 
               size="lg"
               disabled={isLoading}
             >
@@ -156,7 +159,7 @@ export default function LoginPage() {
             </Button>
 
             {mode === "login" && (
-              <div className="pt-2 border-t border-border/40">
+              <div className="pt-2 border-t border-border">
                 <Button
                   type="button"
                   variant="outline"
@@ -173,7 +176,7 @@ export default function LoginPage() {
             <div className="text-center pt-2">
               <button
                 type="button"
-                className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-4"
+                className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-4 cursor-pointer"
                 onClick={() => {
                   setMode(mode === "login" ? "register" : "login")
                   setError(null)
@@ -185,7 +188,6 @@ export default function LoginPage() {
                   : "Already have an account? Back to Login"}
               </button>
             </div>
-            
           </form>
         </CardContent>
       </Card>

@@ -73,7 +73,7 @@ export function SystemHealth() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center border-b-2 border-border pb-2">
+      <div className="flex justify-between items-center border-b border-border pb-2">
         <div>
           <h2 className="text-2xl font-bold uppercase tracking-tight">System Infrastructure Health</h2>
           <p className="text-sm text-muted-foreground font-mono mt-1">Real-time status of NestJS, PostgreSQL, Redis, and Kafka cluster</p>
@@ -81,7 +81,7 @@ export function SystemHealth() {
         <Button 
           onClick={() => { setLoading(true); fetchHealth(); }} 
           variant="outline" 
-          className="font-bold uppercase text-xs shadow-neo-sm"
+          className="font-bold uppercase text-xs shadow-sm"
         >
           <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
           Refresh
@@ -89,14 +89,14 @@ export function SystemHealth() {
       </div>
 
       {error && (
-        <div className="p-4 border-2 border-danger bg-danger/10 text-danger shadow-neo-sm">
+        <div className="p-4 border border-danger bg-danger/10 text-danger shadow-sm rounded-md">
           <h3 className="font-bold uppercase flex items-center gap-2"><XCircle className="w-5 h-5" /> Error fetching health</h3>
           <p className="font-mono text-xs mt-2">{error}</p>
         </div>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="border-2 border-border shadow-neo-sm">
+        <Card className="border border-border shadow-sm">
           <CardHeader className="pb-2">
             <CardTitle className="text-xs font-mono uppercase flex items-center gap-2 text-muted-foreground">
               <Server className="w-4 h-4" /> Core API Process
@@ -124,7 +124,7 @@ export function SystemHealth() {
           </CardContent>
         </Card>
 
-        <Card className="border-2 border-border shadow-neo-sm">
+        <Card className="border border-border shadow-sm">
           <CardHeader className="pb-2">
             <CardTitle className="text-xs font-mono uppercase flex items-center gap-2 text-muted-foreground">
               <Activity className="w-4 h-4" /> Liveness Probe
@@ -150,7 +150,7 @@ export function SystemHealth() {
         </Card>
       </div>
 
-      <Card className="border-2 border-border shadow-neo-sm">
+      <Card className="border border-border shadow-sm">
         <CardHeader className="pb-2 border-b border-border">
           <CardTitle className="text-xs font-mono uppercase flex items-center justify-between text-muted-foreground">
             <span className="flex items-center gap-2">
@@ -169,7 +169,7 @@ export function SystemHealth() {
               {Object.entries(dependencies).map(([key, value]) => {
                 const isUp = value.status === 'up'
                 return (
-                  <div key={key} className="flex justify-between items-center border-2 border-border p-3 bg-surface">
+                  <div key={key} className="flex justify-between items-center border border-border p-3 bg-surface rounded-md">
                     <div className="flex items-center gap-2">
                       <Cpu className="w-4 h-4 text-muted-foreground" />
                       <span className="font-mono text-xs font-bold uppercase">{key.replace('_', ' ')}</span>

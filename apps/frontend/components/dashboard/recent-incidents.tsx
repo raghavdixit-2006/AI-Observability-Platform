@@ -8,7 +8,7 @@ import { ChevronRight } from "lucide-react"
 export function RecentIncidents({ incidents }: { incidents: Incident[] }) {
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between border-b-2 border-border pb-4">
+      <CardHeader className="flex flex-row items-center justify-between border-b border-border pb-4">
         <CardTitle>RECENT INCIDENTS</CardTitle>
         <Link href="/incidents" className="text-sm font-bold uppercase hover:underline text-accent">
           View All Incidents
@@ -17,7 +17,7 @@ export function RecentIncidents({ incidents }: { incidents: Incident[] }) {
       <CardContent className="p-0">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="bg-muted text-muted-foreground uppercase font-bold border-b-2 border-border">
+            <thead className="bg-muted text-muted-foreground uppercase font-bold border-b border-border">
               <tr>
                 <th className="px-6 py-3">Severity</th>
                 <th className="px-6 py-3">Title</th>
@@ -30,7 +30,7 @@ export function RecentIncidents({ incidents }: { incidents: Incident[] }) {
               {incidents.map((incident, index) => (
                 <tr 
                   key={incident.id} 
-                  className={`group border-b-2 border-border hover:bg-muted/50 transition-colors ${index === incidents.length - 1 ? 'border-b-0' : ''}`}
+                  className={`group border-b border-border hover:bg-muted/50 transition-colors ${index === incidents.length - 1 ? 'border-b-0' : ''}`}
                 >
                   <td className="px-6 py-4 whitespace-nowrap">
                     <Badge variant={incident.severity === 'CRITICAL' || incident.severity === 'FATAL' || incident.severity === 'ERROR' ? 'danger' : incident.severity === 'HIGH' || incident.severity === 'WARN' ? 'warning' : 'secondary'}>

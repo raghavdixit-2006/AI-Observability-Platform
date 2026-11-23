@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { IngestionSetup } from "@/components/projects/ingestion-setup"
+import { Dialog, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog"
 import { api } from "@/lib/api-client"
 import type { Project } from "@/types"
 
@@ -28,6 +29,7 @@ export default function ProjectDetailPage() {
   const [error, setError] = React.useState<string | null>(null)
   const [activeTab, setActiveTab] = React.useState<Tab>("OVERVIEW")
   const [isDeleting, setIsDeleting] = React.useState(false)
+  const [showDeleteDialog, setShowDeleteDialog] = React.useState(false)
 
   // Edit project state
   const [name, setName] = React.useState("")
@@ -78,8 +80,6 @@ export default function ProjectDetailPage() {
   const handleDeleteProject = async () => {
     if (!activeOrg || !accessToken || !project) return
     
-    if (!window.confirm("Are you sure you want to delete this project? This action cannot be undone.")) return
-    
     setIsDeleting(true)
     setError(null)
     
@@ -94,10 +94,11 @@ export default function ProjectDetailPage() {
         throw new Error(errorData.message || "Failed to delete project")
       }
       
-      router.push("/projects")
+      router.push(`/organizations/${activeOrg.id}/projects`)
     } catch (err) {
       if (err instanceof Error) setError(err.message)
       setIsDeleting(false)
+      setShowDeleteDialog(false)
     }
   }
 
@@ -137,10 +138,10 @@ export default function ProjectDetailPage() {
   if (error || !project) {
     return (
       <div className="space-y-6 animate-in fade-in max-w-4xl">
-        <Button variant="ghost" onClick={() => router.push("/projects")} className="pl-0 hover:bg-transparent hover:underline font-bold uppercase">
+        <Button variant="ghost" onClick={() => router.push(`/organizations/${activeOrg?.id}/projects`)} className="pl-0 hover:bg-transparent hover:underline font-medium">
           <ArrowLeft className="h-4 w-4 mr-2" /> Back to Projects
         </Button>
-        <div className="p-6 bg-danger/10 border-2 border-danger text-danger font-bold uppercase">
+        <div className="p-6 bg-danger/10 border border-danger text-danger font-medium rounded-md">
           {error || "Project not found"}
         </div>
       </div>
@@ -160,17 +161,17 @@ export default function ProjectDetailPage() {
       <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
         <div className="space-y-2">
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" onClick={() => router.push("/projects")} className="h-8 w-8 hover:bg-muted shrink-0">
+            <Button variant="ghost" size="icon" onClick={() => router.push(`/organizations/${activeOrg?.id}/projects`)} className="h-8 w-8 hover:bg-muted shrink-0 rounded-md">
               <ArrowLeft className="h-5 w-5" />
             </Button>
-            <h1 className="text-3xl font-bold uppercase tracking-tight truncate">{project.name}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight truncate">{project.name}</h1>
             <Badge variant={getStatusVariant() as any}>{project.status}</Badge>
           </div>
-          <p className="text-muted-foreground font-mono text-sm ml-11">/{project.slug} • Created {new Date(project.createdAt).toLocaleDateString()}</p>
+          <p className="text-muted-foreground text-sm ml-11">/{project.slug} • Created {new Date(project.createdAt).toLocaleDateString()}</p>
         </div>
       </div>
 
-      <div className="flex gap-2 border-b-2 border-border overflow-x-auto pb-[-2px]">
+      <div className="flex gap-2 border-b border-border overflow-x-auto pb-[-2px]">
         <TabButton 
           active={activeTab === "OVERVIEW"} 
           onClick={() => setActiveTab("OVERVIEW")}
@@ -196,20 +197,20 @@ export default function ProjectDetailPage() {
 
       <div className="py-2">
         {activeTab === "OVERVIEW" && (
-          <div className="bg-surface border-2 border-border p-6 shadow-neo space-y-6">
-            <h3 className="text-xl font-bold uppercase tracking-tight">Project Details</h3>
+          <div className="bg-surface border border-border p-6 shadow-sm rounded-md space-y-6">
+            <h3 className="text-lg font-semibold tracking-tight">Project Details</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div className="space-y-1">
-                <p className="text-xs font-bold uppercase text-muted-foreground">Description</p>
+                <p className="text-xs font-medium text-muted-foreground">Description</p>
                 <p className="font-mono text-sm">{project.description || "No description provided."}</p>
               </div>
               <div className="space-y-1">
-                <p className="text-xs font-bold uppercase text-muted-foreground">Project ID</p>
-                <code className="bg-muted px-2 py-1 text-xs font-mono">{project.id}</code>
+                <p className="text-xs font-medium text-muted-foreground">Project ID</p>
+                <code className="bg-muted px-2 py-1 text-xs font-mono rounded-md">{project.id}</code>
               </div>
               <div className="space-y-1">
-                <p className="text-xs font-bold uppercase text-muted-foreground">Organization ID</p>
-                <code className="bg-muted px-2 py-1 text-xs font-mono">{project.organizationId}</code>
+                <p className="text-xs font-medium text-muted-foreground">Organization ID</p>
+                <code className="bg-muted px-2 py-1 text-xs font-mono rounded-md">{project.organizationId}</code>
               </div>
             </div>
           </div>
@@ -220,7 +221,7 @@ export default function ProjectDetailPage() {
         )}
 
         {activeTab === "SETTINGS" && (
-          <div className="bg-surface border-2 border-border shadow-neo space-y-6">
+          <div className="bg-surface border border-border shadow-sm rounded-md space-y-6">
             <div className="p-6">
               <h3 className="text-xl font-bold uppercase tracking-tight mb-4">Project Settings</h3>
               <p className="text-sm text-muted-foreground font-mono mb-6">
@@ -228,20 +229,20 @@ export default function ProjectDetailPage() {
               </p>
 
               {updateSuccess && (
-                <div className="p-3 mb-4 bg-emerald-500/10 text-emerald-600 border-2 border-emerald-500 font-bold text-sm flex items-center gap-2">
+                <div className="p-3 mb-4 bg-emerald-500/10 text-emerald-600 border border-emerald-500 font-bold text-sm flex items-center gap-2 rounded-md">
                   <CheckCircle2 className="h-4 w-4" /> {updateSuccess}
                 </div>
               )}
 
               {updateError && (
-                <div className="p-3 mb-4 bg-danger/10 text-danger border-2 border-danger font-bold text-sm">
+                <div className="p-3 mb-4 bg-danger/10 text-danger border border-danger font-bold text-sm rounded-md">
                   ERROR: {updateError}
                 </div>
               )}
 
               <form onSubmit={handleUpdateProject} className="space-y-4 max-w-xl">
                 <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase">Project Name</label>
+                  <label className="text-xs font-bold uppercase text-muted-foreground">Project Name</label>
                   <Input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -252,7 +253,7 @@ export default function ProjectDetailPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase">Project Slug</label>
+                  <label className="text-xs font-bold uppercase text-muted-foreground">Project Slug</label>
                   <Input
                     value={slug}
                     onChange={(e) => setSlug(e.target.value)}
@@ -263,7 +264,7 @@ export default function ProjectDetailPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase">Description</label>
+                  <label className="text-xs font-bold uppercase text-muted-foreground">Description</label>
                   <Textarea
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
@@ -274,7 +275,7 @@ export default function ProjectDetailPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase">Lifecycle Status</label>
+                  <label className="text-xs font-bold uppercase text-muted-foreground">Lifecycle Status</label>
                   <div className="flex gap-4">
                     <label className="flex items-center gap-2 cursor-pointer font-mono text-sm">
                       <input
@@ -305,7 +306,7 @@ export default function ProjectDetailPage() {
                   <Button
                     type="submit"
                     disabled={isUpdating}
-                    className="font-bold uppercase shadow-neo-sm flex items-center gap-2"
+                    className="font-bold uppercase shadow-sm flex items-center gap-2"
                   >
                     {isUpdating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                     {isUpdating ? "Saving..." : "Save Changes"}
@@ -314,24 +315,42 @@ export default function ProjectDetailPage() {
               </form>
             </div>
             
-            <div className="p-6 border-t-2 border-border bg-danger/5">
-              <h4 className="text-lg font-bold uppercase tracking-tight text-danger mb-2">Danger Zone</h4>
+            <div className="p-6 border-t border-border bg-danger/5 rounded-b-md">
+              <h4 className="text-lg font-semibold tracking-tight text-danger mb-2">Danger Zone</h4>
               <p className="text-sm text-muted-foreground font-mono mb-4">
                 Deleting a project will permanently remove all associated logs, incidents, anomalies, and API keys. This action cannot be undone.
               </p>
               <Button 
                 variant="danger" 
-                className="font-bold uppercase text-white shadow-neo-sm"
-                onClick={handleDeleteProject}
-                disabled={isDeleting}
+                className="font-medium bg-danger hover:bg-danger/90 text-white shadow-sm"
+                onClick={() => setShowDeleteDialog(true)}
               >
-                {isDeleting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Trash2 className="h-4 w-4 mr-2" />}
-                {isDeleting ? "Deleting..." : "Delete Project"}
+                <Trash2 className="h-4 w-4 mr-2" />
+                Delete Project
               </Button>
             </div>
           </div>
         )}
       </div>
+
+      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <DialogHeader>
+          <DialogTitle>Delete Project</DialogTitle>
+          <DialogDescription>
+            Are you absolutely sure you want to delete <strong className="text-foreground">{project.name}</strong>? 
+            This action cannot be undone. All logs, incidents, and API keys will be permanently removed.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setShowDeleteDialog(false)} disabled={isDeleting}>
+            Cancel
+          </Button>
+          <Button variant="danger" onClick={handleDeleteProject} disabled={isDeleting} className="bg-danger text-white hover:bg-danger/90">
+            {isDeleting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Trash2 className="h-4 w-4 mr-2" />}
+            Delete Project
+          </Button>
+        </DialogFooter>
+      </Dialog>
     </div>
   )
 }
@@ -340,10 +359,10 @@ function TabButton({ active, onClick, children, icon }: { active: boolean, onCli
   return (
     <button
       onClick={onClick}
-      className={`flex items-center gap-2 px-6 py-3 font-bold uppercase border-2 border-b-0 transition-all duration-200 translate-y-[2px] ${
+      className={`flex items-center gap-2 px-6 py-3 font-medium border border-b-0 transition-all duration-200 translate-y-[1px] rounded-t-md ${
         active 
-          ? "bg-foreground text-background border-foreground shadow-neo-sm relative z-10" 
-          : "bg-surface border-transparent hover:border-border/50 text-muted-foreground hover:text-foreground"
+          ? "bg-surface text-foreground border-border shadow-sm relative z-10" 
+          : "bg-background border-transparent hover:border-border/50 text-muted-foreground hover:text-foreground"
       }`}
     >
       {icon}

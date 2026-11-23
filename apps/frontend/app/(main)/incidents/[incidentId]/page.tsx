@@ -5,14 +5,16 @@ import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import { useAuth } from "@/contexts/auth-context"
 import { useOrg } from "@/contexts/org-context"
+import { useProject } from "@/contexts/project-context"
 import { api } from "@/lib/api-client"
-import { Incident, Project, Anomaly } from "@/types"
+import { Incident, Anomaly } from "@/types"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { 
   ArrowLeft, 
   CheckCircle, 
+  CheckCircle2, 
   Clock, 
   AlertTriangle, 
   Flame, 
@@ -22,7 +24,8 @@ import {
   Sparkles,
   Bot,
   Activity,
-  UserCheck
+  UserCheck,
+  AlertCircle
 } from "lucide-react"
 import ReactMarkdown from "react-markdown"
 
@@ -33,9 +36,8 @@ export default function IncidentDetailPage() {
 
   const { accessToken } = useAuth()
   const { activeOrg } = useOrg()
+  const { activeProject } = useProject()
 
-  const [projects, setProjects] = React.useState<Project[]>([])
-  const [selectedProjectId, setSelectedProjectId] = React.useState<string>("")
   const [incident, setIncident] = React.useState<Incident | null>(null)
   const [anomalies, setAnomalies] = React.useState<Anomaly[]>([])
   
@@ -49,42 +51,21 @@ export default function IncidentDetailPage() {
   const [explanations, setExplanations] = React.useState<Record<string, string>>({})
   const [explaining, setExplaining] = React.useState<Record<string, boolean>>({})
 
-  // Fetch projects first
-  React.useEffect(() => {
-    let isMounted = true
-    const fetchProjects = async () => {
-      if (!activeOrg || !accessToken) return
-      try {
-        const data = await api.projects.list(activeOrg.id)
-        if (isMounted) {
-          setProjects(data || [])
-          if (data && data.length > 0) {
-            setSelectedProjectId(prev => prev || data[0].id)
-          }
-        }
-      } catch (err) {
-        console.error("Failed to load projects", err)
-      }
-    }
-    fetchProjects()
-    return () => { isMounted = false }
-  }, [activeOrg, accessToken])
-
   // Fetch incident and associated anomalies
   const loadIncidentData = React.useCallback(async () => {
-    if (!activeOrg || !accessToken || !selectedProjectId || !incidentId) return
+    if (!activeOrg || !accessToken || !activeProject?.id || !incidentId) return
     setIsLoading(true)
     setError(null)
 
     try {
-      const data = await api.incidents.get(activeOrg.id, selectedProjectId, incidentId)
+      const data = await api.incidents.get(activeOrg.id, activeProject.id, incidentId)
       setIncident(data)
 
       // Fetch anomalies around the incident start time (1 hour window)
       try {
         const fromDate = new Date(new Date(data.startedAt).getTime() - 30 * 60 * 1000).toISOString()
         const toDate = new Date(new Date(data.lastSeenAt).getTime() + 30 * 60 * 1000).toISOString()
-        const anomalyRes = await api.anomalies.list(activeOrg.id, selectedProjectId, {
+        const anomalyRes = await api.anomalies.list(activeOrg.id, activeProject.id, {
           from: fromDate,
           to: toDate,
           limit: 10,
@@ -100,20 +81,20 @@ export default function IncidentDetailPage() {
     } finally {
       setIsLoading(false)
     }
-  }, [activeOrg, accessToken, selectedProjectId, incidentId])
+  }, [activeOrg, accessToken, activeProject?.id, incidentId])
 
   React.useEffect(() => {
-    if (selectedProjectId) {
+    if (activeProject?.id) {
       loadIncidentData()
     }
-  }, [selectedProjectId, loadIncidentData])
+  }, [activeProject?.id, loadIncidentData])
 
   // Incident Actions
   const handleAcknowledge = async () => {
-    if (!activeOrg || !selectedProjectId || !incidentId) return
+    if (!activeOrg || !activeProject?.id || !incidentId) return
     setIsActionLoading(true)
     try {
-      const updated = await api.incidents.acknowledge(activeOrg.id, selectedProjectId, incidentId)
+      const updated = await api.incidents.acknowledge(activeOrg.id, activeProject.id, incidentId)
       setIncident(updated)
       setActionSuccess("Incident acknowledged.")
       setTimeout(() => setActionSuccess(null), 3000)
@@ -125,10 +106,10 @@ export default function IncidentDetailPage() {
   }
 
   const handleResolve = async () => {
-    if (!activeOrg || !selectedProjectId || !incidentId) return
+    if (!activeOrg || !activeProject?.id || !incidentId) return
     setIsActionLoading(true)
     try {
-      const updated = await api.incidents.resolve(activeOrg.id, selectedProjectId, incidentId)
+      const updated = await api.incidents.resolve(activeOrg.id, activeProject.id, incidentId)
       setIncident(updated)
       setActionSuccess("Incident resolved.")
       setTimeout(() => setActionSuccess(null), 3000)
@@ -140,10 +121,10 @@ export default function IncidentDetailPage() {
   }
 
   const handleReopen = async () => {
-    if (!activeOrg || !selectedProjectId || !incidentId) return
+    if (!activeOrg || !activeProject?.id || !incidentId) return
     setIsActionLoading(true)
     try {
-      const updated = await api.incidents.reopen(activeOrg.id, selectedProjectId, incidentId)
+      const updated = await api.incidents.reopen(activeOrg.id, activeProject.id, incidentId)
       setIncident(updated)
       setActionSuccess("Incident reopened.")
       setTimeout(() => setActionSuccess(null), 3000)
@@ -155,12 +136,12 @@ export default function IncidentDetailPage() {
   }
 
   const handleExplain = async (anomalyId: string) => {
-    if (!activeOrg || !selectedProjectId) return
+    if (!activeOrg || !activeProject?.id) return
     if (explanations[anomalyId] || explaining[anomalyId]) return
 
     setExplaining(prev => ({ ...prev, [anomalyId]: true }))
     try {
-      const res = await api.anomalies.getExplanation(activeOrg.id, selectedProjectId, anomalyId)
+      const res = await api.anomalies.getExplanation(activeOrg.id, activeProject.id, anomalyId)
       setExplanations(prev => ({ ...prev, [anomalyId]: res.explanation }))
     } catch (err) {
       console.error("AI explanation error:", err)
@@ -183,35 +164,21 @@ export default function IncidentDetailPage() {
         <Button variant="ghost" onClick={() => router.push("/incidents")} className="font-bold uppercase">
           <ArrowLeft className="h-4 w-4 mr-2" /> Back to Incidents
         </Button>
-        <div className="p-6 bg-danger/10 border-2 border-danger text-danger font-bold uppercase">
-          {error || "Incident not found in the selected project"}
+        <div className="p-6 bg-danger/10 border border-danger text-danger font-medium rounded-md flex items-center gap-2">
+          <AlertCircle className="h-5 w-5 shrink-0" />
+          <span>{error || "Incident not found in the selected project"}</span>
         </div>
-        {projects.length > 1 && (
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-mono uppercase text-muted-foreground">Switch Project:</span>
-            <select
-              className="h-9 border-2 border-border bg-background px-3 font-mono text-xs uppercase"
-              value={selectedProjectId}
-              onChange={(e) => setSelectedProjectId(e.target.value)}
-            >
-              {projects.map(p => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
-          </div>
-        )}
       </div>
     )
   }
 
   const isResolved = incident.status === "RESOLVED"
-  const isAcknowledged = incident.status === "ACKNOWLEDGED"
   const isOpen = incident.status === "OPEN"
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 max-w-6xl">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between border-b-2 border-border pb-4">
+      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between border-b border-border pb-4">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" onClick={() => router.push("/incidents")} className="h-9 w-9">
             <ArrowLeft className="h-5 w-5" />
@@ -219,7 +186,7 @@ export default function IncidentDetailPage() {
           <div>
             <div className="flex items-center gap-3">
               <span className="font-mono text-xs font-bold text-muted-foreground">#{incident.id.slice(0, 8)}</span>
-              <h1 className="text-2xl font-bold uppercase tracking-tight">{incident.title}</h1>
+              <h1 className="text-2xl font-bold tracking-tight">{incident.title}</h1>
               <Badge variant={incident.severity === 'CRITICAL' ? 'danger' : incident.severity === 'HIGH' ? 'warning' : 'secondary'}>
                 {incident.severity}
               </Badge>
@@ -240,7 +207,7 @@ export default function IncidentDetailPage() {
               variant="outline" 
               onClick={handleAcknowledge} 
               disabled={isActionLoading}
-              className="font-bold uppercase shadow-neo-sm"
+              className="font-bold uppercase shadow-sm"
             >
               <UserCheck className="h-4 w-4 mr-2" />
               Acknowledge
@@ -251,7 +218,7 @@ export default function IncidentDetailPage() {
             <Button 
               onClick={handleResolve} 
               disabled={isActionLoading}
-              className="font-bold uppercase shadow-neo-sm bg-success text-white hover:bg-success/90 border-2 border-foreground"
+              className="font-bold uppercase shadow-sm bg-success text-white hover:bg-success/90"
             >
               <CheckCircle className="h-4 w-4 mr-2" />
               Resolve Incident
@@ -263,7 +230,7 @@ export default function IncidentDetailPage() {
               variant="outline" 
               onClick={handleReopen} 
               disabled={isActionLoading}
-              className="font-bold uppercase shadow-neo-sm"
+              className="font-bold uppercase shadow-sm"
             >
               <RotateCcw className="h-4 w-4 mr-2" />
               Reopen
@@ -273,14 +240,14 @@ export default function IncidentDetailPage() {
       </div>
 
       {actionSuccess && (
-        <div className="p-3 bg-success/10 border-2 border-success text-success font-bold uppercase text-xs">
+        <div className="p-3 bg-success/10 border border-success text-success font-medium rounded-md text-xs">
           {actionSuccess}
         </div>
       )}
 
       {/* KPI & Status Overview Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="border-2 border-border shadow-neo-sm">
+        <Card className="border border-border shadow-sm">
           <CardHeader className="pb-1">
             <CardTitle className="text-xs font-mono uppercase text-muted-foreground">Started At</CardTitle>
           </CardHeader>
@@ -291,7 +258,7 @@ export default function IncidentDetailPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-2 border-border shadow-neo-sm">
+        <Card className="border border-border shadow-sm">
           <CardHeader className="pb-1">
             <CardTitle className="text-xs font-mono uppercase text-muted-foreground">Last Seen</CardTitle>
           </CardHeader>
@@ -302,7 +269,7 @@ export default function IncidentDetailPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-2 border-border shadow-neo-sm">
+        <Card className="border border-border shadow-sm">
           <CardHeader className="pb-1">
             <CardTitle className="text-xs font-mono uppercase text-muted-foreground">Anomalies Detected</CardTitle>
           </CardHeader>
@@ -313,7 +280,7 @@ export default function IncidentDetailPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-2 border-border shadow-neo-sm">
+        <Card className="border border-border shadow-sm">
           <CardHeader className="pb-1">
             <CardTitle className="text-xs font-mono uppercase text-muted-foreground">Resolution State</CardTitle>
           </CardHeader>
@@ -330,7 +297,7 @@ export default function IncidentDetailPage() {
       </div>
 
       {/* Incident Description & Investigation Actions */}
-      <div className="bg-surface border-2 border-border p-6 shadow-neo space-y-4">
+      <div className="bg-surface border border-border p-6 shadow-sm rounded-md space-y-4">
         <h3 className="text-lg font-bold uppercase tracking-tight flex items-center gap-2">
           <Flame className="h-5 w-5 text-accent" /> Incident Overview
         </h3>
@@ -367,7 +334,7 @@ export default function IncidentDetailPage() {
         </div>
 
         {anomalies.length === 0 ? (
-          <div className="p-8 text-center bg-surface border-2 border-border shadow-neo-sm font-mono text-sm text-muted-foreground">
+          <div className="p-8 text-center bg-surface border border-border shadow-sm rounded-md font-mono text-sm text-muted-foreground">
             No isolated single-metric anomalies within this window.
           </div>
         ) : (
@@ -375,7 +342,7 @@ export default function IncidentDetailPage() {
             {anomalies.map((anomaly) => {
               const isExpanded = expandedAnomaly === anomaly.anomalyId
               return (
-                <div key={anomaly.anomalyId} className="border-2 border-border bg-background shadow-neo-sm">
+                <div key={anomaly.anomalyId} className="border border-border bg-background shadow-sm rounded-md overflow-hidden">
                   <div 
                     className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer hover:bg-muted/30 transition-colors"
                     onClick={() => setExpandedAnomaly(isExpanded ? null : anomaly.anomalyId)}
@@ -418,7 +385,7 @@ export default function IncidentDetailPage() {
                   </div>
 
                   {isExpanded && (
-                    <div className="p-6 border-t-2 border-border bg-surface space-y-4">
+                    <div className="p-6 border-t border-border bg-surface space-y-4">
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-mono border-b border-border pb-4">
                         <div><span className="text-muted-foreground">Observed:</span> <strong>{anomaly.value.toFixed(2)}</strong></div>
                         <div><span className="text-muted-foreground">Baseline Mean:</span> <strong>{anomaly.baselineMean.toFixed(2)}</strong></div>
@@ -438,14 +405,14 @@ export default function IncidentDetailPage() {
                         )}
 
                         {explanations[anomaly.anomalyId] && !explaining[anomaly.anomalyId] && (
-                          <div className="prose prose-sm prose-invert max-w-none text-foreground font-sans bg-muted/40 p-4 border border-border">
+                          <div className="prose prose-sm prose-invert max-w-none text-foreground font-sans bg-muted/40 p-4 border border-border rounded-md">
                             <ReactMarkdown>{explanations[anomaly.anomalyId]}</ReactMarkdown>
                           </div>
                         )}
 
                         {!explanations[anomaly.anomalyId] && !explaining[anomaly.anomalyId] && (
                           <p className="text-xs font-mono text-muted-foreground">
-                            Click "AI Analysis" to query the AI inference engine for root cause insights.
+                            Click &quot;AI Analysis&quot; to query the AI inference engine for root cause insights.
                           </p>
                         )}
                       </div>

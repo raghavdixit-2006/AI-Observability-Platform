@@ -108,7 +108,8 @@ export interface LogEntry {
   payload?: Record<string, unknown>
 }
 
-export type AlertStatus = "FIRING" | "OK" | "MUTED"
+
+export type AlertStatus = "TRIGGERED" | "RESOLVED" | "SUPPRESSED"
 
 export interface Alert {
   id: string

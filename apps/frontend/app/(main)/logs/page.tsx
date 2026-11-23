@@ -6,11 +6,12 @@ import { LogsSidebar } from "@/components/logs/logs-sidebar"
 import { LogsToolbar } from "@/components/logs/logs-toolbar"
 import { LogsTable } from "@/components/logs/logs-table"
 import { AiLogTester } from "@/components/logs/ai-log-tester"
-import { LogEntry, Project } from "@/types"
+import { LogEntry } from "@/types"
 import { Button } from "@/components/ui/button"
 import { ChevronLeft, ChevronRight, AlertCircle } from "lucide-react"
 import { useAuth } from "@/contexts/auth-context"
 import { useOrg } from "@/contexts/org-context"
+import { useProject } from "@/contexts/project-context"
 import { api } from "@/lib/api-client"
 
 export default function LogsPage() {
@@ -20,10 +21,9 @@ export default function LogsPage() {
 
   const { accessToken } = useAuth()
   const { activeOrg } = useOrg()
+  const { projects, activeProject, setActiveProjectId } = useProject()
 
   // Data state
-  const [projects, setProjects] = React.useState<Project[]>([])
-  const [selectedProjectId, setSelectedProjectId] = React.useState<string>("")
   const [logs, setLogs] = React.useState<LogEntry[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
   const [error, setError] = React.useState<string | null>(null)
@@ -46,43 +46,32 @@ export default function LogsPage() {
     return () => clearTimeout(timer)
   }, [query])
 
-  // Fetch projects on mount
-  React.useEffect(() => {
-    let isMounted = true
-    const fetchProjects = async () => {
-      if (!activeOrg || !accessToken) return
-      try {
-        const data = await api.projects.list(activeOrg.id)
-        if (isMounted) {
-          const list = data || []
-          setProjects(list)
-          if (list.length > 0 && !selectedProjectId) {
-            setSelectedProjectId(list[0].id)
-          } else if (list.length === 0) {
-            setIsLoading(false)
-          }
-        }
-      } catch (err) {
-        console.error("Failed to load projects", err)
-      }
-    }
-    fetchProjects()
-    return () => { isMounted = false }
-  }, [activeOrg, accessToken, selectedProjectId])
-
   // Reset pagination when filters or project changes
-  React.useEffect(() => {
+  const handleFiltersChange = React.useCallback(() => {
     setCursorStack([])
     setCurrentCursor(undefined)
     setNextCursor(null)
-  }, [debouncedQuery, selectedService, selectedLevel, selectedProjectId])
+  }, [])
+
+  // Call reset when dependencies change (without using effect to avoid cascading renders)
+  const prevDepsRef = React.useRef({ debouncedQuery, selectedService, selectedLevel, activeProjectId: activeProject?.id })
+  if (
+    prevDepsRef.current.debouncedQuery !== debouncedQuery ||
+    prevDepsRef.current.selectedService !== selectedService ||
+    prevDepsRef.current.selectedLevel !== selectedLevel ||
+    prevDepsRef.current.activeProjectId !== activeProject?.id
+  ) {
+    prevDepsRef.current = { debouncedQuery, selectedService, selectedLevel, activeProjectId: activeProject?.id }
+    handleFiltersChange()
+  }
 
   // Fetch logs
   React.useEffect(() => {
     let isMounted = true
 
     async function fetchLogs() {
-      if (!activeOrg || !accessToken || !selectedProjectId) {
+      if (!activeOrg || !accessToken || !activeProject?.id) {
+        if (isMounted) setIsLoading(false)
         return
       }
 
@@ -90,7 +79,7 @@ export default function LogsPage() {
       setError(null)
 
       try {
-        const data = await api.logs.query(activeOrg.id, selectedProjectId, {
+        const data = await api.logs.query(activeOrg.id, activeProject.id, {
           search: debouncedQuery || undefined,
           service: selectedService || undefined,
           level: selectedLevel || undefined,
@@ -117,7 +106,7 @@ export default function LogsPage() {
     fetchLogs()
 
     return () => { isMounted = false }
-  }, [debouncedQuery, selectedService, selectedLevel, currentCursor, selectedProjectId, activeOrg, accessToken, initialFrom, initialTo])
+  }, [debouncedQuery, selectedService, selectedLevel, currentCursor, activeProject?.id, activeOrg, accessToken, initialFrom, initialTo])
 
   const handleNextPage = () => {
     if (nextCursor) {
@@ -138,7 +127,7 @@ export default function LogsPage() {
   if (!activeOrg) {
     return (
       <div className="flex-1 flex items-center justify-center p-8 bg-background">
-        <div className="text-center p-6 bg-surface border-2 border-border shadow-neo">
+        <div className="text-center p-6 bg-surface border border-border shadow-md">
           <p className="font-bold uppercase text-muted-foreground">No Organization Selected</p>
         </div>
       </div>
@@ -159,13 +148,13 @@ export default function LogsPage() {
           query={query} 
           setQuery={setQuery} 
           projects={projects}
-          selectedProjectId={selectedProjectId}
-          setSelectedProjectId={setSelectedProjectId}
+          selectedProjectId={activeProject?.id || ""}
+          setSelectedProjectId={setActiveProjectId}
         />
 
         <AiLogTester 
           orgId={activeOrg?.id || ""} 
-          projectId={selectedProjectId} 
+          projectId={activeProject?.id || ""} 
           accessToken={accessToken} 
         />
 
@@ -179,7 +168,7 @@ export default function LogsPage() {
         )}
         
         {error && (
-          <div className="p-3 m-3 bg-danger/10 border-2 border-danger text-danger font-bold uppercase text-xs flex items-center gap-2">
+          <div className="p-3 m-3 bg-danger/10 border border-danger text-danger font-bold uppercase text-xs flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" /> {error}
           </div>
         )}

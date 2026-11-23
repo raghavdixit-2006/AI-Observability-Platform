@@ -4,12 +4,14 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AuthProvider } from "@/contexts/auth-context";
 import { OrgProvider } from "@/contexts/org-context";
+import { ProjectProvider } from "@/contexts/project-context";
+import { ToastProvider } from "@/contexts/toast-context";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Neo-Brutalist Dashboard",
-  description: "Aggressive and technical dashboard UI",
+  title: "AI Observability Platform",
+  description: "Modern SaaS dashboard for application monitoring",
 };
 
 export default function RootLayout({
@@ -28,7 +30,11 @@ export default function RootLayout({
         >
           <AuthProvider>
             <OrgProvider>
-              {children}
+              <ProjectProvider>
+                <ToastProvider>
+                  {children}
+                </ToastProvider>
+              </ProjectProvider>
             </OrgProvider>
           </AuthProvider>
         </ThemeProvider>

@@ -99,7 +99,7 @@ export function LogsTable({
                 {isExpanded && (
                   <tr className="border-b border-border bg-surface">
                     <td colSpan={6} className="p-0">
-                      <div className="p-4 border-l-2 border-l-info m-2 bg-background border border-border rounded">
+                      <div className="p-4 border-l border-l-info m-2 bg-background border border-border rounded">
                         <div className="flex flex-col gap-4">
                           {(log.traceId || log.spanId) && (
                             <div className="flex gap-6 text-xs text-muted-foreground">

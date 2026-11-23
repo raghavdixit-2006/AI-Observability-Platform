@@ -5,7 +5,7 @@ import { ProjectCard } from "@/components/projects/project-card"
 export function ProjectsGrid({ projects }: { projects: Project[] }) {
   if (projects.length === 0) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-surface border-2 border-border p-12 shadow-neo">
+      <div className="flex-1 flex items-center justify-center bg-surface border border-border p-12 shadow-md">
         <div className="text-center space-y-2">
           <p className="text-xl font-bold uppercase">No Projects Configured</p>
           <p className="text-sm text-muted-foreground font-mono">Create a project to get started.</p>

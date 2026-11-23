@@ -3,19 +3,21 @@
 import * as React from "react"
 import { useAuth } from "@/contexts/auth-context"
 import { useOrg } from "@/contexts/org-context"
+import { useProject } from "@/contexts/project-context"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Plus, Trash, Loader2, ShieldAlert, RotateCw, Copy, Check } from "lucide-react"
-import type { Project, ApiKey } from "@/types"
+import { Dialog, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog"
+import type { ApiKey } from "@/types"
 
 export function ApiKeys() {
   const { accessToken } = useAuth()
   const { activeOrg } = useOrg()
-  const [projects, setProjects] = React.useState<Project[]>([])
-  const [selectedProjectId, setSelectedProjectId] = React.useState<string>("")
+  const { activeProject } = useProject()
+  
   const [keys, setKeys] = React.useState<ApiKey[]>([])
-  const [isLoading, setIsLoading] = React.useState(true)
+  const [isLoading, setIsLoading] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   
   const [isCreating, setIsCreating] = React.useState(false)
@@ -24,45 +26,17 @@ export function ApiKeys() {
   const [newKeyName, setNewKeyName] = React.useState("")
   const [newKeyRaw, setNewKeyRaw] = React.useState<string | null>(null)
   const [copied, setCopied] = React.useState(false)
-
-  // Fetch projects on mount
-  React.useEffect(() => {
-    let isMounted = true
-    const fetchProjects = async () => {
-      if (!activeOrg || !accessToken) return
-      try {
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
-        const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/projects`, {
-          headers: { "Authorization": `Bearer ${accessToken}` }
-        })
-        if (!res.ok) throw new Error("Failed to load projects")
-        const raw = await res.json()
-        const data = raw.data || raw
-        if (isMounted) {
-          const projectList = Array.isArray(data) ? data : []
-          setProjects(projectList)
-          if (projectList.length > 0) {
-            setSelectedProjectId(prev => prev || projectList[0].id)
-          } else {
-            setIsLoading(false)
-          }
-        }
-      } catch (err) {
-        if (isMounted && err instanceof Error) setError(err.message)
-      }
-    }
-    
-    setTimeout(() => fetchProjects(), 0)
-    return () => { isMounted = false }
-  }, [activeOrg, accessToken])
+  
+  const [keyToRevoke, setKeyToRevoke] = React.useState<string | null>(null)
+  const [isRevoking, setIsRevoking] = React.useState(false)
 
   // Fetch keys when project changes
   const loadKeys = React.useCallback(async () => {
-    if (!activeOrg || !accessToken || !selectedProjectId) return
+    if (!activeOrg || !accessToken || !activeProject?.id) return
     setIsLoading(true)
     try {
       const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
-      const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/projects/${selectedProjectId}/api-keys`, {
+      const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/projects/${activeProject.id}/api-keys`, {
         headers: { "Authorization": `Bearer ${accessToken}` }
       })
       if (!res.ok) throw new Error("Failed to load API keys")
@@ -74,17 +48,19 @@ export function ApiKeys() {
     } finally {
       setIsLoading(false)
     }
-  }, [activeOrg, accessToken, selectedProjectId])
+  }, [activeOrg, accessToken, activeProject?.id])
 
   React.useEffect(() => {
-    if (selectedProjectId) {
+    if (activeProject?.id) {
       setTimeout(() => loadKeys(), 0)
+    } else {
+      setKeys([])
     }
-  }, [selectedProjectId, loadKeys])
+  }, [activeProject?.id, loadKeys])
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!activeOrg || !accessToken || !selectedProjectId) return
+    if (!activeOrg || !accessToken || !activeProject?.id) return
     
     setIsCreating(true)
     setError(null)
@@ -92,7 +68,7 @@ export function ApiKeys() {
     
     try {
       const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
-      const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/projects/${selectedProjectId}/api-keys`, {
+      const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/projects/${activeProject.id}/api-keys`, {
         method: "POST",
         headers: { 
           "Authorization": `Bearer ${accessToken}`,
@@ -108,7 +84,7 @@ export function ApiKeys() {
       
       const raw = await res.json()
       const data = raw.data || raw
-      setNewKeyRaw(data.rawKey)
+      setNewKeyRaw(data.rawKey || data)
       setNewKeyName("")
       setShowCreateForm(false)
       loadKeys()
@@ -120,14 +96,14 @@ export function ApiKeys() {
   }
 
   const handleRotate = async (apiKeyId: string) => {
-    if (!activeOrg || !accessToken || !selectedProjectId) return
+    if (!activeOrg || !accessToken || !activeProject?.id) return
     if (!confirm("Rotating will immediately invalidate the current key and generate a replacement. Continue?")) return
 
     setRotatingKeyId(apiKeyId)
     setError(null)
     try {
       const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
-      const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/projects/${selectedProjectId}/api-keys/${apiKeyId}/rotate`, {
+      const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/projects/${activeProject.id}/api-keys/${apiKeyId}/rotate`, {
         method: "POST",
         headers: { "Authorization": `Bearer ${accessToken}` }
       })
@@ -139,7 +115,7 @@ export function ApiKeys() {
 
       const raw = await res.json()
       const data = raw.data || raw
-      setNewKeyRaw(data.rawKey)
+      setNewKeyRaw(data.rawKey || data)
       loadKeys()
     } catch (err) {
       if (err instanceof Error) setError(err.message)
@@ -148,13 +124,13 @@ export function ApiKeys() {
     }
   }
 
-  const handleRevoke = async (apiKeyId: string) => {
-    if (!activeOrg || !accessToken || !selectedProjectId) return
-    if (!confirm("Are you sure you want to revoke this API key? This action cannot be undone.")) return
-
+  const handleRevoke = async () => {
+    if (!activeOrg || !accessToken || !activeProject?.id || !keyToRevoke) return
+    
+    setIsRevoking(true)
     try {
       const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1"
-      const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/projects/${selectedProjectId}/api-keys/${apiKeyId}`, {
+      const res = await fetch(`${baseUrl}/organizations/${activeOrg.id}/projects/${activeProject.id}/api-keys/${keyToRevoke}`, {
         method: "DELETE",
         headers: { "Authorization": `Bearer ${accessToken}` }
       })
@@ -165,8 +141,11 @@ export function ApiKeys() {
       }
       
       loadKeys()
+      setKeyToRevoke(null)
     } catch (err) {
       if (err instanceof Error) setError(err.message)
+    } finally {
+      setIsRevoking(false)
     }
   }
 
@@ -180,8 +159,8 @@ export function ApiKeys() {
     return (
       <div className="space-y-6 animate-in fade-in">
         <div>
-          <h2 className="text-2xl font-bold uppercase tracking-tight border-b-2 border-border pb-2">API Keys</h2>
-          <p className="text-muted-foreground font-mono mt-2 text-sm">Please select an organization from the Organizations page.</p>
+          <h2 className="text-xl font-semibold tracking-tight border-b border-border pb-2">API Keys</h2>
+          <p className="text-muted-foreground mt-2 text-sm">Please select an organization from the Organizations page.</p>
         </div>
       </div>
     )
@@ -189,27 +168,16 @@ export function ApiKeys() {
 
   return (
     <div className="space-y-6 animate-in fade-in">
-      <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center border-b-2 border-border pb-2">
+      <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center border-b border-border pb-2">
         <div>
-          <h2 className="text-2xl font-bold uppercase tracking-tight">API Keys</h2>
-          <p className="text-muted-foreground font-mono mt-2 text-sm">Manage programmatic ingestion keys for your projects.</p>
+          <h2 className="text-xl font-semibold tracking-tight">API Keys</h2>
+          <p className="text-muted-foreground mt-2 text-sm">Manage programmatic access and ingestion keys for your projects.</p>
         </div>
         <div className="flex gap-4 items-center w-full sm:w-auto">
-          {projects.length > 0 && (
-            <select 
-              className="flex h-10 w-full sm:w-48 border-2 border-border bg-background px-3 py-2 text-sm font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring uppercase shadow-neo-sm"
-              value={selectedProjectId}
-              onChange={(e) => setSelectedProjectId(e.target.value)}
-            >
-              {projects.map(p => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
-          )}
           <Button 
-            className="font-bold uppercase shadow-neo-sm whitespace-nowrap"
+            className="font-medium shadow-sm whitespace-nowrap"
             onClick={() => setShowCreateForm(!showCreateForm)}
-            disabled={!selectedProjectId}
+            disabled={!activeProject}
             variant={showCreateForm ? "secondary" : "default"}
           >
             {showCreateForm ? "Cancel" : (
@@ -220,22 +188,22 @@ export function ApiKeys() {
       </div>
 
       {error && (
-        <div className="p-4 bg-danger/10 border-2 border-danger text-danger font-bold uppercase text-sm flex items-center gap-2">
+        <div className="p-4 bg-danger/10 border border-danger text-danger font-medium text-sm flex items-center gap-2 rounded-md">
           <ShieldAlert className="h-4 w-4" /> {error}
         </div>
       )}
 
       {newKeyRaw && (
-        <div className="p-6 bg-surface border-2 border-accent shadow-neo animate-in slide-in-from-top-4 space-y-4">
+        <div className="p-6 bg-surface border-2 border-accent shadow-sm rounded-md animate-in slide-in-from-top-4 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-bold uppercase text-foreground">Active Raw API Key Generated</h3>
-            <span className="text-xs font-mono uppercase bg-accent text-accent-foreground px-2 py-0.5 font-bold">Show Once</span>
+            <span className="text-xs font-mono uppercase bg-accent text-accent-foreground px-2 py-0.5 font-bold rounded">Show Once</span>
           </div>
           <p className="text-xs font-mono text-muted-foreground">
             This key will NEVER be shown again. Store it securely in your secrets manager or environment configuration.
           </p>
           <div className="flex gap-2 items-center">
-            <code className="bg-background px-4 py-3 border-2 border-border font-mono text-xs flex-1 break-all select-all font-bold">
+            <code className="bg-background px-4 py-3 border border-border font-mono text-xs flex-1 break-all select-all font-bold rounded-md">
               {newKeyRaw}
             </code>
             <Button onClick={() => copyToClipboard(newKeyRaw)} variant="outline" className="h-[46px] px-4 font-bold uppercase gap-1.5">
@@ -254,13 +222,13 @@ export function ApiKeys() {
       )}
 
       {showCreateForm && (
-        <div className="bg-surface border-2 border-border p-6 shadow-neo animate-in slide-in-from-top-4">
-          <h3 className="font-bold uppercase mb-4 text-sm flex items-center gap-2">
-            Create New Project API Key
+        <div className="bg-surface border border-border p-6 shadow-sm rounded-md animate-in slide-in-from-top-4">
+          <h3 className="font-semibold mb-4 text-sm flex items-center gap-2">
+            Create New API Key
           </h3>
           <form onSubmit={handleCreate} className="flex flex-col sm:flex-row gap-4 items-end">
             <div className="space-y-2 flex-1">
-              <label className="text-xs font-bold uppercase text-muted-foreground">Key Label</label>
+              <label className="text-xs font-medium text-muted-foreground">Key Name</label>
               <Input 
                 value={newKeyName} 
                 onChange={(e) => setNewKeyName(e.target.value)} 
@@ -276,18 +244,14 @@ export function ApiKeys() {
         </div>
       )}
 
-      {projects.length === 0 ? (
-        <div className="p-8 text-center bg-surface border-2 border-border shadow-neo">
-          <p className="text-muted-foreground uppercase font-bold text-sm">No projects found. Create a project first to manage API keys.</p>
-        </div>
-      ) : !selectedProjectId ? (
-        <div className="p-8 text-center bg-surface border-2 border-border shadow-neo">
-          <p className="text-muted-foreground uppercase font-bold text-sm">Select a project to view its API keys.</p>
+      {!activeProject ? (
+        <div className="p-8 text-center bg-surface border border-border shadow-sm rounded-md">
+          <p className="text-muted-foreground font-medium text-sm">Select a project to view its API keys.</p>
         </div>
       ) : (
-        <div className="bg-surface border-2 border-border shadow-neo overflow-x-auto">
+        <div className="bg-surface border border-border shadow-sm overflow-x-auto rounded-md">
           <table className="w-full text-left text-sm">
-            <thead className="border-b-2 border-border bg-muted/50 uppercase font-bold text-muted-foreground">
+            <thead className="border-b border-border bg-muted/50 font-medium text-muted-foreground">
               <tr>
                 <th className="px-6 py-4">Name</th>
                 <th className="px-6 py-4">Key Prefix</th>
@@ -297,23 +261,23 @@ export function ApiKeys() {
                 <th className="px-6 py-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="font-mono text-xs">
+            <tbody className="text-xs">
               {isLoading ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center text-muted-foreground font-bold uppercase animate-pulse">
+                  <td colSpan={6} className="px-6 py-8 text-center text-muted-foreground font-medium animate-pulse">
                     Loading keys...
                   </td>
                 </tr>
               ) : keys.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center text-muted-foreground font-bold uppercase">
+                  <td colSpan={6} className="px-6 py-8 text-center text-muted-foreground font-medium">
                     No active API keys found for this project.
                   </td>
                 </tr>
               ) : (
                 keys.map((key, i) => (
-                  <tr key={key.id} className={`border-border hover:bg-muted/30 transition-colors ${i !== keys.length - 1 ? 'border-b-2' : ''}`}>
-                    <td className="px-6 py-4 font-bold text-foreground text-sm">{key.name}</td>
+                  <tr key={key.id} className={`border-border hover:bg-muted/30 transition-colors ${i !== keys.length - 1 ? 'border-b' : ''}`}>
+                    <td className="px-6 py-4 font-medium text-foreground text-sm">{key.name}</td>
                     <td className="px-6 py-4">
                       <Badge variant="secondary" className="px-2 font-mono bg-background text-xs border border-border">{key.prefix}••••••••</Badge>
                     </td>
@@ -343,7 +307,7 @@ export function ApiKeys() {
                             size="sm" 
                             className="h-8 px-2 text-danger hover:bg-danger/10 hover:text-danger border-danger/30" 
                             title="Revoke Key"
-                            onClick={() => handleRevoke(key.id)}
+                            onClick={() => setKeyToRevoke(key.id)}
                           >
                             <Trash className="h-3.5 w-3.5" />
                           </Button>
@@ -357,6 +321,24 @@ export function ApiKeys() {
           </table>
         </div>
       )}
+
+      <Dialog open={!!keyToRevoke} onOpenChange={(open) => !open && setKeyToRevoke(null)}>
+        <DialogHeader>
+          <DialogTitle>Revoke API Key</DialogTitle>
+          <DialogDescription>
+            Are you sure you want to revoke this API key? Any applications currently using it will immediately lose access. This action cannot be undone.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setKeyToRevoke(null)} disabled={isRevoking}>
+            Cancel
+          </Button>
+          <Button variant="danger" onClick={handleRevoke} disabled={isRevoking} className="bg-danger text-white hover:bg-danger/90">
+            {isRevoking ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Trash className="h-4 w-4 mr-2" />}
+            Revoke Key
+          </Button>
+        </DialogFooter>
+      </Dialog>
     </div>
   )
 }
