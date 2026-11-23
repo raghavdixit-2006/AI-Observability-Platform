@@ -12,8 +12,9 @@ The objective of this dataset is to train and evaluate a supervised machine lear
 ## Dataset Provenance & Nature
 
 - **Origin**: Curated supervised benchmark dataset designed specifically for microservice log classification and semantic error boundary testing.
-- **Nature**: Curated/synthetic domain examples rather than directly scraped raw production telemetry.
-- **Design Focus**: Includes concise failure strings (e.g., `deadlock`, `connection refused`), realistic microservice failure statements, and challenging adversarial non-error statements containing error-associated keywords (e.g., `Error rate returned to baseline`, `Failure count remains at zero`, `Crash recovery completed successfully`).
+- **Nature**: Curated domain examples rather than directly scraped raw production telemetry.
+- **Design Focus**: Concise failure strings (e.g., `deadlock`, `connection refused`), realistic microservice failure statements, and challenging adversarial non-error statements that contain error-associated keywords (e.g., `Error rate returned to baseline`, `Failure count remains at zero`, `Rate limits were not exceeded during the sale`).
+- **Balance**: Exactly balanced at the row level and at the unique-message level (618 `ERROR` / 618 `NON_ERROR`).
 
 ---
 
@@ -58,50 +59,63 @@ Logs indicating normal operations, successful transactions, state transitions, o
 
 ## Dataset Statistics
 
-### 1. Source Dataset (`dataset/ml/processed/error_classification.csv`)
-* **Total Records**: 105
+### Primary Dataset (`dataset/ml/processed/error_classification.csv`)
+
+* **Total Records**: 1,236
 * **Total Columns**: 2 (`message`, `label`)
 * **Missing Values**: 0 (0% missing in both `message` and `label`)
 * **Exact Duplicate Rows**: 0
-* **Unique Message Texts**: 105
+* **Unique Message Texts**: 1,236 (one row per unique message)
 * **Conflicting Duplicate Messages**: 0 (no message is assigned multiple labels)
 * **Class Distribution**:
-  * `ERROR`: 73 records (69.52%)
-  * `NON_ERROR`: 32 records (30.48%)
+  * `ERROR`: 618 records (50.00%)
+  * `NON_ERROR`: 618 records (50.00%)
 * **Character Length**:
   * Minimum: 8 characters (`deadlock`)
-  * Maximum: 63 characters (`Database connectivity was unavailable during request processing`)
-  * Mean: 30.25 characters
-  * Median: 27.00 characters
+  * Maximum: 74 characters
+  * Mean: 37.26 characters
+  * Median: 37.00 characters
 
-### 2. Cleaned Dataset (`ml/log-classifier/data/processed/error_classification_clean.csv`)
-* **Total Records**: 105
-* **Cleaning Actions**: Whitespace trimmed; 0 invalid labels; 0 blank messages removed; 0 duplicates removed.
-* **Class Distribution**: Identical to source (73 `ERROR`, 32 `NON_ERROR`).
+### Cleaning & Curation Actions
 
-### 3. Stratified Partitions (80% Train / 20% Test, `random_state=42`)
-* **Training Split (`train.csv`)**: 84 records (80.0%)
-  * `ERROR`: 58 records (69.05%)
-  * `NON_ERROR`: 26 records (30.95%)
-* **Testing Split (`test.csv`)**: 21 records (20.0%)
-  * `ERROR`: 15 records (71.43%)
-  * `NON_ERROR`: 6 records (28.57%)
+Relative to the earlier 1,476-row revision of this file:
+
+| Action | Count |
+|---|---|
+| Exact duplicate rows removed (identical message text) | 549 |
+| Non-statement fragments removed (`MySQL/database connectivity`, `HTTP 5xx situations`) | 2 |
+| Labels corrected from `ERROR` to `NON_ERROR` (benign/expected events: cache miss, idle timeout, user-cancelled query, admin-killed query, user-aborted OAuth flow, deprecation warning) | 6 |
+| New unique curated examples added | 311 (181 `ERROR`, 130 `NON_ERROR`) |
+| Final rows / unique messages | 1,236 / 1,236 |
+
+Duplicate rows were removed because they over-weight a small set of messages and can place identical text on both sides of a train/test split. The added examples cover failure and recovery modes that were previously missing: Kafka/streaming, RabbitMQ, gRPC, DNS, TLS/certificates, disk and inode exhaustion, Kubernetes lifecycle, serialization/schema faults, replication and locking, Elasticsearch, third-party email/SMS/push/carrier integrations, scheduling locks, resource exhaustion, and structured log lines with severity prefixes (`ERROR:`, `FATAL:`, `INFO:`, `DEBUG:`).
+
+### Stratified Partitions (80% Train / 20% Test, `random_state=42`)
+
+* **Training Split (`train.csv`)**: 988 records (80.0%)
+  * `ERROR`: 494 records (50.0%)
+  * `NON_ERROR`: 494 records (50.0%)
+* **Testing Split (`test.csv`)**: 248 records (20.0%)
+  * `ERROR`: 124 records (50.0%)
+  * `NON_ERROR`: 124 records (50.0%)
 
 ---
 
 ## Data Pipeline Flow
 
 ```text
-dataset/ml/processed/error_classification.csv (105 rows)
+dataset/ml/processed/error_classification.csv (1,236 rows, 1:1 classes)
   │
   ├──> Validation & Cleaning (ce1_analysis.py)
   │     ├── Whitespace normalization
   │     ├── Validation: label in {'ERROR', 'NON_ERROR'}
   │     └── Duplicate / conflict check
   │
-  ├──> Clean Dataset: ml/log-classifier/data/processed/error_classification_clean.csv (105 rows)
-  │     ├── Stratified Train Set: train.csv (84 rows)
-  │     └── Stratified Test Set : test.csv  (21 rows)
+  ├──> Clean Dataset: ml/log-classifier/data/processed/error_classification_clean.csv (1,236 rows)
+  │     ├── Stratified Train Set: train.csv (988 rows)
+  │     └── Stratified Test Set : test.csv  (248 rows)
   │
   └──> Model Training (train.py) -> models/error_classifier.joblib
 ```
+
+> **Evaluation note**: the 80/20 split above is a random split. Because many messages share lexical templates, a random split can place near-duplicate sentences on both sides and overstate generalisation. `train.py` therefore also reports a group-aware cross-validation score (messages grouped by lexical template) as the honest estimate. See `MODEL.md`.

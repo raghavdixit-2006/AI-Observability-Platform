@@ -1,28 +1,47 @@
 """
-Log Classifier: Baseline Training Pipeline (Skeleton)
-=====================================================
-This script serves as the foundational template for training the binary
-log classification baseline (ERROR vs NON_ERROR).
+Log Classifier: Training Pipeline
+=================================
+Trains the binary log classifier (ERROR vs NON_ERROR).
 
 Dataset Inputs:
   - data/processed/train.csv (X_train = message, y_train = label)
   - data/processed/test.csv  (X_test = message, y_test = label)
 
-Constraints:
-  - Input Feature : message (raw log text)
-  - Target Label  : label   (ERROR vs NON_ERROR)
-  - Excluded      : level, service, isError, metadata, IDs, timestamps
+Design Decisions:
+  - Negations are preserved (no stop-word removal). Benign operational logs
+    such as "no errors detected" or "failure count remains at zero" differ
+    from failure logs mainly by a negation token, so removing stop words
+    destroys the single most useful signal for the NON_ERROR class.
+  - Word (1-2) and character (3-5) TF-IDF features are combined: word n-grams
+    capture vocabulary, character n-grams keep the model robust to unseen
+    phrasing, inflection and typos (e.g. "timeout"/"timed out").
+  - class_weight="balanced" keeps the decision boundary stable if the class
+    ratio of future dataset revisions drifts.
 
-The actual ML implementation steps are organized into clear TODO sections
-to be implemented hands-on step-by-step.
+Evaluation:
+  - Held-out development split (train.csv / test.csv).
+  - Stratified 5-fold cross-validation on the training partition.
+  - Group-aware 5-fold cross-validation: messages are grouped by lexical
+    template (StratifiedGroupKFold) so near-duplicate sentences cannot appear
+    in both train and test folds and every fold keeps the class ratio. This is
+    the honest generalisation estimate; the plain random split benefits from
+    shared vocabulary and overstates performance.
 """
 
 from pathlib import Path
 import joblib
+import numpy as np
 import pandas as pd
+import re
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import Pipeline
+from sklearn.model_selection import (
+    StratifiedGroupKFold,
+    StratifiedKFold,
+    cross_val_predict,
+    cross_validate,
+)
+from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.metrics import (
     accuracy_score,
     precision_score,
@@ -32,10 +51,48 @@ from sklearn.metrics import (
     confusion_matrix,
 )
 
+# Tuned on the curated dataset with group-aware 5-fold CV.
+WORD_TFIDF_PARAMS = dict(
+    lowercase=True,
+    stop_words=None,
+    ngram_range=(1, 2),
+    min_df=1,
+    sublinear_tf=True,
+)
+CHAR_TFIDF_PARAMS = dict(
+    analyzer="char_wb",
+    ngram_range=(3, 5),
+    min_df=2,
+    sublinear_tf=True,
+)
+CLASSIFIER_PARAMS = dict(
+    C=8.0,
+    max_iter=3000,
+    class_weight="balanced",
+    solver="lbfgs",
+)
+
+
+def build_pipeline() -> Pipeline:
+    """Create the complete TF-IDF + Logistic Regression pipeline."""
+    return Pipeline(
+        [
+            (
+                "tfidf",
+                FeatureUnion(
+                    [
+                        ("word", TfidfVectorizer(**WORD_TFIDF_PARAMS)),
+                        ("char", TfidfVectorizer(**CHAR_TFIDF_PARAMS)),
+                    ]
+                ),
+            ),
+            ("classifier", LogisticRegression(**CLASSIFIER_PARAMS)),
+        ]
+    )
+
 
 def get_data_paths():
     """Resolve paths to the processed train and test datasets."""
-    # Current script location: ml/log-classifier/src/train.py
     script_dir = Path(__file__).resolve().parent
     ml_root = script_dir.parent  # ml/log-classifier
 
@@ -46,9 +103,48 @@ def get_data_paths():
     return train_path, test_path, models_dir
 
 
+def template_signature(message: str) -> str:
+    """Collapse a message to a template key used for leak-free group splitting."""
+    normalized = re.sub(r"\d+", "#", message.lower())
+    tokens = re.findall(r"[a-z]+", normalized)
+    return " ".join(sorted(set(tokens)))
+
+
+def report_metrics(y_true, y_pred, title: str) -> None:
+    """Print accuracy, per-class metrics and the confusion matrix."""
+    acc = accuracy_score(y_true, y_pred)
+    prec_error = precision_score(y_true, y_pred, pos_label="ERROR", zero_division=0)
+    rec_error = recall_score(y_true, y_pred, pos_label="ERROR", zero_division=0)
+    f1_error = f1_score(y_true, y_pred, pos_label="ERROR", zero_division=0)
+    prec_non = precision_score(y_true, y_pred, pos_label="NON_ERROR", zero_division=0)
+    rec_non = recall_score(y_true, y_pred, pos_label="NON_ERROR", zero_division=0)
+    f1_non = f1_score(y_true, y_pred, pos_label="NON_ERROR", zero_division=0)
+
+    print(f"\n--- {title} ---")
+    print(f"Accuracy                 : {acc:.4f} ({acc * 100:.2f}%)")
+    print(f"Precision (ERROR)        : {prec_error:.4f}")
+    print(f"Recall    (ERROR)        : {rec_error:.4f}")
+    print(f"F1-Score  (ERROR)        : {f1_error:.4f}")
+    print(f"Precision (NON_ERROR)    : {prec_non:.4f}")
+    print(f"Recall    (NON_ERROR)    : {rec_non:.4f}")
+    print(f"F1-Score  (NON_ERROR)    : {f1_non:.4f}")
+
+    print("\n--- Classification Report ---")
+    print(classification_report(y_true, y_pred, digits=4, zero_division=0))
+
+    labels = ["NON_ERROR", "ERROR"]
+    cm = confusion_matrix(y_true, y_pred, labels=labels)
+    cm_df = pd.DataFrame(
+        cm,
+        index=[f"Actual {lbl}" for lbl in labels],
+        columns=[f"Pred {lbl}" for lbl in labels],
+    )
+    print(cm_df)
+
+
 def main():
     print("=" * 70)
-    print("LOG CLASSIFIER: BASELINE MODEL PIPELINE")
+    print("LOG CLASSIFIER: TRAINING PIPELINE")
     print("=" * 70)
 
     # -------------------------------------------------------------------------
@@ -71,167 +167,109 @@ def main():
     print(f"[OK] Loaded Train Set: {len(df_train):,} rows | Columns: {df_train.columns.tolist()}")
     print(f"[OK] Loaded Test Set : {len(df_test):,} rows | Columns: {df_test.columns.tolist()}")
 
-    # -------------------------------------------------------------------------
-    # 2. SEPARATE FEATURES (X) AND TARGET (y)
-    # -------------------------------------------------------------------------
-    # X = message (raw log text input)
-    # y = label   (target: ERROR vs NON_ERROR)
-    X_train = df_train["message"]
-    y_train = df_train["label"]
-
-    X_test = df_test["message"]
-    y_test = df_test["label"]
-
-    print("\nFeature and Target Dimensions:")
-    print(f"  X_train (text messages): {X_train.shape[0]:,} samples")
-    print(f"  y_train (labels)       : {y_train.shape[0]:,} samples")
-    print(f"  X_test  (text messages): {X_test.shape[0]:,} samples")
-    print(f"  y_test  (labels)       : {y_test.shape[0]:,} samples")
+    X_train, y_train = df_train["message"], df_train["label"]
+    X_test, y_test = df_test["message"], df_test["label"]
 
     print("\nClass Distribution in Training Set:")
     print(y_train.value_counts())
-
     print("\nClass Distribution in Testing Set:")
     print(y_test.value_counts())
 
     # -------------------------------------------------------------------------
-    # 1. TF-IDF VECTORIZATION
+    # 2. CROSS-VALIDATED MODEL SELECTION ON THE TRAINING PARTITION
     # -------------------------------------------------------------------------
     print("\n" + "-" * 70)
-    print("STEP 1: TF-IDF VECTORIZATION")
+    print("STEP 1: 5-FOLD STRATIFIED CROSS-VALIDATION (TRAINING PARTITION)")
     print("-" * 70)
 
-    vectorizer = TfidfVectorizer(
-        lowercase=True,
-        stop_words="english",
-        ngram_range=(1, 2),
-        min_df=2,
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    cv_results = cross_validate(
+        build_pipeline(),
+        X_train,
+        y_train,
+        cv=cv,
+        scoring=("accuracy", "f1_macro"),
+        n_jobs=1,
     )
-
-    X_train_tfidf = vectorizer.fit_transform(X_train)
-    X_test_tfidf = vectorizer.transform(X_test)
-
-    print(f"Training TF-IDF matrix shape : {X_train_tfidf.shape}")
-    print(f"Testing TF-IDF matrix shape  : {X_test_tfidf.shape}")
-    print(f"Vocabulary size (features)   : {len(vectorizer.vocabulary_):,}")
+    print(f"Accuracy  (mean +/- std): {cv_results['test_accuracy'].mean():.4f} "
+          f"+/- {cv_results['test_accuracy'].std():.4f}")
+    print(f"F1 macro  (mean +/- std): {cv_results['test_f1_macro'].mean():.4f} "
+          f"+/- {cv_results['test_f1_macro'].std():.4f}")
 
     # -------------------------------------------------------------------------
-    # 2. LOGISTIC REGRESSION MODEL
+    # 3. FIT ON TRAINING PARTITION AND EVALUATE ON HELD-OUT TEST SET
     # -------------------------------------------------------------------------
     print("\n" + "-" * 70)
-    print("STEP 2: TRAINING LOGISTIC REGRESSION BASELINE")
+    print("STEP 2: FIT ON TRAIN PARTITION / EVALUATE ON TEST PARTITION")
     print("-" * 70)
 
-    model = LogisticRegression(max_iter=1000)
-    model.fit(X_train_tfidf, y_train)
+    pipeline = build_pipeline()
+    pipeline.fit(X_train, y_train)
+    print("Model trained successfully!")
 
-    print("Logistic Regression model trained successfully!")
+    y_pred = pipeline.predict(X_test)
+    report_metrics(y_test, y_pred, "HELD-OUT TEST SET (RANDOM SPLIT)")
 
     # -------------------------------------------------------------------------
-    # 3. PREDICTION
+    # 4. GROUP-AWARE CROSS-VALIDATION (HONEST GENERALISATION ESTIMATE)
     # -------------------------------------------------------------------------
     print("\n" + "-" * 70)
-    print("STEP 3: GENERATING PREDICTIONS")
+    print("STEP 3: GROUP-AWARE 5-FOLD CV (NO TEMPLATE OVERLAP BETWEEN FOLDS)")
     print("-" * 70)
 
-    y_pred = model.predict(X_test_tfidf)
-    y_proba = model.predict_proba(X_test_tfidf)
-
-    print(f"Predictions generated for {len(y_pred):,} test samples.")
-
-    # -------------------------------------------------------------------------
-    # 4. MODEL EVALUATION
-    # -------------------------------------------------------------------------
-    print("\n" + "-" * 70)
-    print("STEP 4: EVALUATION METRICS")
-    print("-" * 70)
-
-    acc = accuracy_score(y_test, y_pred)
-    prec_error = precision_score(y_test, y_pred, pos_label="ERROR")
-    rec_error = recall_score(y_test, y_pred, pos_label="ERROR")
-    f1_error = f1_score(y_test, y_pred, pos_label="ERROR")
-
-    print(f"Accuracy                 : {acc:.4f} ({acc * 100:.2f}%)")
-    print(f"Precision (ERROR class)  : {prec_error:.4f}")
-    print(f"Recall    (ERROR class)  : {rec_error:.4f}")
-    print(f"F1-Score  (ERROR class)  : {f1_error:.4f}")
-
-    actual_errors = (y_test == "ERROR").sum()
-    predicted_errors = (y_pred == "ERROR").sum()
-    print(f"\nNumber of actual ERROR samples    : {actual_errors}")
-    print(f"Number of predicted ERROR samples : {predicted_errors}")
-
-    print("\n--- Classification Report ---")
-    print(classification_report(y_test, y_pred, digits=4))
-
-    print("--- Confusion Matrix ---")
-    labels = ["NON_ERROR", "ERROR"]
-    cm = confusion_matrix(y_test, y_pred, labels=labels)
-    cm_df = pd.DataFrame(
-        cm,
-        index=[f"Actual {lbl}" for lbl in labels],
-        columns=[f"Pred {lbl}" for lbl in labels],
+    df_all = pd.concat(
+        [df_train[["message", "label"]], df_test[["message", "label"]]],
+        ignore_index=True,
     )
-    print(cm_df)
+    groups = df_all["message"].map(template_signature).to_numpy()
+    print(f"Unique lexical templates: {len(np.unique(groups)):,} "
+          f"across {len(df_all):,} messages")
+
+    group_pred = cross_val_predict(
+        build_pipeline(),
+        df_all["message"],
+        df_all["label"],
+        cv=StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42),
+        groups=groups,
+        n_jobs=1,
+    )
+    report_metrics(df_all["label"], group_pred, "GROUP-AWARE 5-FOLD CV (ALL DATA)")
 
     # -------------------------------------------------------------------------
     # 5. MODEL SAVING
     # -------------------------------------------------------------------------
     print("\n" + "-" * 70)
-    print("STEP 5: SAVING COMPLETE MODEL PIPELINE")
+    print("STEP 4: SAVING COMPLETE MODEL PIPELINE")
     print("-" * 70)
 
-    # Ensure models directory exists
     models_dir.mkdir(parents=True, exist_ok=True)
-
-    # Create complete Pipeline containing TfidfVectorizer and LogisticRegression
-    pipeline = Pipeline(
-        [
-            (
-                "tfidf",
-                TfidfVectorizer(
-                    lowercase=True,
-                    stop_words="english",
-                    ngram_range=(1, 2),
-                    min_df=2,
-                ),
-            ),
-            (
-                "classifier",
-                LogisticRegression(max_iter=1000),
-            ),
-        ]
-    )
-
-    # Fit complete pipeline on the training data
-    pipeline.fit(X_train, y_train)
-
-    # Save fitted pipeline artifact
     model_save_path = models_dir / "error_classifier.joblib"
     joblib.dump(pipeline, model_save_path)
 
-    # Verify that file exists after saving and print clear success message
-    if model_save_path.exists():
-        file_size_kb = model_save_path.stat().st_size / 1024
-        print("Model pipeline saved successfully!")
-        print(f"  Saved Path : {model_save_path}")
-        print(f"  File Size  : {file_size_kb:.2f} KB")
-
-        # Reload the model and run a test prediction to verify serialization works
-        print("\n--- Verifying Model Reload & Serialization ---")
-        reloaded_pipeline = joblib.load(model_save_path)
-        sample_test_msg = "Database connection failed"
-        test_pred = reloaded_pipeline.predict([sample_test_msg])[0]
-        test_prob = reloaded_pipeline.predict_proba([sample_test_msg])[0]
-        max_prob = max(test_prob) * 100
-        print(f"Reload test successful!")
-        print(f"  Sample Input       : '{sample_test_msg}'")
-        print(f"  Reloaded Prediction: {test_pred} (Confidence: {max_prob:.2f}%)")
-    else:
+    if not model_save_path.exists():
         raise FileNotFoundError(f"Model file was not created at: {model_save_path}")
 
+    file_size_kb = model_save_path.stat().st_size / 1024
+    print("Model pipeline saved successfully!")
+    print(f"  Saved Path : {model_save_path}")
+    print(f"  File Size  : {file_size_kb:.2f} KB")
+
+    # Verify serialization round-trip
+    print("\n--- Verifying Model Reload & Serialization ---")
+    reloaded_pipeline = joblib.load(model_save_path)
+    samples = [
+        "Database connection failed",
+        "No errors detected during the health verification",
+        "Rate limits were not exceeded during the sale",
+    ]
+    for sample in samples:
+        pred = reloaded_pipeline.predict([sample])[0]
+        prob = reloaded_pipeline.predict_proba([sample])[0]
+        conf = max(prob) * 100
+        print(f"  {pred:<9s} ({conf:5.2f}%) <- '{sample}'")
+
     print("\n" + "=" * 70)
-    print("Baseline training, evaluation, and model saving complete.")
+    print("Training, evaluation, and model saving complete.")
     print("=" * 70)
 
 

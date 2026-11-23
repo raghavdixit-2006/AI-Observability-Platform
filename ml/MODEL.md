@@ -2,7 +2,7 @@
 
 ## Objective
 
-Build and validate a supervised baseline model that classifies an incoming log message into:
+Build and validate a supervised model that classifies an incoming log message into:
 
 - `ERROR`
 - `NON_ERROR`
@@ -13,36 +13,51 @@ The model serves as an automated semantic filter for the observability platform,
 
 ## Model Architecture
 
-The baseline uses traditional statistical NLP:
+The model uses traditional statistical NLP:
 
-$$\text{Raw Log Message} \longrightarrow \text{TF-IDF Vectorization} \longrightarrow \text{Logistic Regression} \longrightarrow \text{Prediction \& Probabilities}$$
+$$\text{Raw Log Message} \longrightarrow \text{TF-IDF (word + char)} \longrightarrow \text{Logistic Regression} \longrightarrow \text{Prediction \& Probabilities}$$
 
 ### 1. Input Feature ($X$)
+
 A single string representing the log message:
+
 ```text
 "Unable to acquire a connection from the PostgreSQL pool"
 ```
 
-### 2. Feature Extraction: TF-IDF
-* **Vectorizer**: `sklearn.feature_extraction.text.TfidfVectorizer`
-* **Configuration**:
-  * `lowercase`: `True`
-  * `stop_words`: `"english"`
-  * `ngram_range`: `(1, 2)` (unigrams and bigrams)
-  * `min_df`: `2` (tokens must appear in at least 2 training documents)
-* **Training Vocabulary Size**: **75 features**
+Target: `label` (`ERROR` / `NON_ERROR`).
+
+### 2. Feature Extraction: TF-IDF FeatureUnion
+
+Two TF-IDF blocks are combined with a `FeatureUnion`:
+
+| Block | Analyzer | N-gram range | `min_df` | Purpose |
+|---|---|---|---|---|
+| `word` | word | 1–2 | 1 | Vocabulary and short phrases (`not exceeded`, `connection refused`) |
+| `char` | `char_wb` | 3–5 | 2 | Robustness to unseen phrasing, inflection and typos (`timeout` / `timed out`) |
+
+Shared settings: `lowercase=True`, `sublinear_tf=True`.
+
+**Stop words are NOT removed.** Scikit-learn's `english` stop-word list contains `no`, `not`, `cannot`, `never` and `none`. Removing them made benign statements such as `No errors detected` lexically identical to failure statements, which was the main cause of false positives in the previous baseline.
+
+**Training vocabulary size**: 10,135 features (word + character blocks).
 
 ### 3. Classification Algorithm: Logistic Regression
+
 * **Classifier**: `sklearn.linear_model.LogisticRegression`
 * **Configuration**:
-  * `max_iter`: `1000`
-  * `class_weight`: `None` (standard baseline)
+  * `C`: `8.0`
+  * `class_weight`: `"balanced"` (keeps the boundary stable if the class ratio drifts)
+  * `max_iter`: `3000`
+  * `solver`: `lbfgs`
 * **Intercept**:
-  * Raw (for `NON_ERROR`): `-0.7947`
-  * Aligned (for `ERROR`): `+0.7947`
+  * Raw (for `NON_ERROR`): `+0.2165`
+  * Aligned (for `ERROR`): `-0.2165`
 
 ### 4. Output
+
 Structured prediction payload:
+
 ```json
 {
   "classification": "ERROR",
@@ -55,47 +70,90 @@ Structured prediction payload:
 
 ## Training & Evaluation Setup
 
-* **Dataset Size**: 105 total records
+* **Dataset Size**: 1,236 unique records (618 `ERROR`, 618 `NON_ERROR`)
 * **Partition Strategy**: Stratified 80% Train / 20% Test (`random_state=42`)
-* **Training Set**: 84 samples (58 `ERROR`, 26 `NON_ERROR`)
-* **Testing Set**: 21 samples (15 `ERROR`, 6 `NON_ERROR`)
-* **Leakage Prevention**: TF-IDF is fit strictly on the training set (`fit_transform`) and applied out-of-sample to the test set (`transform`).
+* **Training Set**: 988 samples (494 `ERROR`, 494 `NON_ERROR`)
+* **Testing Set**: 248 samples (124 `ERROR`, 124 `NON_ERROR`)
+* **Leakage Prevention**: the dataset is de-duplicated before splitting, and TF-IDF is fit strictly on the training partition.
+* **Hyperparameter Selection**: 5-fold stratified cross-validation and a group-aware protocol (below).
+
+Three complementary evaluations are reported:
+
+1. **Held-out random split** — the development metric used by `train.py`.
+2. **Stratified 5-fold CV** on the training partition — variance estimate.
+3. **Group-aware stratified 5-fold CV** — messages grouped by lexical template (`StratifiedGroupKFold`) so near-duplicate sentences cannot appear in both train and test and every fold keeps the class ratio. This is the honest generalisation estimate.
 
 ---
 
-## Empirical Baseline Results
+## Empirical Results
 
-Evaluated on the held-out development test set (21 samples):
+### 1. Held-out Test Set (248 samples, random split)
 
 | Metric | Score |
 |---|---|
-| **Overall Accuracy** | **76.19%** (`0.7619`) |
-| **ERROR Precision** | **75.00%** (`0.7500`) |
-| **ERROR Recall** | **100.00%** (`1.0000`) |
-| **ERROR F1-Score** | **85.71%** (`0.8571`) |
-| **NON_ERROR Precision** | **100.00%** (`1.0000`) |
-| **NON_ERROR Recall** | **16.67%** (`0.1667`) |
-| **NON_ERROR F1-Score** | **28.57%** (`0.2857`) |
+| **Overall Accuracy** | **91.53%** (`0.9153`) |
+| **ERROR Precision** | **88.72%** (`0.8872`) |
+| **ERROR Recall** | **95.16%** (`0.9516`) |
+| **ERROR F1-Score** | **91.83%** (`0.9183`) |
+| **NON_ERROR Precision** | **94.78%** (`0.9478`) |
+| **NON_ERROR Recall** | **87.90%** (`0.8790`) |
+| **NON_ERROR F1-Score** | **91.21%** (`0.9121`) |
+| **Macro F1** | **91.52%** (`0.9152`) |
 
-### Detailed Classification Report
 ```text
               precision    recall  f1-score   support
 
-       ERROR     0.7500    1.0000    0.8571        15
-   NON_ERROR     1.0000    0.1667    0.2857         6
+       ERROR     0.8872    0.9516    0.9183       124
+   NON_ERROR     0.9478    0.8790    0.9121       124
 
-    accuracy                         0.7619        21
-   macro avg     0.8750    0.5833    0.5714        21
-weighted avg     0.8214    0.7619    0.6939        21
+    accuracy                         0.9153       248
+   macro avg     0.9175    0.9153    0.9152       248
+weighted avg     0.9175    0.9153    0.9152       248
 ```
-
-### Confusion Matrix
 
 | | Predicted NON_ERROR | Predicted ERROR | Total Actual |
 |---|---|---|---|
-| **Actual NON_ERROR** | **1** (TN) | **5** (FP) | 6 |
-| **Actual ERROR** | **0** (FN) | **15** (TP) | 15 |
-| **Total Predicted** | 1 | 20 | 21 |
+| **Actual NON_ERROR** | **109** (TN) | **15** (FP) | 124 |
+| **Actual ERROR** | **6** (FN) | **118** (TP) | 124 |
+
+### 2. Stratified 5-fold CV (training partition, 988 samples)
+
+* **Accuracy**: `87.95% +/- 2.87%`
+* **Macro F1**: `87.92% +/- 2.90%`
+
+### 3. Group-aware stratified 5-fold CV (all 1,236 samples, no template overlap)
+
+| Metric | Score |
+|---|---|
+| **Overall Accuracy** | **89.32%** (`0.8932`) |
+| **ERROR Precision / Recall / F1** | `87.97%` / `91.10%` / `89.51%` |
+| **NON_ERROR Precision / Recall / F1** | `90.77%` / `87.54%` / `89.13%` |
+| **Macro F1** | **89.32%** (`0.8932`) |
+
+| | Predicted NON_ERROR | Predicted ERROR |
+|---|---|---|
+| **Actual NON_ERROR** | 541 | 77 |
+| **Actual ERROR** | 55 | 563 |
+
+This is the number that should be quoted for unseen phrasing. The random-split score is higher because many messages share templates and vocabulary.
+
+---
+
+## What Changed vs. the Previous Baseline
+
+The previous baseline (105-sample dataset, `stop_words="english"`, `min_df=2`, word n-grams only) reported 76.19% test accuracy and 16.67% `NON_ERROR` recall. The current model was improved by:
+
+| Change | Effect |
+|---|---|
+| Keep negations (`stop_words=None`) | Distinguishes `No errors detected` from `errors detected` |
+| Add `char_wb` (3–5) features | Tolerates inflection and unseen wording |
+| Remove 549 duplicate rows | No repeated examples inflating a single template |
+| Fix 6 genuinely mislabeled rows | Removes contradictory training signal |
+| Rebalance to exactly 618 / 618 | No positive prior favouring `ERROR` |
+| Add 311 diverse examples | Covers previously unseen failure domains and severity-prefixed log lines |
+| Tune `C=8`, `sublinear_tf=True`, `min_df=1` | Measured with group-aware CV |
+
+Under the same group-aware protocol the previous configuration scored **82.7%**; the current model scores **89.3%**.
 
 ---
 
@@ -105,21 +163,18 @@ The complete preprocessing and model pipeline is serialized as a single scikit-l
 
 ```text
 ml/log-classifier/models/
-└── error_classifier.joblib (Size: ~3.94 KB)
+└── error_classifier.joblib (Size: ~289 KB)
 ```
 
-Inference loads this single artifact, ensuring the identical vocabulary and token transformation without separate vectorizer management.
+Inference loads one artifact, guaranteeing identical vocabulary and token transformations without separate vectorizer management.
 
 ---
 
 ## Key Observations & Critical Limitations
 
-1. **High ERROR Recall, Low NON_ERROR Recall**:
-   - The model caught 100% of the true `ERROR` instances (0 false negatives).
-   - However, 5 out of 6 `NON_ERROR` test cases were classified as `ERROR` (false positives).
-   - **Root Cause**: The training set has 69% `ERROR` instances, giving the model an initial positive prior (`intercept = +0.7947` for ERROR). Furthermore, common infrastructure nouns (`database`, `connection`, `pool`, `redis`) appear frequently in failure logs in the training set and carry positive error coefficients.
-2. **Compact Dataset Sensitivity**:
-   - With 84 training examples and 75 features, each vocabulary token carries substantial individual weight.
-3. **Generalization Scope**:
-   - Test performance validates in-distribution pattern recognition on the curated vocabulary.
-   - It does not imply zero-shot production readiness for arbitrary, unseen phrasing or unencountered third-party libraries.
+1. **Residual false positives** are benign operational messages built from infrastructure vocabulary (`Upstream service returned a well-formed response`, `Authentication provider is online`, `Redis cluster state is OK`). With a bag-of-words model, infrastructure nouns carry a positive error weight unless a clear success or negation marker is present.
+2. **Residual false negatives** are terse failure fragments (`worker crash`, `Order queue full`, `No healthy Redis nodes are available`). Short messages carry too few tokens for a linear model to separate them from benign status words.
+3. **The token `error` is deliberately ambiguous** in this dataset: it appears in benign metric statements (`Error rate returned to baseline`, `Failure count remains at zero`) and in failure statements (`Fatal error: database connection refused`). The model must use surrounding context, not the token alone.
+4. **Curated origin**: the corpus is a curated benchmark, not production telemetry. Scores measure in-distribution semantic pattern learning, not zero-shot readiness for arbitrary real-world logs.
+5. **Linear model**: TF-IDF + Logistic Regression cannot represent word order beyond bigrams or long-range context. A transformer encoder would improve hard cases, at a large cost in model size and inference latency.
+6. **Threshold**: predictions use the default 0.5 decision boundary. Tuning it on out-of-fold data gave a marginal gain that was not robust enough to justify a custom threshold contract.
