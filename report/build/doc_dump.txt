@@ -1,0 +1,383 @@
+2|Title Text|None|16.0|True|None|None|PROJECT REPORT
+3|Title Text|None|None|None|None|None|On
+4|Title Text|None|15.0|True|None|None|AI-POWERED OBSERVABILITY PLATFORM
+5|Title Text|None|15.0|True|None|None|WITH MACHINE-LEARNING-BASED LOG CLASSIFICATION
+7|Title Text|None|None|None|None|None|Submitted in partial fulfilment of the requirement for the Course
+8|Title Text|None|None|True|None|None|Artificial Intelligence and Machine Learning (24CSE0316)
+9|Title Text|None|None|None|None|None|of
+10|Title Text|None|None|True|None|None|COMPUTER SCIENCE AND ENGINEERING
+11|Title Text|None|None|None|None|None|B.E. Batch-2024
+12|Title Text|None|None|None|None|None|In
+13|Title Text|None|None|None|None|None|June–December 2026
+16|Title Text|None|None|True|None|None|DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING
+17|Title Text|None|None|True|None|None|CHITKARA UNIVERSITY
+18|Title Text|None|None|True|None|None|PUNJAB
+19|Annexure Label|None|None|None|None|None|(Annexure C)
+20|Main Heading|None|None|None|None|None|CERTIFICATE
+21|Body Text|None|None|None|None|None|This is to certify that the project entitled “AI-Powered Observability Platform with Machine-Learning-Based Log Classifi
+23|Signature|None|None|None|None|None|Sign. of Project Guide: ______________________
+24|Signature|None|None|True|None|None|[Name of Project Guide]
+25|Signature|None|None|None|None|None|(Designation & Department)
+26|Annexure Label|None|None|None|None|None|(Annexure D)
+27|Main Heading|None|None|None|None|None|CANDIDATE’S DECLARATION
+28|Body Text|None|None|None|None|None|We, [Names and Roll Numbers of the Students], B.E.-2024 of Chitkara University, Punjab, hereby declare that the AIML Pro
+31|Signature|None|None|None|None|None|Place: [City]
+32|Signature|None|None|None|None|None|Date: [DD/MM/2026]
+33|Annexure Label|None|None|None|None|None|(Annexure E)
+34|Main Heading|None|None|None|None|None|ACKNOWLEDGEMENT
+35|Body Text|None|None|None|None|None|It is our pleasure to be indebted to the people who directly or indirectly contributed to the development of this work a
+36|Body Text|None|None|None|None|None|We express our sincere gratitude to Chitkara University for providing us the opportunity to undertake the AIML project a
+37|Body Text|None|None|None|None|None|We are thankful to [Project Guide Name] for the support, cooperation and motivation provided throughout the project, and
+38|Body Text|None|None|None|None|None|We also extend our sincere appreciation to the faculty members of the Department of Computer Science and Engineering for
+39|Body Text|None|None|None|None|None|Finally, we would like to thank our parents for their moral support and our friends with whom we shared our day-to-day e
+41|Title Text Left|None|None|None|None|None|[Name of Student 1] — [Roll No.]
+42|Title Text Left|None|None|None|None|None|[Name of Student 2] — [Roll No.]
+43|Title Text Left|None|None|None|None|None|[Name of Student 3] — [Roll No.]
+44|Title Text Left|None|None|None|None|None|[Name of Student 4] — [Roll No.]
+45|Main Heading|None|None|None|None|None|TABLE OF CONTENTS
+46|TOC Entry|None|None|True|None|None|Certificate	2
+47|TOC Entry|None|None|True|None|None|Candidate’s Declaration	3
+48|TOC Entry|None|None|True|None|None|Acknowledgement	4
+49|TOC Entry|None|None|True|None|None|1.  Introduction	7
+50|TOC Entry|None|None|False|None|None|1.1  Background	7
+51|TOC Entry|None|None|False|None|None|1.2  Problem Statement	7
+52|TOC Entry|None|None|False|None|None|1.3  Objectives of the Project	8
+53|TOC Entry|None|None|True|None|None|2.  Software and Hardware Requirements	9
+54|TOC Entry|None|None|False|None|None|2.1  Requirements Analysis and Feasibility	9
+55|TOC Entry|None|None|False|None|None|2.2  Hardware Requirements	10
+56|TOC Entry|None|None|False|None|None|2.3  Software Requirements	10
+57|TOC Entry|None|None|False|None|None|2.4  Programming and Working Environment	11
+58|TOC Entry|None|None|True|None|None|3.  Dataset Description and Preprocessing	12
+59|TOC Entry|None|None|False|None|None|3.1  Dataset Source and Description	12
+60|TOC Entry|None|None|False|None|None|3.2  Dataset Schema and Target Variable	12
+61|TOC Entry|None|None|False|None|None|3.3  Data Cleaning and Preprocessing	13
+62|TOC Entry|None|None|False|None|None|3.4  Class Distribution	14
+63|TOC Entry|None|None|False|None|None|3.5  Exploratory Data Analysis	15
+64|TOC Entry|None|None|False|None|None|3.6  Train–Test Partitioning	17
+65|TOC Entry|None|None|False|None|None|3.7  Preprocessing Pipeline Summary	18
+66|TOC Entry|None|None|True|None|None|4.  Methodology and Algorithm Implementation	19
+67|TOC Entry|None|None|False|None|None|4.1  Proposed Methodology	19
+68|TOC Entry|None|None|False|None|None|4.2  Selection of the AI/ML Algorithm	19
+69|TOC Entry|None|None|False|None|None|4.3  Feature Engineering with TF-IDF	20
+70|TOC Entry|None|None|False|None|None|4.4  Logistic Regression Classifier	21
+71|TOC Entry|None|None|False|None|None|4.5  Evaluation Protocol	22
+72|TOC Entry|None|None|False|None|None|4.6  System Architecture	23
+73|TOC Entry|None|None|False|None|None|4.7  GUI Design	25
+74|TOC Entry|None|None|True|None|None|5.  Code Implementation	28
+75|TOC Entry|None|None|False|None|None|5.1  Project Structure	28
+76|TOC Entry|None|None|False|None|None|5.2  Dataset Preparation	28
+77|TOC Entry|None|None|False|None|None|5.3  Feature Extraction and Model Pipeline	29
+78|TOC Entry|None|None|False|None|None|5.4  Model Training and Evaluation	30
+79|TOC Entry|None|None|False|None|None|5.5  Model Serialisation	30
+80|TOC Entry|None|None|False|None|None|5.6  Inference API	31
+81|TOC Entry|None|None|False|None|None|5.7  Backend Integration	32
+82|TOC Entry|None|None|False|None|None|5.8  Project Screenshots	33
+83|TOC Entry|None|None|True|None|None|6.  Testing and Results	34
+84|TOC Entry|None|None|False|None|None|6.1  Testing Strategy	34
+85|TOC Entry|None|None|False|None|None|6.2  Performance Metrics	35
+86|TOC Entry|None|None|False|None|None|6.3  Held-Out Test Results	35
+87|TOC Entry|None|None|False|None|None|6.4  Cross-Validation Results	37
+88|TOC Entry|None|None|False|None|None|6.5  Model Progression and Ablation	39
+89|TOC Entry|None|None|False|None|None|6.6  Error Analysis	39
+90|TOC Entry|None|None|False|None|None|6.7  Threshold and Confidence Analysis	41
+91|TOC Entry|None|None|False|None|None|6.8  Observations	42
+92|TOC Entry|None|None|False|None|None|6.9  Threats to Validity	43
+93|TOC Entry|None|None|True|None|None|7.  Conclusion and Future Scope	44
+94|TOC Entry|None|None|False|None|None|7.1  Conclusion	44
+95|TOC Entry|None|None|False|None|None|7.2  Limitations	44
+96|TOC Entry|None|None|False|None|None|7.3  Future Scope	45
+97|TOC Entry|None|None|True|None|None|8.  Appendix and References	46
+98|TOC Entry|None|None|False|None|None|8.1  References	46
+99|TOC Entry|None|None|False|None|None|8.2  Appendix A — Complete Training Source Code	47
+100|TOC Entry|None|None|False|None|None|8.3  Appendix B — Complete Inference Service Source Code	52
+101|TOC Entry|None|None|False|None|None|8.4  Appendix C — Dataset Samples	54
+102|Chapter Label|None|None|None|None|None|CHAPTER 1
+103|Chapter Title|None|None|None|None|None|INTRODUCTION
+104|Section Heading|None|None|None|None|None|1.1 Background
+105|Body Text|None|None|None|None|None|Modern software systems are rarely single programs running on a single machine. A typical production application is a co
+106|Body Text|None|None|None|None|None|Observability is the discipline of inferring the internal state of a system from its external outputs. Site Reliability 
+107|Body Text|None|None|None|None|None|The rise of machine learning for text has changed what is practical in this space. Techniques that were once confined to
+108|Body Text|None|None|None|None|None|This report documents the design, implementation and evaluation of that classifier, and its integration into a broader o
+109|Section Heading|None|None|None|None|None|1.2 Problem Statement
+110|Body Text|None|None|None|None|LEFT (0)|Operational logs are unstructured, inconsistent and noisy. The conventional way to identify failures is to inspect the s
+111|Body Text|None|None|None|None|None|The problem addressed by this project is therefore stated as follows: given a single raw log message m, learn a function
+112|Body Text|None|None|None|None|None|A second, practical problem motivates the work. The platform that hosts this classifier already ingests, normalises and 
+113|Section Heading|None|None|None|None|None|1.3 Objectives of the Project
+114|Body Text|None|None|None|None|None|The objectives of the project are:
+115|Body Text|None|None|None|None|None|To construct a balanced, de-duplicated and documented dataset of log messages labelled as ERROR or NON_ERROR.
+116|Body Text|None|None|None|None|None|To perform data cleaning, validation and exploratory analysis that establish the quality and limitations of the dataset.
+117|Body Text|None|None|None|None|None|To engineer sparse text features that combine word-level and character-level TF-IDF representations.
+118|Body Text|None|None|None|None|None|To train and tune a Logistic Regression classifier using a leakage-aware evaluation protocol.
+119|Body Text|None|None|None|None|None|To evaluate the model with accuracy, precision, recall, F1-score, ROC-AUC, confusion matrices and group-aware cross-vali
+120|Body Text|None|None|None|None|None|To package the model as an authenticated inference microservice and integrate it with the platform backend and dashboard
+121|Body Text|None|None|None|None|None|To analyse the model’s errors honestly and document its limitations and future scope.
+122|Chapter Label|None|None|None|None|None|CHAPTER 2
+123|Chapter Title|None|None|None|None|None|SOFTWARE AND HARDWARE REQUIREMENTS
+124|Section Heading|None|None|None|None|None|2.1 Requirements Analysis and Feasibility
+125|Body Text|None|None|None|None|None|The requirements were derived from the operational problem rather than from the availability of tools. The functional re
+126|Body Text|None|None|True|None|None|FR1 — Ingestion: accept log messages from services through an authenticated HTTP interface.
+127|Body Text|None|None|True|None|None|FR2 — Normalisation: trim whitespace, reject empty messages and enforce a maximum message length.
+128|Body Text|None|None|True|None|None|FR3 — Classification: assign every accepted message to ERROR or NON_ERROR.
+129|Body Text|None|None|True|None|None|FR4 — Confidence: return the probability associated with the predicted class.
+130|Body Text|None|None|True|None|None|FR5 — Health reporting: expose a public health endpoint that reports model identity and version.
+131|Body Text|None|None|True|None|None|FR6 — Integration: be callable by the platform backend and surfaced in the web dashboard.
+132|Body Text|None|None|True|None|None|FR7 — Internal authentication: accept prediction requests only from the backend, using a shared internal token.
+133|Body Text|None|None|None|None|None|The non-functional requirements are: sub-second inference latency on commodity CPUs (NFR1); deterministic output for ide
+134|Body Text|None|None|None|None|None|A feasibility study was carried out along four dimensions. Technical feasibility is high because the chosen model is a l
+135|Section Heading|None|None|None|None|None|2.2 Hardware Requirements
+136|Table Caption|None|None|None|None|None|Table 2.1: Hardware requirements
+138|Body Text|None|None|None|None|None|The training workload is deliberately CPU-only. The complete dataset occupies less than one megabyte, the serialised mod
+139|Section Heading|None|None|None|None|None|2.3 Software Requirements
+140|Table Caption|None|None|None|None|None|Table 2.2: Software requirements
+142|Body Text|None|None|None|None|None|All services are orchestrated with a single Docker Compose file. The machine-learning service, backend, Redis and Kafka 
+143|Section Heading|None|None|None|None|None|2.4 Programming and Working Environment
+144|Table Caption|None|None|None|None|None|Table 2.3: Languages, libraries and tools
+146|Body Text|None|None|None|None|None|The working environment consists of Visual Studio Code with the Python, ESLint and Docker extensions, a Python virtual e
+147|Body Text|None|None|None|None|None|Reproducibility is enforced by three conventions: a fixed random seed of 42 for every split and cross-validation fold, p
+148|Chapter Label|None|None|None|None|None|CHAPTER 3
+149|Chapter Title|None|None|None|None|None|DATASET DESCRIPTION AND PREPROCESSING
+150|Section Heading|None|None|None|None|None|3.1 Dataset Source and Description
+151|Body Text|None|None|None|None|LEFT (0)|The dataset used in this project is a curated supervised benchmark of microservice log messages, stored at dataset/ml/pr
+152|Body Text|None|None|None|None|LEFT (0)|The corpus was designed around the decision boundary that makes the problem interesting. It contains concise failure fra
+153|Body Text|None|None|None|None|None|The final dataset contains 1,236 records. Every record is a unique message, the two classes are exactly balanced, and th
+154|Section Heading|None|None|None|None|None|3.2 Dataset Schema and Target Variable
+155|Table Caption|None|None|None|None|None|Table 3.1: Dataset schema
+157|Table Caption|None|None|None|None|None|Table 3.2: Representative records
+159|Body Text|Courier New|11.0|None|None|LEFT (0)|ERROR denotes a runtime failure, exception, crash, timeout, unavailable dependency or rejected transaction. NON_ERROR de
+160|Section Heading|None|None|None|None|None|3.3 Data Cleaning and Preprocessing
+161|Body Text|None|None|None|None|LEFT (0)|Cleaning was performed by ml/log-classifier/src/ce1_analysis.py, which validates the corpus and writes the cleaned datas
+162|Table Caption|None|None|None|None|None|Table 3.3: Cleaning actions relative to the earlier 1,476-row revision
+164|Body Text|None|None|None|None|None|The resulting dataset has zero missing values in both columns, zero exact duplicates, zero conflicting messages and 1,23
+165|Body Text|None|None|None|None|LEFT (0)|Two decisions deserve emphasis. First, duplicates were removed before the train–test split, not after, because de-duplic
+166|Section Heading|None|None|None|None|None|3.4 Class Distribution
+167|Table Caption|None|None|None|None|None|Table 3.4: Class distribution in the cleaned dataset
+169|Body Text|None|None|None|None|None|The dataset is exactly balanced at the row level and at the unique-message level. This removes the class-prior problem t
+171|Figure Caption|None|None|None|None|None|Figure 3.1: Class balance in the curated dataset (618 ERROR, 618 NON_ERROR).
+172|Body Text|None|None|None|None|None|The balance has an important consequence for interpretation. Accuracy is a meaningful headline metric here because a tri
+173|Body Text|None|None|None|None|None|A second consequence concerns label quality. Because the corpus is balanced by construction, any systematic mislabelling
+174|Section Heading|None|None|None|None|None|3.5 Exploratory Data Analysis
+175|Body Text|None|None|None|None|None|Exploratory analysis was performed before modelling to establish whether simple surface statistics could separate the cl
+176|Table Caption|None|None|None|None|None|Table 3.5: Message length statistics (characters)
+179|Figure Caption|None|None|None|None|None|Figure 3.2: Distribution of message length across the corpus.
+181|Figure Caption|None|None|None|None|None|Figure 3.3: Message length by class.
+182|Body Text|None|None|None|None|None|The length distributions overlap substantially. Error messages are, on average, three and a half characters longer, whic
+183|Body Text|None|None|None|None|None|The presence of very short messages is also notable. deadlock is eight characters long and carries no context beyond the
+185|Figure Caption|None|None|None|None|None|Figure 3.4: Most frequent words by class.
+187|Figure Caption|None|None|None|None|None|Figure 3.5: Highest-weight TF-IDF features in the corpus.
+188|Body Text|None|None|None|None|LEFT (0)|The vocabulary analysis confirms that the classes are separable but not trivially so. Failure messages are dominated by 
+189|Body Text|None|None|None|None|LEFT (0)|This finding drove two design decisions described in Chapter 4: stop words are not removed, because the standard English
+190|Section Heading|None|None|None|None|None|3.6 Train–Test Partitioning
+191|Table Caption|None|None|None|None|None|Table 3.6: Stratified 80/20 partition
+193|Body Text|None|None|None|None|None|The split is stratified by label and uses random_state=42. Stratification guarantees that both partitions preserve the 5
+194|Section Heading|None|None|None|None|None|3.7 Preprocessing Pipeline Summary
+195|Body Text|None|None|None|None|None|The complete preprocessing path from raw corpus to model-ready input is summarised below.
+196|Body Text|None|None|True|None|LEFT (0)|Load the raw corpus from dataset/ml/processed/error_classification.csv.
+197|Body Text|None|None|True|None|None|Validate every row: the label must be one of ERROR or NON_ERROR; the message must be a non-empty string after trimming.
+198|Body Text|None|None|True|None|None|Normalise whitespace by collapsing repeated spaces and removing leading and trailing spaces.
+199|Body Text|None|None|True|None|None|De-duplicate exact message texts and reject any message that carries two different labels.
+200|Body Text|None|None|True|None|LEFT (0)|Persist the cleaned corpus to data/processed/error_classification_clean.csv.
+201|Body Text|None|None|True|None|None|Partition the cleaned corpus into stratified 80/20 training and test sets with a fixed seed.
+202|Body Text|None|None|True|None|None|Fit the TF-IDF vectorisers on the training messages only.
+203|Body Text|None|None|True|None|None|Transform the test messages with the fitted vectorisers.
+204|Body Text|None|None|True|None|None|Train the Logistic Regression classifier on the transformed training matrix.
+205|Body Text|None|None|True|None|None|Serialise the fitted vectorisers and classifier as one pipeline object.
+206|Body Text|None|None|None|None|None|Three preprocessing choices are worth recording because they are departures from common defaults. First, no stemming or 
+207|Chapter Label|None|None|None|None|None|CHAPTER 4
+208|Chapter Title|None|None|None|None|None|METHODOLOGY AND ALGORITHM IMPLEMENTATION
+209|Section Heading|None|None|None|None|None|4.1 Proposed Methodology
+210|Body Text|None|None|None|None|None|The project follows a supervised text-classification methodology with five phases. The first phase prepares the corpus, 
+212|Figure Caption|None|None|None|None|None|Figure 4.1: End-to-end classification workflow, from raw log message to structured prediction.
+213|Body Text|None|None|None|None|None|The workflow is intentionally linear at inference time. A message is validated, transformed by the fitted vectorisers, s
+214|Body Text|None|None|None|None|None|Training is separated from inference by a serialised artefact. The artefact contains the two vectorisers and the classif
+215|Section Heading|None|None|None|None|None|4.2 Selection of the AI/ML Algorithm
+216|Body Text|None|None|None|None|None|Five candidate algorithms were considered. All are supervised classifiers that accept sparse feature vectors and are ava
+217|Table Caption|None|None|None|None|None|Table 4.1: Comparison of candidate algorithms
+219|Body Text|None|None|None|None|None|Logistic Regression was selected for four reasons. First, text classification with TF-IDF features is close to linearly 
+220|Body Text|None|None|None|None|None|The choice is not a claim that Logistic Regression is the best possible model. A transformer encoder would capture word 
+221|Section Heading|None|None|None|None|None|4.3 Feature Engineering with TF-IDF
+222|Body Text|None|None|None|None|None|Term Frequency–Inverse Document Frequency (TF-IDF) converts a message into a sparse vector whose entries weight each n-g
+223|Equation|None|None|None|None|None|tf(t, d) = 1 + log(count(t, d))
+224|Body Text|None|None|None|None|None|which is the sublinear variant: a term that occurs ten times is not weighted ten times as heavily as a term that occurs 
+225|Equation|None|None|None|None|None|idf(t) = log((1 + N) / (1 + df(t))) + 1
+226|Body Text|None|None|None|None|None|where N is the number of training messages and df(t) is the number of messages containing t. The weight is the product o
+227|Body Text|None|None|None|None|None|Two vectorisers are combined with a scikit-learn FeatureUnion.
+228|Table Caption|None|None|None|None|None|Table 4.2: TF-IDF configuration
+230|Body Text|None|None|None|None|LEFT (0)|Both blocks use lowercase=True and sublinear_tf=True. The word block keeps every term that appears at least once, becaus
+231|Body Text|None|None|None|None|LEFT (0)|The character block is the main defence against vocabulary mismatch. In a production stream, the same failure may be wri
+232|Section Heading|None|None|None|None|None|4.4 Logistic Regression Classifier
+233|Body Text|None|None|None|None|None|Logistic Regression models the log-odds of the positive class as a linear function of the feature vector:
+234|Equation|None|None|None|None|None|log(p / (1 − p)) = wTx + b
+235|Body Text|None|None|None|None|None|so the predicted probability that a message belongs to ERROR is
+236|Equation|None|None|None|None|None|p(ERROR | x) = 1 / (1 + exp(−(wTx + b)))
+237|Body Text|None|None|None|None|None|The parameters w and b are estimated by minimising the L2-regularised negative log-likelihood:
+238|Equation|None|None|None|None|None|J(w, b) = −(1/n) Σ [yi log pi + (1 − yi) log(1 − pi)] + (1 / (2C)) ||w||2
+239|Body Text|None|None|None|None|LEFT (0)|The regularisation strength is controlled by C, the inverse of the penalty coefficient. A small C shrinks the weights ag
+240|Body Text|None|None|None|None|LEFT (0)|The class weight is set to balanced, which re-weights the loss by the inverse class frequency. With the current 50/50 co
+241|Body Text|None|None|None|None|LEFT (0)|Because the model is linear, each feature has a single coefficient that can be read as evidence for or against failure. 
+242|Section Heading|None|None|None|None|None|4.5 Evaluation Protocol
+243|Body Text|None|None|None|None|None|Three complementary protocols are reported, because a single number would hide the effect of template overlap.
+244|Body Text|None|None|True|None|None|Held-out test set. The model is fitted on the 988 training messages and evaluated once on the 248 test messages. This is
+245|Body Text|None|None|True|None|None|Stratified 5-fold cross-validation. The training partition is split into five folds that preserve the class ratio; the m
+246|Body Text|None|None|True|None|None|Group-aware stratified 5-fold cross-validation. Messages are grouped by a lexical template signature, computed by lower-
+247|Body Text|None|None|None|None|None|The metrics are defined as follows, with ERROR treated as the positive class:
+248|Body Text|None|None|None|None|None|Accuracy = (TP + TN) / (TP + TN + FP + FN)
+249|Body Text|None|None|None|None|None|Precision = TP / (TP + FP)
+250|Body Text|None|None|None|None|None|Recall = TP / (TP + FN)
+251|Body Text|None|None|None|None|None|F1 = 2 × Precision × Recall / (Precision + Recall)
+252|Body Text|None|None|None|None|None|Recall receives particular attention. In an observability context, a false negative is a failure that the platform did n
+253|Section Heading|None|None|None|None|None|4.6 System Architecture
+254|Body Text|None|None|None|None|None|The classifier is one component of a larger observability platform. The platform ingests logs from services, normalises 
+256|Figure Caption|None|None|None|None|None|Figure 4.2: High-level architecture of the observability platform.
+257|Table Caption|None|None|None|None|None|Table 4.3: System components
+259|Body Text|None|None|None|None|LEFT (0)|A prediction request follows a fixed path. The browser calls the backend at POST /api/v1/organizations/:orgId/projects/:
+260|Body Text|None|None|None|None|None|Two properties of this design matter for the report. First, the ML service is not exposed to the host or to the public i
+261|Section Heading|None|None|None|None|None|4.7 GUI Design
+262|Body Text|None|None|None|None|None|The dashboard is a dark, high-contrast interface built with Next.js, React and Tailwind CSS. It is organised around a pe
+263|Figure Caption|None|None|None|None|None|Figure 4.3: Organisations page, showing organisation cards and the create action.
+264|Body Text|None|None|None|None|None|The Organisations page is the entry point after login. Each card represents a tenant, shows its slug and provides an exp
+265|Figure Caption|None|None|None|None|None|Figure 4.4: Projects catalog inside an organisation.
+266|Body Text|None|None|None|None|None|The Projects catalog lists the projects that belong to the selected organisation. Each card shows the project name, slug
+267|Figure Caption|None|None|None|None|None|Figure 4.5: System overview dashboard with live operational metrics.
+268|Body Text|None|None|None|None|None|The Dashboard presents four headline metrics (total logs, errors, active incidents and error rate), a log-volume chart, 
+269|Figure Caption|None|None|None|None|None|Figure 4.6: Incidents page with status filters.
+270|Body Text|None|None|None|None|None|The Incidents page groups operational events by status: all, open, acknowledged and resolved. The filter row is persiste
+271|Body Text|None|None|None|None|None|The interface follows three design rules that are worth stating because they affect how the model output is consumed. Fi
+272|Chapter Label|None|None|None|None|None|CHAPTER 5
+273|Chapter Title|None|None|None|None|None|CODE IMPLEMENTATION
+274|Section Heading|None|None|None|None|None|5.1 Project Structure
+275|Body Text|None|None|None|None|None|The machine-learning component is self-contained inside the repository and follows the same separation of concerns as th
+277|Body Text|None|None|None|None|LEFT (0)|The separation is deliberate. ce1_analysis.py owns the data contract and can be re-run whenever the corpus changes. trai
+278|Section Heading|None|None|None|None|None|5.2 Dataset Preparation
+279|Body Text|None|None|None|None|LEFT (0)|The preparation script validates the corpus, removes duplicates and conflicts, computes the summary statistics used in C
+280|Body Text|None|None|None|None|None|Two implementation details are worth noting. The script normalises whitespace before duplicate detection, so two rows th
+281|Section Heading|None|None|None|None|None|5.3 Feature Extraction and Model Pipeline
+282|Body Text|None|None|None|None|None|The complete feature and model definition is expressed as one scikit-learn Pipeline. This guarantees that the same trans
+284|Body Text|None|None|None|None|None|The FeatureUnion concatenates the output of the two vectorisers horizontally. If the word block produces p features and 
+285|Body Text|None|None|None|None|None|The code is deliberately declarative. Hyperparameters are named constants rather than literals buried in a function call
+286|Body Text|None|None|None|None|LEFT (0)|The stop_words=None setting is the single most consequential line in the configuration. Scikit-learn’s English stop-word
+287|Section Heading|None|None|None|None|None|5.4 Model Training and Evaluation
+288|Body Text|None|None|None|None|None|Training is a short, deterministic sequence: load the partitions, run cross-validation on the training partition, fit on
+290|Body Text|Courier New|11.0|None|None|LEFT (0)|report_metrics() prints accuracy, per-class precision, recall and F1, the full classification_report, and a labelled con
+291|Body Text|None|None|None|None|LEFT (0)|The group key is produced by template_signature(), which lower-cases the message, replaces every digit with #, extracts 
+292|Body Text|None|None|None|None|None|The script also performs a serialisation round-trip check. It reloads the saved artefact and scores three hand-written m
+293|Section Heading|None|None|None|None|None|5.5 Model Serialisation
+294|Body Text|None|None|None|None|LEFT (0)|The fitted pipeline is persisted with joblib to models/error_classifier.joblib, a single file of approximately 289 KB th
+296|Body Text|None|None|None|None|None|A joblib artefact is safe here because it is produced and consumed by the same trusted codebase. It would not be safe to
+297|Section Heading|None|None|None|None|None|5.6 Inference API
+298|Body Text|None|None|None|None|LEFT (0)|The model is served by a FastAPI application with two endpoints. GET /health is public and reports the service status, t
+299|Body Text|None|None|None|None|None|The service is intentionally minimal. It performs no database access, no logging of message content beyond the request r
+300|Body Text|None|None|None|None|LEFT (0)|Authentication is fail-closed. If ML_SERVICE_SECRET is missing or blank at startup in production, the application raises
+302|Table Caption|None|None|None|None|None|Table 5.1: Prediction request and response
+304|Table Caption|None|None|None|None|None|Table 5.2: Error responses
+306|Body Text|None|None|None|None|None|A representative exchange is:
+308|Section Heading|None|None|None|None|None|5.7 Backend Integration
+309|Body Text|None|None|None|None|None|The backend exposes the classifier through a project-scoped route:
+311|Body Text|None|None|None|None|None|The request passes through three guards before it reaches the prediction service. The JWT guard authenticates the sessio
+313|Body Text|None|None|None|None|LEFT (0)|Failures are mapped rather than leaked. A timeout becomes 503 ML prediction service timed out; a non-200 response from t
+314|Body Text|None|None|None|None|None|This placement is an architectural choice, not an implementation accident. Keeping the classifier behind the backend mea
+315|Section Heading|None|None|None|None|None|5.8 Project Screenshots
+316|Figure Caption|None|None|None|None|None|Figure 5.1: AI Log Classifier panel on the Logs page, showing an ERROR prediction with its confidence.
+317|Body Text|None|None|None|None|None|The classifier panel is embedded in the Logs page, directly above the log table. It accepts a message, offers two sample
+318|Chapter Label|None|None|None|None|None|CHAPTER 6
+319|Chapter Title|None|None|None|None|None|TESTING AND RESULTS
+320|Section Heading|None|None|None|None|None|6.1 Testing Strategy
+321|Body Text|None|None|None|None|None|Testing was performed at four levels. Each level targets a different failure mode, and no level is treated as a substitu
+322|Body Text|None|None|True|None|None|Unit tests (ML service). Ten tests exercise the inference API directly with FastAPI’s test client. They cover the public
+323|Table Caption|None|None|None|None|None|Table 6.1: Inference API test suite
+325|Body Text|None|None|True|None|LEFT (0)|Service-level tests. The backend prediction service is covered by Jest tests that verify the rejection of empty and whit
+326|Body Text|None|None|True|None|None|System and UI tests. The dashboard is exercised manually through the full flow: create an organisation, create a project
+327|Body Text|None|None|True|None|None|Non-functional tests. The service is checked for fail-closed behaviour under missing configuration and for deterministic
+328|Section Heading|None|None|None|None|None|6.2 Performance Metrics
+329|Body Text|None|None|None|None|None|Accuracy is the proportion of messages classified correctly. It is reported because the corpus is balanced, which makes 
+330|Body Text|None|None|None|None|None|For this application, recall on ERROR is the primary operational metric. A missed failure delays detection, which is exa
+331|Section Heading|None|None|None|None|None|6.3 Held-Out Test Results
+332|Table Caption|None|None|None|None|None|Table 6.2: Held-out test performance (248 messages)
+334|Table Caption|None|None|None|None|None|Table 6.3: Classification report
+337|Figure Caption|None|None|None|None|None|Figure 6.1: Confusion matrix on the held-out test set.
+338|Body Text|None|None|None|None|None|The matrix contains 109 true negatives, 15 false positives, 6 false negatives and 118 true positives. The asymmetry is d
+340|Figure Caption|None|None|None|None|None|Figure 6.2: Per-class precision, recall and F1 on the held-out test set.
+342|Figure Caption|None|None|None|None|None|Figure 6.3: ROC curve (left) and precision–recall curve (right).
+343|Body Text|None|None|None|None|None|The ROC curve rises steeply and reaches an AUC of 0.970, which means that a randomly chosen error message is ranked abov
+344|Body Text|None|None|None|None|None|The per-class chart shows the trade-off clearly. Recall for ERROR is higher than recall for NON_ERROR, which is the inte
+345|Body Text|None|None|None|None|None|The gap between the ROC-AUC and the accuracy is also worth noting. The model ranks messages well even when it classifies
+346|Section Heading|None|None|None|None|None|6.4 Cross-Validation Results
+347|Table Caption|None|None|None|None|None|Table 6.4: Comparison of evaluation protocols
+349|Body Text|None|None|None|None|None|The group-aware folds score 92.34, 90.28, 86.64, 85.83 and 91.50 percent. The spread of roughly six percentage points is
+350|Body Text|None|None|None|None|None|The stratified cross-validation on the training partition scores slightly lower than the group-aware run on the full cor
+352|Figure Caption|None|None|None|None|None|Figure 6.4: Effect of data curation and evaluation protocol on accuracy.
+353|Body Text|None|None|None|None|None|The figure places the current model in context. The original baseline, trained on 105 rows with word-level TF-IDF and st
+354|Section Heading|None|None|None|None|None|6.5 Model Progression and Ablation
+355|Table Caption|None|None|None|None|None|Table 6.5: Changes from the baseline and their measured effect
+357|Body Text|None|None|None|None|None|The ablation is cumulative rather than one-factor-at-a-time, so the table should be read as a sequence of engineering de
+358|Section Heading|None|None|None|None|None|6.6 Error Analysis
+359|Body Text|None|None|None|None|None|The fifteen false positives and six false negatives were read individually. They are not random noise; they fall into re
+360|Table Caption|None|None|None|None|None|Table 6.6: Representative misclassifications
+362|Body Text|None|None|None|None|LEFT (0)|The false positives share a structural property: they contain infrastructure nouns such as crash, timeout, deprecated or
+363|Body Text|None|None|None|None|LEFT (0)|The false negatives share the opposite property: they are terse, and the failure is implied by a domain-specific state r
+364|Body Text|None|None|None|None|None|These errors are consistent with the known limitations of linear bag-of-words models. They are not evidence of a bug, an
+365|Section Heading|None|None|None|None|None|6.7 Threshold and Confidence Analysis
+367|Figure Caption|None|None|None|None|None|Figure 6.5: Distribution of model confidence for correct and incorrect predictions.
+368|Body Text|None|None|None|None|None|Correct predictions are spread across the upper range, with about half above 0.9, while two-thirds of the incorrect pred
+370|Figure Caption|None|None|None|None|None|Figure 6.6: Accuracy and ERROR F1 as a function of the decision threshold.
+371|Body Text|None|None|None|None|None|The threshold sweep shows that accuracy peaks around 0.65 on this test set, at roughly 92.7 percent, and that performanc
+372|Body Text|None|None|None|None|None|The confidence output makes that policy possible without retraining. The service returns the probability of the predicte
+373|Section Heading|None|None|None|None|None|6.8 Observations
+374|Body Text|None|None|None|None|None|Five observations follow from the results.
+375|Body Text|None|None|True|None|None|The model separates the classes well but not perfectly. An accuracy of 91.53 percent and a group-aware estimate of 89.32
+376|Body Text|None|None|True|None|None|Recall is higher than precision on the error class, by design. The model catches 118 of 124 failures and raises 15 false
+377|Body Text|None|None|True|None|None|Negations are the dominant source of error. Both directions of failure, false positives on resolved incidents and false 
+378|Body Text|None|None|True|None|None|The random split overstates generalisation by about two points. The gap is measured rather than assumed, and the group-a
+379|Body Text|None|None|True|None|None|Confidence is informative. Incorrect predictions cluster near the boundary, which makes human review of low-confidence c
+380|Section Heading|None|None|None|None|None|6.9 Threats to Validity
+381|Body Text|None|None|None|None|None|Four threats qualify the results. Construct validity: the labels encode a binary notion of failure, and real incidents o
+382|Body Text|None|None|None|None|None|These threats do not invalidate the result. They define the claim that the result supports: the model learns the semanti
+383|Chapter Label|None|None|None|None|None|CHAPTER 7
+384|Chapter Title|None|None|None|None|None|CONCLUSION AND FUTURE SCOPE
+385|Section Heading|None|None|None|None|None|7.1 Conclusion
+386|Body Text|None|None|None|None|None|This project set out to determine whether a log message can be classified as a failure from its text alone, without rely
+387|Body Text|None|None|None|None|None|The work produced five concrete outcomes. First, a curated and documented dataset of 1,236 balanced messages was assembl
+388|Body Text|None|None|None|None|LEFT (0)|The results are strongest where the task is semantic and weakest where it requires scope. The model reliably distinguish
+389|Body Text|None|None|None|None|None|From an engineering perspective, the project also demonstrates that a small, interpretable model can be a legitimate pro
+390|Section Heading|None|None|None|None|None|7.2 Limitations
+391|Body Text|None|None|True|None|None|Curated data. The corpus is a benchmark, not production telemetry. Scores measure in-distribution semantic learning, not
+392|Body Text|None|None|True|None|None|Linear model. TF-IDF with Logistic Regression cannot represent word order beyond bigrams or long-range context, which is
+393|Body Text|None|None|True|None|None|Binary schema. The model distinguishes failure from non-failure. It does not classify severity, failure type, affected s
+394|Body Text|None|None|True|None|None|Single language. The corpus is English-only, and the tokenisation assumptions do not transfer to morphologically richer 
+395|Body Text|None|None|True|None|None|Template overlap. The random split overstates generalisation; the group-aware estimate is reported to compensate, but th
+396|Body Text|None|None|True|None|None|Fixed threshold. The default 0.5 is not tuned per deployment, and no calibration layer is applied.
+397|Body Text|None|None|True|None|None|No drift monitoring. The service does not detect vocabulary drift or performance decay after deployment.
+398|Body Text|None|None|True|None|None|Single-node deployment. Kafka, Redis and the services run on one host, so the platform demonstrates architecture rather 
+399|Section Heading|None|None|None|None|None|7.3 Future Scope
+400|Body Text|None|None|None|None|None|The immediate extension is a transformer encoder such as DistilBERT or a small domain-adapted model, fine-tuned on the s
+401|Body Text|None|None|None|None|None|Beyond the classifier, the platform roadmap includes unsupervised anomaly detection with Isolation Forest on log-volume 
+402|Body Text|None|None|None|None|None|Finally, the inference path can be optimised for throughput by batching requests, exporting the linear model to ONNX, an
+403|Chapter Label|None|None|None|None|None|CHAPTER 8
+404|Chapter Title|None|None|None|None|None|APPENDIX AND REFERENCES
+405|Section Heading|None|None|None|None|None|8.1 References
+406|Reference|None|None|None|None|None|C. M. Bishop, Pattern Recognition and Machine Learning. New York, NY, USA: Springer, 2006.
+407|Reference|None|None|None|None|None|T. Hastie, R. Tibshirani and J. Friedman, The Elements of Statistical Learning: Data Mining, Inference, and Prediction, 
+408|Reference|None|None|None|None|None|F. Pedregosa et al., “Scikit-learn: Machine learning in Python,” Journal of Machine Learning Research, vol. 12, pp. 2825
+409|Reference|None|None|None|None|None|G. Salton and C. Buckley, “Term-weighting approaches in automatic text retrieval,” Information Processing & Management, 
+410|Reference|None|None|None|None|None|C. Cortes and V. Vapnik, “Support-vector networks,” Machine Learning, vol. 20, no. 3, pp. 273–297, 1995.
+411|Reference|None|None|None|None|None|Y. Freund and R. E. Schapire, “A decision-theoretic generalization of on-line learning and an application to boosting,” 
+412|Reference|None|None|None|None|None|T. Chen and C. Guestrin, “XGBoost: A scalable tree boosting system,” in Proc. 22nd ACM SIGKDD, 2016, pp. 785–794.
+413|Reference|None|None|None|None|None|J. Devlin, M.-W. Chang, K. Lee and K. Toutanova, “BERT: Pre-training of deep bidirectional transformers for language und
+414|Reference|None|None|None|None|None|R. Kohavi, “A study of cross-validation and bootstrap for accuracy estimation and model selection,” in Proc. IJCAI, 1995
+415|Reference|None|None|None|None|None|M. Sokolova and G. Lapalme, “A systematic analysis of performance measures for classification tasks,” Information Proces
+416|Reference|None|None|None|None|None|D. Sculley et al., “Hidden technical debt in machine learning systems,” in Proc. NeurIPS, 2015, pp. 2503–2511.
+417|Reference|None|None|None|None|None|B. Beyer, C. Jones, J. Petoff and N. R. Murphy, Site Reliability Engineering: How Google Runs Production Systems. Sebast
+418|Reference|None|None|None|None|None|OpenTelemetry Authors, “OpenTelemetry documentation,” 2024. [Online]. Available: https://opentelemetry.io/docs/
+419|Reference|None|None|None|None|None|Apache Software Foundation, “Apache Kafka documentation,” 2024. [Online]. Available: https://kafka.apache.org/documentat
+420|Reference|None|None|None|None|None|S. Ramírez, “FastAPI documentation,” 2024. [Online]. Available: https://fastapi.tiangolo.com/
+421|Reference|None|None|None|None|None|NestJS, “NestJS documentation,” 2024. [Online]. Available: https://docs.nestjs.com/
+422|Reference|None|None|None|None|None|scikit-learn developers, “Working with text data,” 2024. [Online]. Available: https://scikit-learn.org/stable/tutorial/t
+423|Reference|None|None|None|None|None|Project repository, “AI Observability Platform: dataset and model documentation,” 2026. [Online]. Available: internal re
+424|Main Heading|None|None|None|None|None|8.2 Appendix A — Complete Training Source Code
+425|Listing Caption|None|None|None|None|None|Listing A.1: train.py — feature pipeline, training and evaluation.
+426|Body Text|None|None|None|None|None|The listing below reproduces the complete training script. It contains, in order, the module docstring with the design d
+429|Main Heading|None|None|None|None|None|8.3 Appendix B — Complete Inference Service Source Code
+430|Listing Caption|None|None|None|None|None|Listing B.1: api.py — FastAPI inference service with fail-closed internal authentication.
+431|Body Text|None|None|None|None|LEFT (0)|The listing below reproduces the complete inference service. The file contains the environment loading and startup valid
+434|Main Heading|None|None|None|None|None|8.4 Appendix C — Dataset Samples
+435|Table Caption|None|None|None|None|None|Table C.1: Representative rows from error_classification.csv
+437|Body Text|None|None|None|None|LEFT (0)|The full dataset is supplied with the source code at dataset/ml/processed/error_classification.csv. The cleaned corpus a
