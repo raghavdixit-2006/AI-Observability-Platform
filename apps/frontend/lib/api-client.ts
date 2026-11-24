@@ -218,7 +218,7 @@ export const api = {
 
   // Logs / Telemetry
   logs: {
-    query: (
+    query: async (
       orgId: string,
       projectId: string,
       params: {
@@ -245,9 +245,18 @@ export const api = {
       if (params.limit) searchParams.set("limit", params.limit.toString())
 
       const qs = searchParams.toString()
-      return request<{ items: LogEntry[]; nextCursor: string | null }>(
-        `/organizations/${orgId}/projects/${projectId}/logs${qs ? `?${qs}` : ""}`
-      )
+      // The backend returns `{ data, nextCursor }`; normalize it to the
+      // `{ items, nextCursor }` shape used by the logs UI.
+      const result = await request<{
+        items?: LogEntry[]
+        data?: LogEntry[]
+        nextCursor?: string | null
+      }>(`/organizations/${orgId}/projects/${projectId}/logs${qs ? `?${qs}` : ""}`)
+
+      return {
+        items: result.items ?? result.data ?? [],
+        nextCursor: result.nextCursor ?? null,
+      }
     },
 
     predict: (orgId: string, projectId: string, message: string) =>

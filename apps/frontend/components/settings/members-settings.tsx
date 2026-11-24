@@ -246,7 +246,7 @@ export function MembersSettings() {
               members.map((member) => {
                 const isSelf = member.userId === user?.id;
                 return (
-                  <tr key={member.id} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
+                  <tr key={member.userId} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
                     <td className="p-4 flex items-center gap-2">
                       <span className="truncate max-w-[150px] sm:max-w-xs">{member.userId}</span>
                       {isSelf && <span className="text-[10px] bg-accent/10 border border-accent/20 text-accent px-2 py-0.5 font-semibold uppercase rounded-full">You</span>}
