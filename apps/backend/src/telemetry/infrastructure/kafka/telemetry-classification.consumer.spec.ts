@@ -1,5 +1,6 @@
 import { PinoLogger } from 'nestjs-pino';
 import type { MessageSubscriber } from '../../../messaging/message-consumer.port';
+import type { ErrorNotificationService } from '../../../notifications/application/error-notification.service';
 import type { TelemetryClassifier } from '../../domain/telemetry-classifier.port';
 import type { TelemetryClassificationRepository } from '../../domain/telemetry-classification.repository.port';
 import { TelemetryClassificationConsumer } from './telemetry-classification.consumer';
@@ -9,42 +10,57 @@ describe('TelemetryClassificationConsumer', () => {
   let mockSubscriber: jest.Mocked<MessageSubscriber>;
   let mockClassifier: jest.Mocked<TelemetryClassifier>;
   let mockRepo: jest.Mocked<TelemetryClassificationRepository>;
+  let mockErrorNotifications: { notify: jest.Mock };
   let mockLogger: jest.Mocked<PinoLogger>;
+  let subscribeMock: jest.Mock;
+  let classifyMock: jest.Mock;
+  let createMock: jest.Mock;
+  let loggerErrorMock: jest.Mock;
 
   beforeEach(() => {
+    subscribeMock = jest.fn().mockResolvedValue(undefined);
     mockSubscriber = {
-      subscribe: jest.fn().mockResolvedValue(undefined),
-    } as unknown as jest.Mocked<MessageSubscriber>;
-
-    mockClassifier = {
-      classify: jest.fn().mockResolvedValue({
-        label: 'ERROR',
-        isError: true,
-        confidence: 0.92,
-        modelName: 'log-classifier',
-        modelVersion: '1.0.0',
-        classifiedAt: new Date().toISOString(),
-        latencyMs: 15,
-      }),
+      subscribe: subscribeMock,
     };
 
+    classifyMock = jest.fn().mockResolvedValue({
+      label: 'ERROR',
+      isError: true,
+      confidence: 0.92,
+      modelName: 'log-classifier',
+      modelVersion: '1.0.0',
+      classifiedAt: new Date().toISOString(),
+      latencyMs: 15,
+    });
+    mockClassifier = {
+      classify: classifyMock,
+    };
+
+    createMock = jest.fn().mockResolvedValue({} as any);
     mockRepo = {
-      create: jest.fn().mockResolvedValue({} as any),
+      create: createMock,
       findByProjectAndEventId: jest.fn(),
     };
 
-    mockLogger = {
+    const logger = {
       setContext: jest.fn(),
       info: jest.fn(),
       debug: jest.fn(),
       warn: jest.fn(),
       error: jest.fn(),
-    } as unknown as jest.Mocked<PinoLogger>;
+    };
+    loggerErrorMock = logger.error;
+    mockLogger = logger as unknown as jest.Mocked<PinoLogger>;
+
+    mockErrorNotifications = {
+      notify: jest.fn().mockResolvedValue(undefined),
+    };
 
     consumer = new TelemetryClassificationConsumer(
       mockSubscriber,
       mockClassifier,
       mockRepo,
+      mockErrorNotifications as unknown as ErrorNotificationService,
       mockLogger,
     );
   });
@@ -71,7 +87,7 @@ describe('TelemetryClassificationConsumer', () => {
 
   it('subscribes onModuleInit', async () => {
     await consumer.onModuleInit();
-    expect(mockSubscriber.subscribe).toHaveBeenCalledWith(
+    expect(subscribeMock).toHaveBeenCalledWith(
       expect.objectContaining({
         topic: 'telemetry.normalized',
         groupId: 'telemetry-classifier',
@@ -82,8 +98,8 @@ describe('TelemetryClassificationConsumer', () => {
   it('classifies valid normalized event and persists to repository', async () => {
     await consumer.handle(validEvent, metadata);
 
-    expect(mockClassifier.classify).toHaveBeenCalledWith('Payment gateway timeout');
-    expect(mockRepo.create).toHaveBeenCalledWith(
+    expect(classifyMock).toHaveBeenCalledWith('Payment gateway timeout');
+    expect(createMock).toHaveBeenCalledWith(
       expect.objectContaining({
         eventId: 'evt-1',
         organizationId: 'org-1',
@@ -97,11 +113,41 @@ describe('TelemetryClassificationConsumer', () => {
       }),
     );
 
+    expect(mockErrorNotifications.notify).toHaveBeenCalledWith(
+      expect.objectContaining({
+        eventId: 'evt-1',
+        organizationId: 'org-1',
+        projectId: 'proj-1',
+        service: 'payment-service',
+        level: 'error',
+        message: 'Payment gateway timeout',
+        classification: 'ERROR',
+        confidence: 0.92,
+        source: 'ingestion',
+      }),
+    );
+
     const metrics = consumer.getMetrics();
     expect(metrics.consumed).toBe(1);
     expect(metrics.success).toBe(1);
     expect(metrics.failure).toBe(0);
     expect(metrics.skipped).toBe(0);
+  });
+
+  it('does not notify the owner when the classification is NON_ERROR', async () => {
+    classifyMock.mockResolvedValue({
+      label: 'NON_ERROR',
+      isError: false,
+      confidence: 0.97,
+      modelName: 'log-classifier',
+      modelVersion: '1.0.0',
+      classifiedAt: new Date().toISOString(),
+      latencyMs: 11,
+    });
+
+    await consumer.handle(validEvent, metadata);
+
+    expect(mockErrorNotifications.notify).not.toHaveBeenCalled();
   });
 
   it('skips empty, whitespace, or (empty) messages without invoking classifier or repo', async () => {
@@ -111,8 +157,8 @@ describe('TelemetryClassificationConsumer', () => {
     const placeholderEvent = { ...validEvent, message: '(empty)' };
     await consumer.handle(placeholderEvent, metadata);
 
-    expect(mockClassifier.classify).not.toHaveBeenCalled();
-    expect(mockRepo.create).not.toHaveBeenCalled();
+    expect(classifyMock).not.toHaveBeenCalled();
+    expect(createMock).not.toHaveBeenCalled();
 
     const metrics = consumer.getMetrics();
     expect(metrics.consumed).toBe(2);
@@ -125,8 +171,8 @@ describe('TelemetryClassificationConsumer', () => {
     await consumer.handle({ ...validEvent, v: 2 }, metadata);
     await consumer.handle({ ...validEvent, eventId: '' }, metadata);
 
-    expect(mockClassifier.classify).not.toHaveBeenCalled();
-    expect(mockRepo.create).not.toHaveBeenCalled();
+    expect(classifyMock).not.toHaveBeenCalled();
+    expect(createMock).not.toHaveBeenCalled();
 
     const metrics = consumer.getMetrics();
     expect(metrics.consumed).toBe(3);
@@ -134,16 +180,17 @@ describe('TelemetryClassificationConsumer', () => {
   });
 
   it('handles classifier failure gracefully (ADR-0001 log-and-skip)', async () => {
-    mockClassifier.classify.mockRejectedValue(new Error('Connection refused'));
+    classifyMock.mockRejectedValue(new Error('Connection refused'));
 
     await expect(consumer.handle(validEvent, metadata)).resolves.not.toThrow();
 
-    expect(mockRepo.create).not.toHaveBeenCalled();
+    expect(createMock).not.toHaveBeenCalled();
+    expect(mockErrorNotifications.notify).not.toHaveBeenCalled();
     const metrics = consumer.getMetrics();
     expect(metrics.consumed).toBe(1);
     expect(metrics.failure).toBe(1);
     expect(metrics.success).toBe(0);
-    expect(mockLogger.error).toHaveBeenCalledWith(
+    expect(loggerErrorMock).toHaveBeenCalledWith(
       expect.objectContaining({
         eventId: 'evt-1',
         reason: 'Connection refused',
@@ -153,15 +200,16 @@ describe('TelemetryClassificationConsumer', () => {
   });
 
   it('handles database failure gracefully (ADR-0001 log-and-skip)', async () => {
-    mockRepo.create.mockRejectedValue(new Error('PostgreSQL connection terminated'));
+    createMock.mockRejectedValue(new Error('PostgreSQL connection terminated'));
 
     await expect(consumer.handle(validEvent, metadata)).resolves.not.toThrow();
 
+    expect(mockErrorNotifications.notify).not.toHaveBeenCalled();
     const metrics = consumer.getMetrics();
     expect(metrics.consumed).toBe(1);
     expect(metrics.failure).toBe(1);
     expect(metrics.success).toBe(0);
-    expect(mockLogger.error).toHaveBeenCalledWith(
+    expect(loggerErrorMock).toHaveBeenCalledWith(
       expect.objectContaining({
         eventId: 'evt-1',
         reason: 'PostgreSQL connection terminated',

@@ -28,12 +28,25 @@ describe('RedisConnectionService', () => {
       loggerMock as unknown as PinoLogger,
     );
 
+  // Boot fails fast only in production; development tolerates an unavailable
+  // dependency. These lifecycle assertions describe the production contract.
+  const originalNodeEnv = process.env.NODE_ENV;
+
   beforeEach(() => {
+    process.env.NODE_ENV = 'production';
     loggerMock = {
       info: jest.fn(),
       error: jest.fn(),
       setContext: jest.fn(),
     };
+  });
+
+  afterAll(() => {
+    if (originalNodeEnv === undefined) {
+      delete process.env.NODE_ENV;
+    } else {
+      process.env.NODE_ENV = originalNodeEnv;
+    }
   });
 
   it('attaches an error listener so runtime drops never crash the process', () => {

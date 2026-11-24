@@ -6,6 +6,7 @@ import type {
   MessageSubscriber,
 } from '../../../messaging/message-consumer.port';
 import { MESSAGE_SUBSCRIBER } from '../../../messaging/messaging.constants';
+import { ErrorNotificationService } from '../../../notifications/application/error-notification.service';
 import type { NormalizedTelemetryEvent } from '../../domain/normalized-telemetry.event';
 import { TELEMETRY_NORMALIZED_TOPIC } from '../../domain/normalized-telemetry.event';
 import {
@@ -32,6 +33,7 @@ export class TelemetryClassificationConsumer implements OnModuleInit {
     private readonly classifier: TelemetryClassifier,
     @Inject(TELEMETRY_CLASSIFICATION_REPOSITORY)
     private readonly classificationRepo: TelemetryClassificationRepository,
+    private readonly errorNotificationService: ErrorNotificationService,
     private readonly logger: PinoLogger,
   ) {
     logger.setContext(TelemetryClassificationConsumer.name);
@@ -163,6 +165,31 @@ export class TelemetryClassificationConsumer implements OnModuleInit {
         },
         'Classification succeeded and persisted',
       );
+
+      // Alert delivery is best-effort: it must not delay or fail classification.
+      if (classification.isError) {
+        void this.errorNotificationService
+          .notify({
+            organizationId: event.organizationId,
+            projectId: event.projectId,
+            eventId: event.eventId,
+            service: event.source.service,
+            level: event.level,
+            message: event.message,
+            classification: classification.label,
+            confidence: classification.confidence,
+            detectedAt: classification.classifiedAt,
+            source: 'ingestion',
+          })
+          .catch((error: unknown) => {
+            const reason =
+              error instanceof Error ? error.message : String(error);
+            this.logger.error(
+              { eventId: event.eventId, reason },
+              'Error alert notification failed',
+            );
+          });
+      }
     } catch (error) {
       this.failure += 1;
       const reason = error instanceof Error ? error.message : String(error);

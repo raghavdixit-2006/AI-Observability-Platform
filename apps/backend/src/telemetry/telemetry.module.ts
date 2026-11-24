@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MessagingModule } from '../messaging/messaging.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 import { DatabaseModule } from '../infrastructure/database/database.module';
 import { AuthModule } from '../auth/auth.module';
 import { UsersModule } from '../users/users.module';
@@ -47,6 +48,7 @@ import { LogPredictionService } from './application/log-prediction.service';
     UsersModule,
     OrganizationsModule,
     ProjectsModule,
+    NotificationsModule,
   ],
   controllers: [
     TelemetryQueryController,
