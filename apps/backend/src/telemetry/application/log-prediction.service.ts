@@ -25,6 +25,7 @@ export interface LogClassifierHealth {
 @Injectable()
 export class LogPredictionService {
   private readonly mlServiceUrl: string;
+  private readonly mlServiceSecret?: string;
   private readonly timeoutMs: number;
 
   constructor(
@@ -36,6 +37,10 @@ export class LogPredictionService {
       aiConfig?.mlServiceUrl ||
       process.env.ML_SERVICE_URL?.trim() ||
       'http://localhost:8000';
+    this.mlServiceSecret =
+      aiConfig?.mlServiceSecret ||
+      process.env.ML_SERVICE_SECRET?.trim() ||
+      undefined;
     this.timeoutMs = aiConfig?.timeoutMs || 5000;
     logger.setContext(LogPredictionService.name);
   }
@@ -50,9 +55,16 @@ export class LogPredictionService {
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
 
     try {
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      if (this.mlServiceSecret) {
+        headers['X-Internal-Token'] = this.mlServiceSecret;
+      }
+
       const res = await fetch(`${this.mlServiceUrl}/predict`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({ message: trimmed }),
         signal: controller.signal,
       });
