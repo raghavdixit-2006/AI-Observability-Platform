@@ -57,7 +57,9 @@ describe('LogPredictionService', () => {
       'http://localhost:8000/predict',
       expect.objectContaining({
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: expect.objectContaining({
+          'Content-Type': 'application/json',
+        }),
         body: JSON.stringify({
           message: 'Connection refused to PostgreSQL after 5 retries',
         }),
@@ -68,6 +70,39 @@ describe('LogPredictionService', () => {
       isError: true,
       confidence: 0.825,
     });
+  });
+
+  it('includes X-Internal-Token header when mlServiceSecret is configured', async () => {
+    mockConfigService.get = jest.fn().mockReturnValue({
+      mlServiceUrl: 'http://localhost:8000',
+      mlServiceSecret: 'test-secret-token',
+      timeoutMs: 1000,
+    });
+    const authService = new LogPredictionService(
+      mockConfigService as ConfigService,
+      mockLogger as PinoLogger,
+    );
+
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        classification: 'NON_ERROR',
+        isError: false,
+        confidence: 0.95,
+      }),
+    });
+
+    await authService.predict('Health check normal');
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      'http://localhost:8000/predict',
+      expect.objectContaining({
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Internal-Token': 'test-secret-token',
+        },
+      }),
+    );
   });
 
   it('throws ServiceUnavailableException if ML service returns non-200', async () => {

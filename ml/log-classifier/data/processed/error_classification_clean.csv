@@ -34,7 +34,6 @@ Worker completed the scheduled task,NON_ERROR
 Health check passed,NON_ERROR
 Upstream request completed within the configured limit,NON_ERROR
 PostgreSQL connection failures,ERROR
-MySQL/database connectivity,ERROR
 connection refused,ERROR
 connection timeout,ERROR
 authentication failure,ERROR
@@ -55,7 +54,6 @@ upstream unavailable,ERROR
 gateway timeout,ERROR
 connection reset,ERROR
 routing failure,ERROR
-HTTP 5xx situations,ERROR
 upstream request failure,ERROR
 request processing failure,ERROR
 invalid credentials,ERROR
@@ -389,7 +387,7 @@ Authentication failure rate drops to zero,NON_ERROR
 Worker crash statistics compiled,NON_ERROR
 The PostgreSQL process is consuming too much memory,ERROR
 Redis cluster slots are unassigned,ERROR
-Payment gateway API version is deprecated,ERROR
+Payment gateway API version is deprecated,NON_ERROR
 Authentication service is throttling requests,ERROR
 Worker container exited with status 137,ERROR
 Upstream API request payload too large,ERROR
@@ -498,7 +496,7 @@ Payment gateway request signature mismatch,ERROR
 Authentication token has been revoked,ERROR
 Worker container health check failed,ERROR
 Upstream service connection timed out,ERROR
-MySQL query killed by administrator,ERROR
+MySQL query killed by administrator,NON_ERROR
 Catalog database schema mismatch,ERROR
 Order payload failed JSON schema validation,ERROR
 Zero database connection errors logged today,NON_ERROR
@@ -593,7 +591,7 @@ Order processing started,NON_ERROR
 No connection to the primary database,ERROR
 Cache invalidation message dropped,ERROR
 Payment intent could not be verified,ERROR
-OAuth flow was interrupted by the user,ERROR
+OAuth flow was interrupted by the user,NON_ERROR
 Background processor ran out of memory,ERROR
 API gateway could not resolve upstream IP,ERROR
 MySQL thread cache is depleted,ERROR
@@ -696,7 +694,7 @@ Worker node labeled,NON_ERROR
 Catalog items paginated,NON_ERROR
 Order placed in queue,NON_ERROR
 PostgreSQL max_wal_size exceeded,ERROR
-Redis client max idle time reached,ERROR
+Redis client max idle time reached,NON_ERROR
 Payment token was consumed previously,ERROR
 Authentication service configuration is invalid,ERROR
 Worker ran out of disk space,ERROR
@@ -779,7 +777,7 @@ Authentication provider configured,NON_ERROR
 Worker logs uploaded,NON_ERROR
 Catalog categories reorganized,NON_ERROR
 Order delivered,NON_ERROR
-PostgreSQL query canceled on user request,ERROR
+PostgreSQL query canceled on user request,NON_ERROR
 Redis memory fragmentation is critical,ERROR
 Payment gateway IP not whitelisted,ERROR
 Authentication service is under heavy load,ERROR
@@ -822,7 +820,7 @@ Worker CPU usage is low,NON_ERROR
 Catalog data cached,NON_ERROR
 Order placed on hold,NON_ERROR
 PostgreSQL listening socket closed,ERROR
-Redis key not found,ERROR
+Redis key not found,NON_ERROR
 Payment gateway currency not supported,ERROR
 Authentication failed for service account,ERROR
 Worker terminated by signal 9,ERROR
@@ -926,3 +924,314 @@ User authenticated,NON_ERROR
 Worker job completed,NON_ERROR
 Catalog loaded,NON_ERROR
 Order created,NON_ERROR
+Kafka broker closed the producer connection,ERROR
+Consumer group rebalance failed for topic payments,ERROR
+Offset commit rejected by the Kafka coordinator,ERROR
+Kafka partition leader is not available,ERROR
+Message published to a non-existent topic,ERROR
+Consumer lag exceeded the configured maximum,ERROR
+Kafka producer buffer memory exhausted,ERROR
+Deserialization of the Kafka payload failed,ERROR
+Topic authorization failed for the order-events stream,ERROR
+Kafka controller election timed out,ERROR
+RabbitMQ channel was closed by the broker,ERROR
+Message was negatively acknowledged after processing,ERROR
+Queue declaration failed because the queue exists with different arguments,ERROR
+Publisher confirm was not received within the deadline,ERROR
+Dead-letter queue has accumulated unprocessable messages,ERROR
+Broker rejected the message because it exceeds the maximum size,ERROR
+gRPC call failed with DEADLINE_EXCEEDED,ERROR
+gRPC service returned UNAVAILABLE,ERROR
+gRPC stream terminated with RESOURCE_EXHAUSTED,ERROR
+gRPC method is not implemented by the upstream service,ERROR
+Client certificate rejected during the gRPC handshake,ERROR
+DNS resolution returned SERVFAIL for the payment host,ERROR
+Hostname lookup failed with NXDOMAIN,ERROR
+DNS resolver did not answer before the timeout,ERROR
+Outbound connection was blocked by the egress firewall,ERROR
+TCP handshake timed out after three retransmissions,ERROR
+Network interface is down on the worker node,ERROR
+Packet loss exceeded the alerting threshold on the database link,ERROR
+TLS certificate expired for the checkout endpoint,ERROR
+TLS handshake failed because the cipher suites do not overlap,ERROR
+Certificate chain could not be validated against the trust store,ERROR
+OCSP responder returned an unknown certificate status,ERROR
+JWT signature verification failed,ERROR
+JWT has expired and cannot be refreshed,ERROR
+API key has been revoked by the provider,ERROR
+Access token audience does not match the requested service,ERROR
+CSRF token validation rejected the request,ERROR
+Permission denied while accessing the billing resource,ERROR
+SAML response signature is invalid,ERROR
+No space left on device while writing the WAL,ERROR
+Filesystem ran out of inodes,ERROR
+Disk read failed with an I/O error,ERROR
+Volume mounted read-only after filesystem corruption,ERROR
+Backup upload to object storage was aborted,ERROR
+Multipart upload to S3 failed with a checksum mismatch,ERROR
+Object storage bucket policy denied the write operation,ERROR
+Snapshot creation timed out on the storage backend,ERROR
+Disk quota exceeded for the log directory,ERROR
+Pod entered CrashLoopBackOff after three restarts,ERROR
+Image pull failed with ImagePullBackOff,ERROR
+Readiness probe failed and the pod was removed from the service,ERROR
+"Liveness probe failed, triggering a container restart",ERROR
+Node condition is NotReady and pods are being evicted,ERROR
+Pod was evicted due to node memory pressure,ERROR
+Container failed to start because the entrypoint was not found,ERROR
+Deployment rollout did not reach the desired replica count,ERROR
+Persistent volume claim is stuck in Pending state,ERROR
+Schema validation failed for the incoming event,ERROR
+JSON deserialization failed at line 42,ERROR
+Payload exceeded the maximum allowed size,ERROR
+Integer overflow while computing the order total,ERROR
+Null pointer dereference in the pricing module,ERROR
+Array index out of bounds in the ledger serializer,ERROR
+Stack overflow in the recursive catalog traversal,ERROR
+Encoding error: byte sequence is not valid UTF-8,ERROR
+Message checksum does not match the expected digest,ERROR
+Protobuf decoding failed due to an unknown field type,ERROR
+Too many clients already connected to the database,ERROR
+Database migration failed at version 20260914,ERROR
+Replication slot is full and WAL files cannot be removed,ERROR
+Autovacuum could not acquire the necessary lock,ERROR
+Transaction was aborted due to a serialization failure,ERROR
+Deadlock detected while updating the inventory table,ERROR
+Connection terminated by the database administrator,ERROR
+Statement exceeded the configured lock timeout,ERROR
+Index rebuild failed on the orders table,ERROR
+Read replica is lagging too far behind the primary,ERROR
+Elasticsearch cluster health is red,ERROR
+Search shard could not be allocated,ERROR
+Query timed out against the analytics index,ERROR
+Index was not found in the search cluster,ERROR
+Bulk indexing rejected half of the documents,ERROR
+Email provider returned a permanent 550 rejection,ERROR
+SMS gateway rejected the message due to an invalid number,ERROR
+Push notification delivery failed for the device token,ERROR
+Payment card was declined by the issuer,ERROR
+Webhook signature from the payment provider is invalid,ERROR
+Shipping carrier API returned an internal server error,ERROR
+Tax calculation service responded with an unsupported currency,ERROR
+CRM synchronization failed due to an expired OAuth grant,ERROR
+Scheduled job did not start before its deadline,ERROR
+Cron trigger fired twice and the lock prevented execution,ERROR
+Distributed lock could not be acquired by the job runner,ERROR
+Batch job failed after processing 1200 of 5000 records,ERROR
+Retry budget exhausted for the notification worker,ERROR
+Task was dropped because the queue length limit was reached,ERROR
+Thread pool exhausted and requests were rejected,ERROR
+Connection limit reached for the upstream client,ERROR
+Semaphore acquisition timed out in the request handler,ERROR
+Heap usage exceeded the configured maximum,ERROR
+Garbage collection overhead limit exceeded,ERROR
+File descriptor limit reached by the API process,ERROR
+CPU throttling caused the health check to fail,ERROR
+Request failed with HTTP 502 from the upstream gateway,ERROR
+Upstream service returned a malformed chunked response,ERROR
+Response body exceeded the configured size limit,ERROR
+Request was rejected with HTTP 409 due to a version conflict,ERROR
+API endpoint is no longer available after deprecation,ERROR
+Rate limit rejected the request with HTTP 429,ERROR
+Redirect loop detected while calling the identity provider,ERROR
+HTTP/2 stream reset by the upstream peer,ERROR
+WebSocket upgrade request was refused,ERROR
+Unhandled promise rejection in the checkout handler,ERROR
+Assertion failed in the payment state machine,ERROR
+Circuit breaker opened after repeated failures,ERROR
+Feature flag evaluation failed and fell back to an invalid default,ERROR
+Idempotency key collision detected for the payment request,ERROR
+Optimistic locking conflict in the inventory repository,ERROR
+Background thread crashed without reporting an error,ERROR
+Service failed to bind to port 8080,ERROR
+Kafka consumer committed offsets successfully,NON_ERROR
+Consumer group rebalance completed without errors,NON_ERROR
+Message published to the order-events topic,NON_ERROR
+Kafka broker acknowledged the produce request,NON_ERROR
+Consumer lag returned to the expected range,NON_ERROR
+RabbitMQ channel opened successfully,NON_ERROR
+Message acknowledged by the consumer,NON_ERROR
+Queue declared with the expected arguments,NON_ERROR
+Publisher confirm received within the deadline,NON_ERROR
+Dead-letter queue is empty,NON_ERROR
+gRPC call completed within the deadline,NON_ERROR
+gRPC health check returned SERVING,NON_ERROR
+gRPC stream closed cleanly by the client,NON_ERROR
+DNS resolution completed for the payment host,NON_ERROR
+Hostname lookup succeeded on the first attempt,NON_ERROR
+Outbound connection allowed by the egress policy,NON_ERROR
+TCP handshake completed in 12 milliseconds,NON_ERROR
+Network interface is up on the worker node,NON_ERROR
+Packet loss remains below the alerting threshold,NON_ERROR
+TLS handshake completed with the upstream service,NON_ERROR
+Certificate renewed before its expiration date,NON_ERROR
+Certificate chain validated against the trust store,NON_ERROR
+OCSP responder returned a good certificate status,NON_ERROR
+JWT signature verified successfully,NON_ERROR
+Access token refreshed before expiry,NON_ERROR
+API key rotation completed,NON_ERROR
+Permission check passed for the billing resource,NON_ERROR
+CSRF token accepted by the gateway,NON_ERROR
+Disk usage is below the cleanup threshold,NON_ERROR
+Log rotation freed 40 gigabytes of disk space,NON_ERROR
+Backup uploaded to object storage successfully,NON_ERROR
+Multipart upload completed with a matching checksum,NON_ERROR
+Object storage bucket policy updated,NON_ERROR
+Disk quota usage remains within limits,NON_ERROR
+Pod is running and ready to serve traffic,NON_ERROR
+Image pulled successfully from the registry,NON_ERROR
+Readiness probe passed on the first attempt,NON_ERROR
+Liveness probe passed after the container start,NON_ERROR
+Node condition is Ready and schedulable,NON_ERROR
+Deployment rollout reached the desired replica count,NON_ERROR
+Schema validation passed for the incoming event,NON_ERROR
+JSON deserialization completed without warnings,NON_ERROR
+Payload size is within the allowed limit,NON_ERROR
+Data checksum matched the expected digest,NON_ERROR
+Protobuf message decoded successfully,NON_ERROR
+Database migration applied successfully,NON_ERROR
+Transaction committed after the serialization check,NON_ERROR
+Deadlock detector is running and idle,NON_ERROR
+Autovacuum completed on the orders table,NON_ERROR
+Index rebuild finished on the orders table,NON_ERROR
+Read replica caught up with the primary,NON_ERROR
+Connection pool usage is within the configured range,NON_ERROR
+Statement completed before the lock timeout,NON_ERROR
+Elasticsearch cluster health is green,NON_ERROR
+Search shard allocated successfully,NON_ERROR
+Analytics query completed within the timeout,NON_ERROR
+Search index created for the new catalog version,NON_ERROR
+Bulk indexing accepted every document,NON_ERROR
+Email provider accepted the message for delivery,NON_ERROR
+SMS gateway confirmed delivery to the carrier,NON_ERROR
+Push notification delivered to the device,NON_ERROR
+Payment card was authorized by the issuer,NON_ERROR
+Webhook signature from the payment provider verified,NON_ERROR
+Shipping carrier accepted the pickup request,NON_ERROR
+Tax calculation service returned the expected amount,NON_ERROR
+CRM synchronization completed without conflicts,NON_ERROR
+Scheduled job started on time,NON_ERROR
+Cron trigger executed the expected task,NON_ERROR
+Distributed lock acquired by the job runner,NON_ERROR
+Batch job processed all 5000 records,NON_ERROR
+Notification worker retried the failed task successfully,NON_ERROR
+Task queue length is within the configured limit,NON_ERROR
+Thread pool usage is below the saturation threshold,NON_ERROR
+Semaphore released by the request handler,NON_ERROR
+Heap usage remained below the configured maximum,NON_ERROR
+Garbage collection pauses stayed within budget,NON_ERROR
+File descriptor usage is stable,NON_ERROR
+CPU throttling has not been observed,NON_ERROR
+Upstream request returned HTTP 200,NON_ERROR
+Upstream service returned a well-formed response,NON_ERROR
+Version conflict resolved by optimistic retry,NON_ERROR
+Rate limiter admitted the request,NON_ERROR
+HTTP/2 stream closed with no error code,NON_ERROR
+WebSocket upgrade completed successfully,NON_ERROR
+Payment state machine reached the completed state,NON_ERROR
+Circuit breaker remains closed,NON_ERROR
+Feature flag evaluated to the configured default,NON_ERROR
+Idempotency key reused without side effects,NON_ERROR
+Background thread finished the scheduled scan,NON_ERROR
+Service bound to port 8080 successfully,NON_ERROR
+Failed jobs were retried and completed successfully,NON_ERROR
+Zero timeouts recorded in the last 24 hours,NON_ERROR
+No expired certificates found during the audit,NON_ERROR
+Rate limits were not exceeded during the sale,NON_ERROR
+No unassigned shards remain in the search cluster,NON_ERROR
+Failed login attempts remain below the lockout threshold,NON_ERROR
+No connection leaks detected in the pool,NON_ERROR
+Queue backlog cleared without dropping messages,NON_ERROR
+The 429 responses were retried successfully,NON_ERROR
+No 5xx responses observed during the smoke test,NON_ERROR
+Kafka rebalance storm left the consumer group without an active leader,ERROR
+Broker returned an unknown topic or partition error,ERROR
+gRPC client exceeded the configured retry budget,ERROR
+mTLS handshake rejected because the client certificate is expired,ERROR
+DNS cache poisoned and the resolver returned an invalid address,ERROR
+Node evicted pods after the kubelet stopped reporting heartbeats,ERROR
+Volume expansion failed because the storage class does not support it,ERROR
+Persistent volume is stuck in terminating state,ERROR
+Rolling update stalled because the new pods never became ready,ERROR
+Container was OOMKilled after exceeding the memory limit,ERROR
+Horizontal pod autoscaler could not reach the target replica count,ERROR
+Ingress controller returned 502 because no endpoints were available,ERROR
+Service mesh sidecar rejected the request with an upstream connect error,ERROR
+Load balancer health check failed for all backend targets,ERROR
+Elasticsearch bulk request rejected because the mapping is invalid,ERROR
+Search cluster lost the primary shard after a node failure,ERROR
+Object storage returned 403 because the signed URL has expired,ERROR
+Backup restore failed because the archive is corrupted,ERROR
+SMTP relay refused the connection because the IP is blocked,ERROR
+Push notification service quota exceeded for the project,ERROR
+Payment provider returned 500 after the idempotency key was reused,ERROR
+Webhook retries exhausted and the event was permanently dropped,ERROR
+Currency conversion service returned a rate of zero,ERROR
+Tax provider response failed signature verification,ERROR
+Scheduled report generation failed because the template is missing,ERROR
+Job scheduler lost the lock and the job was executed twice,ERROR
+Cron job missed its schedule window because the worker was unavailable,ERROR
+Workflow engine detected a cycle in the task graph,ERROR
+Message ordering violated the partition key contract,ERROR
+Consumer crashed while committing a batch of offsets,ERROR
+Distributed transaction timed out waiting for the prepare phase,ERROR
+Fatal error: database connection refused on port 5432,ERROR
+ERROR: unable to connect to PostgreSQL on port 5432,ERROR
+CRITICAL: Redis connection pool exhausted,ERROR
+SEVERE: unable to bind to port 8080,ERROR
+FATAL: the database system is shutting down,ERROR
+ERROR: failed to acquire a connection from the pool,ERROR
+PANIC: runtime error: invalid memory address,ERROR
+ERROR: upstream request failed with status 503,ERROR
+Exception in thread main: java.lang.OutOfMemoryError,ERROR
+ERROR: request timed out after 30000ms,ERROR
+FATAL: role postgres does not exist,ERROR
+ERROR: port 5432 is already in use,ERROR
+ERROR: failed to resolve host db.internal,ERROR
+CRITICAL: disk space exhausted on /var/lib/postgresql,ERROR
+ERROR: connection reset by peer,ERROR
+error establishing a database connection,ERROR
+runtime error: invalid memory address or nil pointer dereference,ERROR
+unhandled error in the payment worker,ERROR
+error writing to the cache backend,ERROR
+error retrieving the session from Redis,ERROR
+error parsing the upstream response,ERROR
+error while committing the transaction,ERROR
+HTTP error 502 from the upstream gateway,ERROR
+database error: relation orders does not exist,ERROR
+error: TLS certificate verification failed,ERROR
+error: permission denied while reading the secret,ERROR
+fatal error: out of memory,ERROR
+critical error: disk write failed,ERROR
+segfault in the worker process,ERROR
+worker panicked and the supervisor restarted it,ERROR
+INFO: database connection established on port 5432,NON_ERROR
+INFO: service listening on port 8080,NON_ERROR
+DEBUG: cache hit for key user:12345,NON_ERROR
+INFO: request completed with status 200 in 45ms,NON_ERROR
+INFO: PostgreSQL connection pool initialized,NON_ERROR
+INFO: Kafka consumer subscribed to topic order-events,NON_ERROR
+NOTICE: database system is ready to accept connections,NON_ERROR
+INFO: TLS certificate verified for upstream host,NON_ERROR
+INFO: transaction committed successfully,NON_ERROR
+INFO: health check passed on port 8080,NON_ERROR
+INFO: retry budget reset for the checkout call,NON_ERROR
+DEBUG: connection pool size is within limits,NON_ERROR
+INFO: role postgres authenticated successfully,NON_ERROR
+INFO: port 5432 is accepting connections,NON_ERROR
+INFO: host db.internal resolved to 10.0.0.12,NON_ERROR
+INFO: disk usage on /var/lib/postgresql is 42 percent,NON_ERROR
+INFO: connection reset handled and retried successfully,NON_ERROR
+INFO: request accepted from peer 10.0.0.7,NON_ERROR
+INFO: Kafka producer sent the message successfully,NON_ERROR
+INFO: upstream request completed with status 200,NON_ERROR
+no error was returned by the health check,NON_ERROR
+the error counter was reset after the deploy,NON_ERROR
+error handling middleware is registered,NON_ERROR
+error tracking is enabled for the frontend,NON_ERROR
+error budget alert is configured but idle,NON_ERROR
+error logs for the last hour are empty,NON_ERROR
+worker idle after finishing the batch,NON_ERROR
+supervisor restarted the worker as scheduled,NON_ERROR
+runtime error handler installed successfully,NON_ERROR
+memory reclaimed after the cache eviction,NON_ERROR

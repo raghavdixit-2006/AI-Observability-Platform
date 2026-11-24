@@ -48,6 +48,7 @@ The machine learning component is located in `ml/log-classifier/`:
 - **Target Classes**: `['ERROR', 'NON_ERROR']`.
 - **Dataset Baseline**: Trained on 105 labeled development samples (V1 baseline: 84 train, 21 test).
 - **Model Integrity Rule**: The current model artifact and its training dataset are strictly preserved; no retraining or modification is in scope for Phase 2.
+- **Note (superseded)**: The architecture and metrics in this section describe the original V1 105-sample artifact audited during Phase 2. The current artifact is documented in `ml/MODEL.md` (1,236 samples, word+character TF-IDF, 91.53% held-out accuracy, 89.32% group-aware CV).
 
 ### 2.2 Python API (`ml/log-classifier/src/api.py`) Code Audit
 
@@ -75,7 +76,7 @@ In `train.py` and `api.py`:
   - The probability output from `predict_proba()` is computed via the logistic sigmoid function $\sigma(z) = \frac{1}{1 + e^{-z}}$ applied to the decision boundary score $z = w^T x + b$.
   - **It is a model-estimated posterior probability, NOT a calibrated probability or a guaranteed correctness measure**:
     - The model has not undergone Platt scaling or isotonic calibration.
-    - In `MODEL.md`, the reported `NON_ERROR` recall of 16.67% is derived from **only 6 test examples** in the held-out split (1 out of 6 correctly predicted). Due to this small sample size, this metric carries substantial statistical uncertainty and must not be generalized as a universal model property.
+    - In the original V1 audit, the reported `NON_ERROR` recall of 16.67% was derived from **only 6 test examples** in a 21-sample split. That figure is historical and no longer describes the current model; see `ml/MODEL.md` for current metrics (248 held-out samples, `NON_ERROR` recall 87.90%).
     - Confidence reflects the sample's geometric distance from the hyperplane in the 75-dimensional TF-IDF space under $L2$ penalty. It must be interpreted by downstream systems as an uncalibrated heuristic score.
 
 ---

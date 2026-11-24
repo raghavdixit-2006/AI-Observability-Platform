@@ -426,7 +426,14 @@ def run_eda(df, output_dir):
 
     # Plot 5: TF-IDF Top N-grams
     plt.figure(figsize=(9, 5.5))
-    vec = TfidfVectorizer(lowercase=True, stop_words="english", ngram_range=(1, 2), min_df=2)
+    # Same feature configuration as the trained model: negations are kept.
+    vec = TfidfVectorizer(
+        lowercase=True,
+        stop_words=None,
+        ngram_range=(1, 2),
+        min_df=1,
+        sublinear_tf=True,
+    )
     tfidf_mat = vec.fit_transform(df_plot["message"])
     tfidf_mean = np.asarray(tfidf_mat.mean(axis=0)).flatten()
     tfidf_words = vec.get_feature_names_out()
@@ -445,7 +452,7 @@ def run_eda(df, output_dir):
     plt.close()
 
     obs5 = (
-        f"Salient Feature Extraction: The TF-IDF corpus contains {len(tfidf_words)} n-grams (min_df=2). "
+        f"Salient Feature Extraction: The TF-IDF corpus contains {len(tfidf_words):,} n-grams (min_df=1, negations preserved). "
         "Leading unigram and bigram features include 'failure', 'connection', 'unavailable', 'database', 'redis', "
         "'timeout', and 'successfully', reflecting common microservice infrastructure components and failure states."
     )
@@ -494,11 +501,14 @@ def demonstrate_tfidf(X):
     print("=" * 80)
     print("Demonstrating planned transformation: message -> TF-IDF feature matrix")
 
+    # Mirrors the training configuration: negations ("no", "not") are kept
+    # because they distinguish benign logs from failure logs.
     vectorizer = TfidfVectorizer(
         lowercase=True,
-        stop_words="english",
+        stop_words=None,
         ngram_range=(1, 2),
-        min_df=2,
+        min_df=1,
+        sublinear_tf=True,
     )
 
     X_tfidf_sample = vectorizer.fit_transform(X)
@@ -666,7 +676,7 @@ def generate_summary_report(
         "",
         "7. TEXT FEATURE ENGINEERING (DEMONSTRATION)",
         "-" * 40,
-        "Transformation Pipeline       : TfidfVectorizer(lowercase=True, stop_words='english', ngram_range=(1,2), min_df=2)",
+        "Transformation Pipeline       : TfidfVectorizer(lowercase=True, stop_words=None, ngram_range=(1,2), min_df=1, sublinear_tf=True)",
         f"Corpus Vocabulary Count       : {tfidf_feature_count:,} n-gram numerical features",
         "Classifier Training           : NONE in CE-1 script (demonstration strictly scoped to feature representation).",
         "",
@@ -683,7 +693,9 @@ def generate_summary_report(
         "",
         "9. CRITICAL EVALUATION LIMITATIONS",
         "-" * 40,
-        "1. Compact Dataset Size: With 105 samples (84 train, 21 test), statistical variance between splits is higher.",
+        f"1. Random Split Optimism: With {len(df_clean):,} samples ({len(train_df):,} train, {len(test_df):,} test), a random split",
+        "   can place near-duplicate templates on both sides, so the held-out score overstates generalisation.",
+        "   Use the group-aware cross-validation reported in MODEL.md for the honest estimate.",
         "2. Lexical Overlap & Generalization: Test evaluation measures vocabulary-matched pattern learning.",
         "3. Curated Origin: Logs are curated benchmark statements rather than raw production streams.",
         "",

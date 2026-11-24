@@ -60,7 +60,7 @@ EDA & Visualizations (outputs/eda/)
 Stratified Train/Test Split (data/processed/train.csv, test.csv)
    │
    ▼
-TF-IDF Feature Extraction (unigrams + bigrams, min_df=2)
+TF-IDF Feature Extraction (word 1-2 + char_wb 3-5, negations preserved)
    │
    ▼
 Logistic Regression Baseline (src/train.py)
@@ -88,12 +88,12 @@ ml/
 └── log-classifier/
     ├── data/
     │   └── processed/                  # Generated model partitions
-    │       ├── error_classification_clean.csv (105 samples)
-    │       ├── train.csv                      (84 samples)
-    │       └── test.csv                       (21 samples)
+    │       ├── error_classification_clean.csv (1,236 samples)
+    │       ├── train.csv                      (988 samples)
+    │       └── test.csv                       (248 samples)
     │
     ├── models/
-    │   └── error_classifier.joblib     # Complete fitted Pipeline (TF-IDF + LogisticRegression)
+    │   └── error_classifier.joblib     # Complete fitted Pipeline (TF-IDF word+char + LogisticRegression)
     │
     ├── outputs/
     │   ├── ce1_summary.txt             # Continuous Evaluation-1 (CE-1) analysis report
@@ -126,7 +126,7 @@ Validates the primary dataset, checks for duplicate/conflicting messages, genera
 ```powershell
 python ml/log-classifier/src/train.py
 ```
-Fits the TF-IDF + Logistic Regression pipeline strictly on training data, evaluates on the held-out test partition, saves the artifact to `models/error_classifier.joblib`, and tests reloading.
+Fits the word+character TF-IDF + Logistic Regression pipeline strictly on training data, reports stratified and group-aware cross-validation, evaluates on the held-out test partition, saves the artifact to `models/error_classifier.joblib`, and tests reloading.
 
 ### 3. Interactive CLI Inference
 ```powershell
@@ -152,7 +152,8 @@ Runs a lightweight REST API on port `8000`:
 
 ## Current Status
 
-- **Dataset**: Supervised dataset with 105 curated messages (`message`, `label`).
-- **Baseline Model**: Trained and serialized as a complete `Pipeline`.
-- **Test Metrics**: 76.19% Accuracy, 100% ERROR Recall, 75% ERROR Precision.
+- **Dataset**: 1,236 unique curated messages, exactly balanced (618 `ERROR` / 618 `NON_ERROR`).
+- **Model**: Word+character TF-IDF + Logistic Regression, serialized as a complete `Pipeline`.
+- **Test Metrics (248 held-out samples)**: 91.53% Accuracy, 95.16% ERROR Recall, 88.72% ERROR Precision.
+- **Honest Generalisation (group-aware 5-fold CV)**: 89.32% Accuracy, 89.32% Macro F1.
 - **Inference Interfaces**: Both interactive CLI (`predict.py`) and HTTP API (`api.py`) verified and functional.
