@@ -114,6 +114,38 @@ export const envValidationSchema = Joi.object({
   AI_TIMEOUT_MS: Joi.number().integer().min(1000).max(60000).default(10_000),
   AI_MAX_CONTEXT_KB: Joi.number().integer().min(10).max(200).default(50),
 
+  // Email notifications (Nodemailer) — alerts the organization OWNER when a
+  // log message is classified as ERROR. Disabled by default so a developer
+  // without SMTP credentials can still boot the backend.
+  MAIL_ENABLED: Joi.boolean().empty('').default(false),
+  SMTP_HOST: Joi.when('MAIL_ENABLED', {
+    is: true,
+    then: Joi.string().trim().min(1).required().messages({
+      'any.required': 'SMTP_HOST is required when MAIL_ENABLED=true.',
+      'string.empty': 'SMTP_HOST is required when MAIL_ENABLED=true.',
+    }),
+    otherwise: Joi.string().trim().allow('').default(''),
+  }),
+  SMTP_PORT: Joi.number().port().empty('').default(587),
+  SMTP_SECURE: Joi.boolean().empty('').default(false),
+  SMTP_USER: Joi.string().trim().allow('').empty('').default(''),
+  SMTP_PASS: Joi.string().allow('').empty('').default(''),
+  MAIL_FROM: Joi.string()
+    .trim()
+    .min(1)
+    .empty('')
+    .default('AI Observability <no-reply@localhost>'),
+  MAIL_ALERT_COOLDOWN_SECONDS: Joi.number()
+    .integer()
+    .min(0)
+    .max(86_400)
+    .empty('')
+    .default(300),
+  DASHBOARD_URL: Joi.string()
+    .uri({ scheme: ['http', 'https'] })
+    .empty('')
+    .default('http://localhost:3000'),
+
   // ML Service — Log classification (Python FastAPI)
   ML_SERVICE_URL: Joi.string()
     .uri({ scheme: ['http', 'https'] })

@@ -8,6 +8,7 @@ import redisConfiguration from './config/redis.configuration';
 import kafkaConfiguration from './config/kafka.configuration';
 import authConfiguration from './config/auth.configuration';
 import aiConfiguration from './config/ai.configuration';
+import mailConfiguration from './config/mail.configuration';
 import { APP_CONFIG, appConfigFactory } from './config/app-config.provider';
 import { envValidationSchema } from './config/env.validation';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
@@ -40,6 +41,7 @@ import { IncidentsModule } from './incidents/incidents.module';
         kafkaConfiguration,
         authConfiguration,
         aiConfiguration,
+        mailConfiguration,
       ],
       validationSchema: envValidationSchema,
     }),

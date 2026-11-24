@@ -153,4 +153,74 @@ describe('envValidationSchema', () => {
     expect(error?.message).toMatch(/API_KEY_PEPPER/);
     expect(error?.message).not.toContain('short');
   });
+
+  describe('mail notifications', () => {
+    it('disables email by default and applies safe transport defaults', () => {
+      const result = envValidationSchema.validate(validEnv);
+      const value = result.value as {
+        MAIL_ENABLED: boolean;
+        SMTP_PORT: number;
+        SMTP_SECURE: boolean;
+        MAIL_ALERT_COOLDOWN_SECONDS: number;
+        DASHBOARD_URL: string;
+      };
+
+      expect(result.error).toBeUndefined();
+      expect(value.MAIL_ENABLED).toBe(false);
+      expect(value.SMTP_PORT).toBe(587);
+      expect(value.SMTP_SECURE).toBe(false);
+      expect(value.MAIL_ALERT_COOLDOWN_SECONDS).toBe(300);
+      expect(value.DASHBOARD_URL).toBe('http://localhost:3000');
+    });
+
+    it('requires SMTP_HOST only when email is enabled', () => {
+      const enabled = envValidationSchema.validate({
+        ...validEnv,
+        MAIL_ENABLED: true,
+      });
+      expect(enabled.error?.message).toMatch(/SMTP_HOST is required/);
+
+      const enabledFromString = envValidationSchema.validate({
+        ...validEnv,
+        MAIL_ENABLED: 'true',
+      });
+      expect(enabledFromString.error?.message).toMatch(/SMTP_HOST is required/);
+
+      const configured = envValidationSchema.validate({
+        ...validEnv,
+        MAIL_ENABLED: true,
+        SMTP_HOST: 'smtp.example.com',
+      });
+      expect(configured.error).toBeUndefined();
+    });
+
+    it('treats an empty MAIL_ENABLED value as disabled', () => {
+      const result = envValidationSchema.validate({
+        ...validEnv,
+        MAIL_ENABLED: '',
+      });
+      const value = result.value as { MAIL_ENABLED: boolean };
+
+      expect(result.error).toBeUndefined();
+      expect(value.MAIL_ENABLED).toBe(false);
+    });
+
+    it('rejects a malformed dashboard URL', () => {
+      const { error } = envValidationSchema.validate({
+        ...validEnv,
+        DASHBOARD_URL: 'not-a-url',
+      });
+
+      expect(error?.message).toMatch(/DASHBOARD_URL/);
+    });
+
+    it('rejects a negative alert cooldown', () => {
+      const { error } = envValidationSchema.validate({
+        ...validEnv,
+        MAIL_ALERT_COOLDOWN_SECONDS: -1,
+      });
+
+      expect(error?.message).toMatch(/MAIL_ALERT_COOLDOWN_SECONDS/);
+    });
+  });
 });
